@@ -298,7 +298,9 @@ const kbStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, KB_DIR),
   filename: (req, file, cb) => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    cb(null, `${id}_${file.originalname}`);
+    // ★ 修复中文文件名乱码：busboy 可能将 UTF-8 文件名错误解码为 Latin-1
+    const originalname = safeDecodeFilename(file.originalname);
+    cb(null, `${id}_${originalname}`);
   },
 });
 
@@ -315,6 +317,22 @@ const upload = multer({
     }
   },
 });
+
+// ★ 安全解码文件名：busboy 在某些环境下将 UTF-8 编码的 filename 头错误解释为 Latin-1
+//   检测文件名是否含乱码特征字符（如 æ, è 等），若是则做 latin1→utf8 转码
+function safeDecodeFilename(name) {
+  if (!name) return name;
+  // 如果文件名不含 0x80-0xFF 范围的高位字节，说明已经是正常的 UTF-8 字符串
+  // 否则尝试以 latin1 重新解释再做 utf8 解码
+  try {
+    const test = Buffer.from(name, 'latin1').toString('utf8');
+    // 如果转码后字符串长度显著变短，说明原编码有问题，使用转码结果
+    if (test.length < name.length * 0.8) return test;
+    // 如果转码后包含大量常见中文特征 → 原始是乱码，用转码结果
+    if (/[\u4e00-\u9fff]/.test(test) && !/[\u4e00-\u9fff]/.test(name)) return test;
+  } catch (e) { /* 兜底，用原名 */ }
+  return name;
+}
 
 // 知识库索引读写
 function readKBIndex() {
@@ -968,11 +986,12 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
     }
 
     const { category, note } = req.body;
-    const ext = path.extname(req.file.originalname).toLowerCase();
+    const originalname = safeDecodeFilename(req.file.originalname);  // ★ 修复中文乱码
+    const ext = path.extname(originalname).toLowerCase();
     const id = path.basename(req.file.filename, path.extname(req.file.filename)).split('_')[0];
 
     // 提取文本内容
-    console.log(`[KB] 开始提取文本: ${req.file.originalname} (${ext})`);
+    console.log(`[KB] 开始提取文本: ${originalname} (${ext})`);
     const textContent = await extractText(req.file.path, ext);
 
     if (!textContent || textContent.trim().length === 0) {
@@ -987,9 +1006,9 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
     let styleProfile = null;
     let summary = null;
     try {
-      console.log(`[KB] 🤖 开始 Claude 风格提取: ${req.file.originalname}`);
-      styleProfile = await extractStyleProfile(textContent, req.file.originalname, category || '');
-      summary = await generateKBSummary(textContent, req.file.originalname, category || '');
+      console.log(`[KB] 🤖 开始 Claude 风格提取: ${originalname}`);
+      styleProfile = await extractStyleProfile(textContent, originalname, category || '');
+      summary = await generateKBSummary(textContent, originalname, category || '');
       console.log(`[KB] ✅ 风格提取完成: tone=${styleProfile?.tone}, summary_len=${summary?.length || 0}`);
     } catch (e) {
       console.log(`[KB] ⚠️ 风格提取失败（不影响上传，仍可手动触发）: ${e.message}`);
@@ -999,7 +1018,7 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
     const index = readKBIndex();
     const item = {
       id,
-      filename: req.file.originalname,
+      filename: originalname,
       category: category || '',
       note: note || '',
       fileSize: req.file.size,
