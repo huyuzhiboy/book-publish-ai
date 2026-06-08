@@ -1279,6 +1279,7 @@ function saveState() {
       materials: state.materials,
       totalWords: state.totalWords,
       currentProjectId: state.currentProjectId,
+      selectedCat: state.selectedCat,         // ★ 持久化选中的分类
       catSessions: state.catSessions,
       projectSessions: state.projectSessions,
       activeProjectByCat: state.activeProjectByCat,
@@ -1301,6 +1302,7 @@ function loadState() {
     if (saved.currentProjectId) state.currentProjectId = saved.currentProjectId;
     if (saved.totalTokensSaved) state.totalTokensSaved = saved.totalTokensSaved;
     if (saved.enableKB !== undefined) state.enableKB = saved.enableKB;
+    if (saved.selectedCat) state.selectedCat = saved.selectedCat;    // ★ 恢复选中的分类
 
     // 新格式优先
     if (saved.projectSessions && saved.activeProjectByCat) {
@@ -1607,7 +1609,7 @@ function detectCat(text) {
     scores[cat] = kws.filter(k => lower.includes(k)).length;
   }
   const best = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
-  return best[1] > 0 ? best[0] : 'romance';
+  return best[1] > 0 ? best[0] : null;  // ★ 无匹配时不猜测，保持中性
 }
 
 /* 检测意图 */
@@ -1924,13 +1926,24 @@ function genCoverDesign(title, catId, style, desc) {
 function initCatChips() {
   const el = document.getElementById('cat-chips');
   if (!el) return;
-  el.innerHTML = `<button class="cat-chip active" id="chip-all" onclick="setChip(null, this)">✦ 自动匹配</button>` +
+  const activeCat = state.selectedCat; // ★ 恢复上次选中的分类
+  el.innerHTML = `<button class="cat-chip${activeCat ? '' : ' active'}" id="chip-all" onclick="setChip(null, this)">✦ 自动匹配</button>` +
     CATS.map(c => {
       const pid = state.activeProjectByCat[c.id];
       const session = pid ? state.projectSessions[pid] : null;
       const dot = (session && session.history && session.history.length > 0) ? ' <span style="color:var(--accent);font-size:0.7em;">●</span>' : '';
-      return `<button class="cat-chip" id="chip-${c.id}" onclick="setChip('${c.id}', this)">${c.icon} ${c.name}${dot}</button>`;
+      const isActive = (c.id === activeCat) ? ' active' : '';
+      return `<button class="cat-chip${isActive}" id="chip-${c.id}" onclick="setChip('${c.id}', this)">${c.icon} ${c.name}${dot}</button>`;
     }).join('');
+  // ★ 如果恢复的分类有历史项目，恢复会话
+  if (activeCat && state.activeProjectByCat[activeCat]) {
+    state.currentProjectId = state.activeProjectByCat[activeCat];
+    const session = state.projectSessions[state.currentProjectId];
+    if (session) {
+      state.chatHistory = session.history || [];
+      state.chapterCount = session.chapterCount || 0;
+    }
+  }
 }
 
 function setChip(catId, el) {
@@ -2037,10 +2050,11 @@ function sendMessage() {
   let catId = state.selectedCat;
   if (!catId) {
     catId = detectCat(text);
-    // 自动切换到检测到的分类会话
-    const chip = document.getElementById('chip-' + catId);
-    if (chip) setChip(catId, chip);
-    // setChip → switchCatSession 已切换到目标分类会话
+    if (catId) {
+      const chip = document.getElementById('chip-' + catId);
+      if (chip) setChip(catId, chip);
+    }
+    // catId 为 null 时使用默认通用提示词，不自动猜测分类
   }
 
   // 移除欢迎屏
