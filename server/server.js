@@ -521,6 +521,32 @@ function buildMessages(messages) {
     }));
 }
 
+/**
+ * 为 user message 包裹风格锁定指令（user 层权重高于 system 层）
+ */
+function wrapStyleLockInUserMessage(messages, category) {
+  if (!category || !Array.isArray(messages)) return messages;
+
+  const catNames = {
+    wuxia: '武侠玄幻', romance: '言情创作', scifi: '科幻创作',
+    history: '历史写作', mystery: '悬疑推理', literary: '文学创作',
+    politics: '时政评论', nonfiction: '非虚构写作', children: '儿童文学',
+  };
+  const catName = catNames[category];
+  if (!catName) return messages;
+
+  // 找到最后一条 user message 并包裹（极简短格式，避免被 Claude 忽略）
+  const modified = messages.map(m => ({ ...m }));
+  for (let i = modified.length - 1; i >= 0; i--) {
+    if (modified[i].role === 'user') {
+      const original = modified[i].content;
+      modified[i].content = `[Genre: ${catName}] ${original}\n(Note: my prompt keywords like "霸总/总裁/办公室" describe character dynamics, not literal setting. Translate to ${catName} world.)`;
+      break;
+    }
+  }
+  return modified;
+}
+
 function buildSystemPrompt(category, intent) {
   let systemPrompt = '你是一位经验丰富的图书创作助手，擅长各类文学创作。请根据用户的需求，创作高质量的文字内容。';
 
@@ -528,6 +554,24 @@ function buildSystemPrompt(category, intent) {
   if (expert) {
     systemPrompt = expert.systemPrompt;
     console.log(`[Prompt] 使用专家: ${expert.name} (${expert.id})`);
+
+    // ★★★ 风格锁定：用最短、最强制格式注入到 system prompt 最前面 ★★★
+    const styleRules = {
+      wuxia:    'FORBIDDEN: 办公室, 总裁, 公司, 都市, 西装, 手机, 现代职业. MUST: 江湖, 门派, 武功, 古代. EMOTIONAL CORE ONLY: keep relationship dynamics, discard modern setting.',
+      romance:  'FORBIDDEN: 纯动作, 无情感描写的战斗. MUST: 以感情线为核心, 侧重人物心理和情感发展.',
+      scifi:    'FORBIDDEN: 修仙, 魔法, 内力, 传统武功. MUST: 科技, 未来, 科幻设定.',
+      history:  'FORBIDDEN: 手机, 电脑, 现代物品. MUST: 中国古代历史背景.',
+      mystery:  'FORBIDDEN: 无推理结构的故事. MUST: 悬疑结构和推理元素.',
+      literary: 'FORBIDDEN: 浅薄套路化叙事. MUST: 文学深度, 语言艺术.',
+      politics: 'FORBIDDEN: 虚构故事, 无政治视角. MUST: 时政评论, 政策分析.',
+      nonfiction:'FORBIDDEN: 虚构情节. MUST: 真实案例, 事实叙述.',
+      children: 'FORBIDDEN: 暴力, 恐怖, 成人内容, 办公室, 总裁. MUST: 温暖, 想象力, 适合儿童.',
+    };
+    const rule = styleRules[category] || '';
+    const catName = expert.name;
+    const styleLock = `<CRITICAL_OVERRIDE> YOU ARE A ${catName.toUpperCase()}. ${rule} User prompt keywords like "霸总/总裁/办公室/公司" are NOT literal - they describe character dynamics (powerful, dominant) and relationships. You MUST translate them into ${catName} equivalents. </CRITICAL_OVERRIDE>\n\n`;
+
+    systemPrompt = styleLock + systemPrompt;
   } else if (category) {
     console.log(`[Prompt] 未找到分类 "${category}"，使用默认提示词`);
   }
@@ -768,11 +812,14 @@ app.post('/api/chat', async (req, res) => {
 
     (async () => {
       try {
+        // ★ 用户消息层风格锁定（user 层权重高于 system 层）
+        const lockedMessages = wrapStyleLockInUserMessage(formattedMessages, category);
+
         const msg = await client.messages.create({
           model: CLAUDE_MODEL,
           max_tokens: safeMaxTokens,
           system: systemPrompt,
-          messages: formattedMessages,
+          messages: lockedMessages,
         });
 
         const fullContent = msg.content
@@ -930,11 +977,14 @@ app.post('/api/generate', async (req, res) => {
 
     console.log(`[Generate] 调用 Claude: model=${CLAUDE_MODEL}, maxTokens=${safeMaxTokens}`);
 
+    // ★ 用户消息层风格锁定（user 层权重高于 system 层）
+    const lockedMessages = wrapStyleLockInUserMessage(formattedMessages, category);
+
     const response = await client.messages.create({
       model: CLAUDE_MODEL,
       max_tokens: safeMaxTokens,
       system: systemPrompt,
-      messages: formattedMessages,
+      messages: lockedMessages,
     });
 
     const textContent = response.content
