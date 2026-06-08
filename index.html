@@ -2786,6 +2786,7 @@ function addPendingFiles(files) {
     if (state.pendingFiles.some(p => p.name === f.name && p.size === f.size)) continue;
     state.pendingFiles.push(f);
   }
+  console.log('[upload] pendingFiles:', state.pendingFiles.length, 'files, sizes:', state.pendingFiles.map(f => f.size).join(','));
   renderPendingFiles();
   // 聚焦素材类型和备注
   if (state.pendingFiles.length === 1) {
@@ -2848,73 +2849,89 @@ function renderPendingFiles() {
 
 /* 确认上传 */
 async function confirmUpload() {
-  if (state.pendingFiles.length === 0) return;
-
-  const statusEl = document.getElementById('upload-status');
   const confirmBtn = document.getElementById('confirm-upload-btn');
+  const statusEl = document.getElementById('upload-status');
 
-  if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = '⏳ 上传中...'; }
-  if (statusEl) { statusEl.className = 'upload-status loading'; statusEl.textContent = '⏳ 正在上传并分析文件，请稍候...'; }
+  // 外层 try-catch：捕获所有意外错误
+  try {
+    if (state.pendingFiles.length === 0) return;
 
-  const catId = document.getElementById('upload-cat').value;
-  const note = document.getElementById('upload-note').value;
-  const files = [...state.pendingFiles];
+    if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = '⏳ 上传中...'; }
+    if (statusEl) { statusEl.className = 'upload-status loading'; statusEl.textContent = '⏳ 正在上传并分析文件，请稍候...'; }
 
-  let successCount = 0;
-  let failCount = 0;
-  const errors = [];
+    const catId = document.getElementById('upload-cat')?.value || '';
+    const note = document.getElementById('upload-note')?.value || '';
+    const files = [...state.pendingFiles];
 
-  for (const file of files) {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('category', catId);
-    formData.append('note', note);
+    let successCount = 0;
+    let failCount = 0;
+    const errors = [];
 
-    try {
-      const resp = await fetch('/api/kb/upload', { method: 'POST', body: formData });
-      const data = await resp.json();
-      if (data.success) {
-        successCount++;
-        // 更新状态：显示当前进度
-        if (statusEl) statusEl.textContent = `⏳ 已上传 ${successCount}/${files.length} · ${file.name}`;
-      } else {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file || !(file instanceof File)) {
         failCount++;
-        errors.push(file.name + ': ' + (data.error || '未知错误'));
+        errors.push(`第${i+1}个文件: 文件对象无效`);
+        continue;
       }
-    } catch (err) {
-      failCount++;
-      errors.push(file.name + ': ' + err.message);
-    }
-  }
+      const formData = new FormData();
+      formData.append('file', file, file.name);
+      formData.append('category', catId);
+      formData.append('note', note);
 
-  // 完成：更新状态、清空待上传、刷新列表
-  if (successCount > 0) {
-    if (statusEl) {
-      statusEl.className = 'upload-status success';
-      statusEl.innerHTML = `✅ 成功上传 ${successCount} 个文件` + (failCount > 0 ? `，${failCount} 个失败` : '') +
-        `<br><span style="font-size:0.75rem;">AI 正在后台分析风格，稍后可在素材列表中查看风格标签</span>`;
+      try {
+        const resp = await fetch('/api/kb/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await resp.json();
+        if (data.success) {
+          successCount++;
+          if (statusEl) statusEl.textContent = `⏳ 已上传 ${successCount}/${files.length} · ${file.name}`;
+        } else {
+          failCount++;
+          errors.push(file.name + ': ' + (data.error || '未知错误'));
+        }
+      } catch (err) {
+        failCount++;
+        errors.push(file.name + ': ' + (err.message || String(err)));
+      }
     }
-    // 清空待上传列表
-    state.pendingFiles = [];
-    renderPendingFiles();
-    // 清空备注
-    document.getElementById('upload-note').value = '';
-    // 刷新素材列表和知识库
-    await loadKBMaterials();
-    renderMatList();
-    updateStats();
-    updateKBCounts();
-    // toast 通知
-    toast(`✅ 已上传 ${successCount} 个文件到知识库`);
-  } else {
+
+    // 完成：更新状态、清空待上传、刷新列表
+    if (successCount > 0) {
+      if (statusEl) {
+        statusEl.className = 'upload-status success';
+        statusEl.innerHTML = `✅ 成功上传 ${successCount} 个文件` + (failCount > 0 ? `，${failCount} 个失败` : '') +
+          `<br><span style="font-size:0.75rem;">AI 正在后台分析风格，稍后可在素材列表中查看风格标签</span>`;
+      }
+      state.pendingFiles = [];
+      renderPendingFiles();
+      document.getElementById('upload-note').value = '';
+      await loadKBMaterials();
+      renderMatList();
+      updateStats();
+      updateKBCounts();
+      toast(`✅ 已上传 ${successCount} 个文件到知识库`);
+    } else {
+      const detail = errors.length > 0 ? errors.join('；') : '未知原因（可能是网络或文件问题）';
+      if (statusEl) {
+        statusEl.className = 'upload-status error';
+        statusEl.innerHTML = `❌ 上传失败<br><span style="font-size:0.75rem;">${detail}</span>`;
+      }
+      toast('❌ 上传失败，请检查文件格式或稍后重试');
+    }
+  } catch (fatalErr) {
+    // 兜底：捕获函数体内任何未被捕获的错误
+    console.error('[confirmUpload] 未捕获的异常:', fatalErr);
     if (statusEl) {
       statusEl.className = 'upload-status error';
-      statusEl.textContent = '❌ 上传失败：' + errors.join('；');
+      statusEl.innerHTML = `❌ 发生异常<br><span style="font-size:0.75rem;">${fatalErr.message || String(fatalErr)}</span>`;
     }
-    toast('❌ 上传失败，请检查文件格式或稍后重试');
+    toast('❌ 上传出错：' + (fatalErr.message || '未知异常'));
+  } finally {
+    if (confirmBtn) { confirmBtn.disabled = state.pendingFiles.length === 0; confirmBtn.textContent = '📤 确认上传'; }
   }
-
-  if (confirmBtn) { confirmBtn.disabled = state.pendingFiles.length === 0; confirmBtn.textContent = '📤 确认上传'; }
 }
 
 function formatSize(b) {
