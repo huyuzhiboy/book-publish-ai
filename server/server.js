@@ -304,7 +304,7 @@ const kbStorage = multer.diskStorage({
 
 const upload = multer({
   storage: kbStorage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB（支持长篇小说原稿）
   fileFilter: (req, file, cb) => {
     const allowed = ['.txt', '.docx', '.pdf'];
     const ext = path.extname(file.originalname).toLowerCase();
@@ -1212,6 +1212,21 @@ app.use((req, res) => {
 
 app.use((err, req, res, _next) => {
   console.error('[Server] 未捕获的错误:', err);
+
+  // Multer 文件上传错误 → 友好提示
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({
+      error: '文件太大',
+      message: `文件超过大小限制（最大 50MB），请尝试上传较小的文件或分段上传`,
+    });
+  }
+  if (err.name === 'MulterError') {
+    return res.status(400).json({
+      error: '上传失败',
+      message: err.message || '文件上传出错，请重试',
+    });
+  }
+
   res.status(500).json({
     error: '服务器内部错误',
     message: process.env.NODE_ENV === 'development' ? err.message : undefined,
