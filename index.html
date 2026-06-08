@@ -698,6 +698,36 @@ body {
   max-width: 94vw;
 }
 .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+
+/* 知识库开关 */
+.kb-toggle {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  font-size: 0.72rem; color: var(--text-muted);
+  padding: 2px 8px; border-radius: 14px;
+  border: 0.5px solid var(--border);
+  transition: all 0.2s; user-select: none; background: transparent;
+  margin-right: 4px;
+}
+.kb-toggle:hover { border-color: var(--text-muted); }
+.kb-toggle input { display: none; }
+.kb-toggle-slider {
+  width: 24px; height: 14px; border-radius: 7px;
+  background: var(--border); position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.kb-toggle-slider::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: white; transition: transform 0.2s;
+}
+.kb-toggle input:checked + .kb-toggle-slider { background: #639922; }
+.kb-toggle input:checked + .kb-toggle-slider::after { transform: translateX(10px); }
+.kb-toggle.active { color: var(--color-text-primary); border-color: #639922; }
+.kb-toggle-text { white-space: nowrap; }
+.kb-style-tag {
+  display: inline-block; font-size: 0.65rem; padding: 1px 6px; border-radius: 8px;
+  background: #EAF3DE; color: #27500A; margin-left: 6px;
+}
+.kb-style-tag.unstyled { background: #FAEEDA; color: #854F0B; }
 </style>
 </head>
 <body>
@@ -860,6 +890,11 @@ body {
             <button class="stop-btn" id="stop-btn" onclick="stopGeneration()">■ 停止生成</button>
           </div>
           <div class="quick-btns">
+            <label class="kb-toggle" id="kb-toggle-label" title="开启时AI会参考知识库中的写作风格进行创作">
+              <input type="checkbox" id="kb-toggle-checkbox" checked onchange="toggleKB(this.checked)">
+              <span class="kb-toggle-slider"></span>
+              <span class="kb-toggle-text">知识库</span>
+            </label>
             <button class="btn btn-ghost" onclick="setInput('帮我生成这本书的大纲和章节结构')">📋 生成大纲</button>
             <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
             <button class="btn btn-ghost" onclick="setInput('帮我润色上面这段文字')">✨ 润色</button>
@@ -1154,6 +1189,7 @@ const state = {
   abortController: null,   // AbortController 用于取消 fetch
   currentRequestId: null,  // 当前请求 ID
   stopTypewriter: false,   // 标记是否中断 typewriter
+  enableKB: true,           // ★ 知识库风格参考开关（默认开启）
 };
 
 // =============================================
@@ -1170,6 +1206,7 @@ function saveState() {
       projectSessions: state.projectSessions,
       activeProjectByCat: state.activeProjectByCat,
       totalTokensSaved: state.totalTokensSaved,
+      enableKB: state.enableKB,
     }));
   } catch(e) {
     // localStorage 可能不可用，静默处理
@@ -1186,6 +1223,7 @@ function loadState() {
     if (saved.totalWords) state.totalWords = saved.totalWords;
     if (saved.currentProjectId) state.currentProjectId = saved.currentProjectId;
     if (saved.totalTokensSaved) state.totalTokensSaved = saved.totalTokensSaved;
+    if (saved.enableKB !== undefined) state.enableKB = saved.enableKB;
 
     // 新格式优先
     if (saved.projectSessions && saved.activeProjectByCat) {
@@ -1617,7 +1655,21 @@ function handleNewProject() {
   }
   const title = prompt('为你的新书取个名字：', '新建项目 - ' + new Date().toLocaleDateString());
   if (!title || !title.trim()) return;
+
+  // 🔴 先保存当前项目数据，防止丢失
+  if (state.selectedCat && state.currentProjectId && state.chatHistory.length > 0) {
+    const cur = getProjectSession(state.currentProjectId, state.selectedCat);
+    cur.history = [...state.chatHistory];
+    cur.chapterCount = state.chapterCount;
+    cur.category = state.selectedCat;
+  }
+
   createNewProject(state.selectedCat, title.trim());
+
+  // 刷新分类标签指示点
+  initCatChips();
+  // 刷新项目管理页面
+  renderProjectsPage();
 }
 
 /* 生成内容 */
@@ -1844,6 +1896,21 @@ function onKeydown(e) {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
 }
 
+/* 切换知识库风格参考开关 */
+function toggleKB(enabled) {
+  state.enableKB = enabled;
+  const label = document.getElementById('kb-toggle-label');
+  const checkbox = document.getElementById('kb-toggle-checkbox');
+  if (label) {
+    label.classList.toggle('active', enabled);
+  }
+  if (checkbox) {
+    checkbox.checked = enabled;
+  }
+  saveState();
+  toast(enabled ? '✅ 已开启知识库风格参考' : '⏸️ 已关闭知识库风格参考，AI仅根据提示词创作');
+}
+
 function clearChat() {
   // 切换历史记录显隐，不删除数据
   state.showHistory = !state.showHistory;
@@ -1960,8 +2027,6 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
   const requestId = 'req-' + Date.now();
   state.currentRequestId = requestId;
 
-  let isFallback = false; // typewriter 降级路径标记
-
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
@@ -1971,7 +2036,8 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
         category: catId,
         intent: intent,
         maxTokens: 4096,
-        requestId: requestId
+        requestId: requestId,
+        enableKB: state.enableKB   // ★ 知识库开关
       }),
       signal: state.abortController.signal
     });
@@ -2106,28 +2172,81 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
     console.error('API Error:', err);
     removeEl(thinkId);
 
-    // 降级到本地 typewriter — 停止按钮保持可见，用户可以取消
-    isFallback = true;
-    console.log('降级到本地模板生成...');
-    const localContent = generateContent(
-      messages[messages.length - 1].content, catId, intent
-    );
-    typewriter(localContent, catId, () => {
-      state.generating = false;
-      state.stopTypewriter = false;
-      const fbSendBtn = document.getElementById('send-btn');
-      const fbStopBtn = document.getElementById('stop-btn');
-      if (fbSendBtn) { fbSendBtn.disabled = false; fbSendBtn.textContent = '✦ 开始创作'; fbSendBtn.classList.remove('hidden'); }
-      if (fbStopBtn) { fbStopBtn.classList.remove('visible'); }
-    });
-    toast('⚠️ API 连接失败，已降级到本地模板');
+    // 移除可能残留的生成中气泡（SSE流中途断开时 cursor-blink 会残留）
+    const area = document.getElementById('chat-area');
+    if (area) {
+      const errCursorBubble = area.querySelector('.chat-bubble.cursor-blink');
+      if (errCursorBubble) errCursorBubble.closest('.chat-msg').remove();
+    }
+
+    // 不再降级到本地模板 — 直接向用户展示错误信息
+    const errReason = err.message || String(err);
+    let errHint = '';
+    if (/Failed to fetch|NetworkError|ECONNREFUSED|fetch failed/i.test(errReason)) {
+      errHint = '后端服务未启动或网络不可达';
+    } else if (/API.?Key|ANTHROPIC_API_KEY|未配置|apiKey/i.test(errReason)) {
+      errHint = 'API Key 未配置';
+    } else if (/401|Unauthorized|authentication/i.test(errReason)) {
+      errHint = 'API Key 无效或已过期';
+    } else if (/429|rate.?limit|quota/i.test(errReason)) {
+      errHint = 'API 调用频率超限，请稍后再试';
+    } else if (/500|502|503|服务器错误/i.test(errReason)) {
+      errHint = '后端服务器内部错误';
+    } else {
+      errHint = '网络或服务异常';
+    }
+
+    // 在 AI 气泡中显示红色错误信息
+    if (area) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'chat-msg ai';
+      errDiv.innerHTML = `${LOGO_AVATAR}
+        <div class="chat-bubble" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.06);">
+          <div style="color:#ef4444;font-weight:600;margin-bottom:8px;">❌ AI 创作服务连接失败</div>
+          <div style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:8px;">原因：${esc(errHint)}</div>
+          <div style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:4px;">详细信息：${esc(errReason)}</div>
+          <hr style="border:none;border-top:1px solid var(--border-light);margin:10px 0;">
+          <div style="color:var(--text-muted);font-size:0.82rem;line-height:1.8;">
+            请检查：<br>
+            1) 后端服务是否已启动 <code style="background:var(--bg);padding:2px 6px;border-radius:3px;">cd server && npm start</code><br>
+            2) <code style="background:var(--bg);padding:2px 6px;border-radius:3px;">server/.env</code> 中是否配置了 <code style="background:var(--bg);padding:2px 6px;border-radius:3px;">ANTHROPIC_API_KEY</code><br>
+            3) 在「系统设置」中点击「检测 API 连接状态」查看详情
+          </div>
+        </div>`;
+      area.appendChild(errDiv);
+      scrollChat();
+    }
+
+    // 用户消息已保留在 chatHistory 中，不删除
+    // 重置按钮状态
+    state.generating = false;
+    const errSendBtn = document.getElementById('send-btn');
+    const errStopBtn = document.getElementById('stop-btn');
+    if (errSendBtn) { errSendBtn.disabled = false; errSendBtn.textContent = '✦ 开始创作'; errSendBtn.classList.remove('hidden'); }
+    if (errStopBtn) { errStopBtn.classList.remove('visible'); }
+
+    // 更新 Token 指示器为错误状态
+    const tokenRoute = document.getElementById('token-route');
+    const tokenInfo = document.getElementById('token-info');
+    if (tokenRoute) tokenRoute.textContent = '❌';
+    if (tokenInfo) { tokenInfo.textContent = '连接失败 · 请检查服务配置'; tokenInfo.style.color = '#ef4444'; }
+
+    // 同步 chatHistory 到项目会话（保留用户消息，即使API失败也不丢失）
+    if (state.selectedCat && state.currentProjectId) {
+      const errSession = getProjectSession(state.currentProjectId, state.selectedCat);
+      errSession.history = [...state.chatHistory];
+      errSession.chapterCount = state.chapterCount;
+      errSession.category = state.selectedCat;
+    }
+    saveState();
+
     return;
   } finally {
     state.abortController = null;
     state.currentRequestId = null;
-    // 仅当非 fallback 路径时重置状态和按钮
-    // typewriter fallback 路径由 onDone 回调自行处理
-    if (!isFallback) {
+    // 成功路径或 AbortError 路径：重置状态和按钮
+    // API 错误路径已在 catch 中自行重置，此处兜底
+    if (state.generating) {
       state.generating = false;
       const fSendBtn = document.getElementById('send-btn');
       const fStopBtn = document.getElementById('stop-btn');
@@ -2646,6 +2765,8 @@ async function loadKBMaterials() {
         icon: getFileIcon(i.filename),
         time: new Date(i.createdAt).toLocaleDateString('zh-CN'),
         textLength: i.textLength,
+        styleProfile: i.styleProfile || null,  // ★ 风格元数据
+        summary: i.summary || null,             // ★ 内容摘要
       };
     });
   } catch (err) {
@@ -2676,7 +2797,7 @@ function renderMatList() {
     <div class="material-item">
       <div class="material-icon">${m.icon}</div>
       <div class="material-info">
-        <div class="material-name">${m.name}</div>
+        <div class="material-name">${m.name}${m.styleProfile ? ' <span class="kb-style-tag">'+m.styleProfile.tone+'</span>' : ' <span class="kb-style-tag unstyled">未提取风格</span>'}</div>
         <div class="material-meta">${m.catName} · ${m.size} · ${m.textLength ? m.textLength + '字 · ' : ''}${m.time}${m.note ? ' · '+m.note : ''}</div>
       </div>
       <span class="tag tag-accent">${m.catName}</span>
@@ -2818,6 +2939,12 @@ async function init() {
   renderRecentProjects();
   renderMatList();
   updatePublishProjects();
+
+  // 初始化知识库开关状态
+  const kbCheckbox = document.getElementById('kb-toggle-checkbox');
+  const kbLabel = document.getElementById('kb-toggle-label');
+  if (kbCheckbox) kbCheckbox.checked = state.enableKB;
+  if (kbLabel) kbLabel.classList.toggle('active', state.enableKB);
 }
 
 document.addEventListener('DOMContentLoaded', init);

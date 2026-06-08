@@ -348,32 +348,144 @@ async function extractText(filePath, ext) {
   return '';
 }
 
-// 获取知识库上下文 — AI 创作时自动注入
-function getKBContext(category) {
-  if (!category) return '';
+// ==================== Claude驱动的知识库智能处理 ====================
+
+/**
+ * 上传时：调用 Claude 提取结构化风格元数据
+ * 一次性操作，结果持久化到 index.json
+ */
+async function extractStyleProfile(text, filename, category) {
+  const client = getAnthropicClient();
+  const sample = text.slice(0, 3000);
+
+  const response = await client.messages.create({
+    model: CLAUDE_MODEL,
+    max_tokens: 500,
+    system: '你是一位文学风格分析师。请分析文本的写作风格，输出一个严格的JSON对象（仅JSON，不要其他文字）。',
+    messages: [{
+      role: 'user',
+      content: `请分析以下文本的写作风格，输出JSON：\n\n文本："""\n${sample}\n"""\n\n输出格式：{"tone":"语调","sentenceStyle":"句式","vocabularyLevel":"用词水平","dialogueRatio":"对话占比","pacing":"节奏","narrativePerspective":"叙事视角","commonMotifs":["母题1","母题2"],"emotionalRegister":"情感基调","avoidPatterns":["避免1","避免2"],"genreFingerprint":"一句话风格特征"}\n\n仅输出JSON，不要解释。`
+    }]
+  });
+
+  const rawText = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  // 提取 JSON（处理可能的 markdown 代码块包裹）
+  const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    console.log(`[KB] 风格提取失败：Claude 未返回有效 JSON`);
+    return null;
+  }
+  const profile = JSON.parse(jsonMatch[0]);
+  console.log(`[KB] 🎨 风格提取成功: tone=${profile.tone}, ${rawText.length} chars`);
+  return profile;
+}
+
+/**
+ * 上传时：调用 Claude 生成 200 字摘要
+ */
+async function generateKBSummary(text, filename, category) {
+  const client = getAnthropicClient();
+  const sample = text.slice(0, 3000);
+
+  const response = await client.messages.create({
+    model: CLAUDE_MODEL,
+    max_tokens: 300,
+    system: '你是一位内容摘要专家。请为文本撰写一段约200字的摘要。',
+    messages: [{
+      role: 'user',
+      content: `请为以下文本撰写一段约200字的摘要，涵盖核心内容、写作特色和适用参考场景。直接输出摘要，不要加前缀。\n\n${sample}`
+    }]
+  });
+
+  const summary = response.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  console.log(`[KB] 📝 摘要生成: ${summary.slice(0, 40)}...`);
+  return summary;
+}
+
+/**
+ * 🆕 智能知识库上下文（替代旧 getKBContext）
+ * 
+ * 改造点：
+ * - 注入结构化风格元数据 + 摘要（~500 tokens），而非原文（~4500 tokens）
+ * - 支持 enableKB 开关：false 时完全跳过
+ * - 新旧数据兼容：无 styleProfile 的旧素材降级处理
+ * - 最多注入 3 条风格画像
+ */
+function getSmartKBContext(category, userQuery, enableKB) {
+  if (!enableKB || !category) return '';
+
   const index = readKBIndex();
   const items = index.filter(i => i.category === category);
   if (items.length === 0) return '';
 
-  // 取最近 3 条素材
-  const recent = items.slice(-3).reverse();
-  let context = '\n\n## 知识库参考素材\n';
-  context += '以下是用户过往的相关文章内容，请学习其风格和知识进行创作：\n\n';
+  // 区分有风格画像的和没有的
+  const styled = items.filter(i => i.styleProfile && i.summary);
+  const unstyled = items.filter(i => !i.styleProfile || !i.summary);
 
-  for (const item of recent) {
-    const textPath = path.join(KB_DIR, `${item.id}.txt`);
-    if (fs.existsSync(textPath)) {
-      try {
-        const text = fs.readFileSync(textPath, 'utf-8').slice(0, 1500);
-        context += `### 素材：${item.filename}\n${text}\n\n---\n\n`;
-      } catch (e) {
-        console.log(`[KB] 读取素材文本失败: ${item.id}`);
+  // 情况 1：完全没有风格画像 — 降级：取最近 1 条原文（缩减到 800 字）
+  if (styled.length === 0 && unstyled.length > 0) {
+    const recent = unstyled.slice(-1);
+    let ctx = '\n\n## 知识库参考\n> ⚠️ 以下为原始素材片段（尚未提取风格画像，建议重新上传以启用智能匹配）\n\n';
+    for (const item of recent) {
+      const textPath = path.join(KB_DIR, `${item.id}.txt`);
+      if (fs.existsSync(textPath)) {
+        try {
+          const text = fs.readFileSync(textPath, 'utf-8').slice(0, 800);
+          ctx += `### ${item.filename}\n${text}\n\n`;
+        } catch (e) { /* skip */ }
       }
     }
+    ctx += '请仅参考以上素材的写作风格，不要直接复制内容。';
+    return ctx;
   }
 
-  context += '请参考以上素材的风格、用词和知识，但不要直接复制内容。根据用户的新需求进行创作。';
-  return context;
+  // 情况 2：没有相关素材
+  if (styled.length === 0) return '';
+
+  // 情况 3：正常 — 使用风格元数据 + 摘要（~500-800 tokens）
+  const recent = styled.slice(-5).reverse();
+  const topN = Math.min(recent.length, 3);
+
+  let ctx = '\n\n## 知识库风格参考\n';
+  ctx += '以下是从您上传的素材中提取的写作风格指南，请在创作时融合这些风格特征，但不要复制原文的具体情节、人物或场景：\n\n';
+
+  for (let i = 0; i < topN; i++) {
+    const item = recent[i];
+    const sp = item.styleProfile;
+    const summary = item.summary || '';
+
+    ctx += `### 风格${i + 1}：「${item.filename}」\n`;
+    ctx += `- 语调：${sp.tone || '未标注'}\n`;
+    ctx += `- 句式：${sp.sentenceStyle || '未标注'}\n`;
+    ctx += `- 用词：${sp.vocabularyLevel || '未标注'}\n`;
+    ctx += `- 节奏：${sp.pacing || '未标注'}\n`;
+    ctx += `- 情感：${sp.emotionalRegister || '未标注'}\n`;
+    ctx += `- 视角：${sp.narrativePerspective || '未标注'}\n`;
+    if (sp.commonMotifs && sp.commonMotifs.length > 0) {
+      ctx += `- 母题：${sp.commonMotifs.join('、')}\n`;
+    }
+    if (sp.dialogueRatio) {
+      ctx += `- 对话密度：${sp.dialogueRatio}\n`;
+    }
+    if (sp.genreFingerprint) {
+      ctx += `- 风格特征：${sp.genreFingerprint}\n`;
+    }
+    if (sp.avoidPatterns && sp.avoidPatterns.length > 0) {
+      ctx += `- ⚠️ 避免：${sp.avoidPatterns.join('；')}\n`;
+    }
+    if (summary) {
+      ctx += `- 摘要：${summary}\n`;
+    }
+    ctx += '\n';
+  }
+
+  ctx += '请将以上风格特征融入创作中，保持一致的语调和节奏。但必须创作全新的内容——不要复用示例中的具体情节、人物关系或场景描写。';
+  return ctx;
+}
+
+// 旧版兼容（保持向后兼容，供未升级的调用方使用）
+function getKBContext(category) {
+  return getSmartKBContext(category, '', true);
 }
 
 // ==================== 工具函数 ====================
@@ -527,7 +639,7 @@ app.get('/api/usage', (req, res) => {
  */
 app.post('/api/chat', async (req, res) => {
   try {
-    const { messages: rawMessages, category, intent, maxTokens, requestId } = req.body;
+    const { messages: rawMessages, category, intent, maxTokens, requestId, enableKB } = req.body;
 
     // 参数验证
     let formattedMessages;
@@ -606,11 +718,11 @@ app.post('/api/chat', async (req, res) => {
     console.log(`[Router] 🤖 路由到 Claude API — category=${category || 'default'}, intent=${intent || 'none'}`);
 
     let systemPrompt = buildSystemPrompt(category || null, intent || null);
-    // 注入知识库上下文
-    const kbContext = getKBContext(category);
+    // 🆕 智能知识库注入（用 enableKB 开关控制，默认开启）
+    const kbContext = getSmartKBContext(category, lastUserMsg, enableKB !== false);
     if (kbContext) {
       systemPrompt += kbContext;
-      console.log(`[KB] 已注入知识库上下文 (${category})`);
+      console.log(`[KB] ✅ 智能注入: ${category}, ${kbContext.length} 字符`);
     }
     const safeMaxTokens = sanitizeMaxTokens(maxTokens);
 
@@ -688,8 +800,23 @@ app.post('/api/chat', async (req, res) => {
         res.end();
       } catch (err) {
         console.error('[Chat] Claude API 调用错误:', err.message);
+
+        // 提供更友好的错误信息
+        let friendlyMsg = err.message || 'Claude API 调用失败';
+        if (/api.?key/i.test(friendlyMsg) || /authentication/i.test(friendlyMsg)) {
+          friendlyMsg = 'API Key 无效或未配置，请在 server/.env 中设置有效的 ANTHROPIC_API_KEY';
+        } else if (/401/.test(String(err.status))) {
+          friendlyMsg = 'API Key 认证失败，请检查 ANTHROPIC_API_KEY 是否正确';
+        } else if (/429|rate/i.test(friendlyMsg)) {
+          friendlyMsg = 'API 调用频率超限，请稍后重试';
+        } else if (/529|overloaded/i.test(friendlyMsg)) {
+          friendlyMsg = 'API 服务暂时过载，请稍后重试';
+        } else if (/ECONNREFUSED|ENOTFOUND|fetch failed/i.test(friendlyMsg)) {
+          friendlyMsg = '无法连接到 API 服务器，请检查网络和 ANTHROPIC_BASE_URL 配置';
+        }
+
         if (res.writableEnded) return;
-        const errorChunk = JSON.stringify({ error: err.message || 'Claude API 调用失败', done: true });
+        const errorChunk = JSON.stringify({ error: friendlyMsg, done: true });
         res.write(`data: ${errorChunk}\n\n`);
         res.end();
       } finally {
@@ -727,7 +854,7 @@ app.post('/api/chat', async (req, res) => {
  */
 app.post('/api/generate', async (req, res) => {
   try {
-    const { messages: rawMessages, category, intent, maxTokens, forceClaude } = req.body;
+    const { messages: rawMessages, category, intent, maxTokens, forceClaude, enableKB } = req.body;
 
     // 参数验证
     let formattedMessages;
@@ -772,11 +899,11 @@ app.post('/api/generate', async (req, res) => {
 
     // ============ 路径 3：Claude API ============
     let systemPrompt = buildSystemPrompt(category || null, intent || null);
-    // 注入知识库上下文
-    const kbContext = getKBContext(category);
+    // 🆕 智能知识库注入（用 enableKB 开关控制，默认开启）
+    const kbContext = getSmartKBContext(category, lastUserMsg, enableKB !== false);
     if (kbContext) {
       systemPrompt += kbContext;
-      console.log(`[KB] 已注入知识库上下文 (${category})`);
+      console.log(`[KB] ✅ 智能注入: ${category}, ${kbContext.length} 字符`);
     }
     const safeMaxTokens = sanitizeMaxTokens(maxTokens);
 
@@ -856,6 +983,18 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
     const textPath = path.join(KB_DIR, `${id}.txt`);
     fs.writeFileSync(textPath, textContent, 'utf-8');
 
+    // ★ Claude 风格提取（一次性，上传时处理）
+    let styleProfile = null;
+    let summary = null;
+    try {
+      console.log(`[KB] 🤖 开始 Claude 风格提取: ${req.file.originalname}`);
+      styleProfile = await extractStyleProfile(textContent, req.file.originalname, category || '');
+      summary = await generateKBSummary(textContent, req.file.originalname, category || '');
+      console.log(`[KB] ✅ 风格提取完成: tone=${styleProfile?.tone}, summary_len=${summary?.length || 0}`);
+    } catch (e) {
+      console.log(`[KB] ⚠️ 风格提取失败（不影响上传，仍可手动触发）: ${e.message}`);
+    }
+
     // 更新索引
     const index = readKBIndex();
     const item = {
@@ -865,12 +1004,14 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
       note: note || '',
       fileSize: req.file.size,
       textLength: textContent.length,
+      styleProfile: styleProfile || null,   // ★ 新增：风格元数据
+      summary: summary || null,             // ★ 新增：内容摘要
       createdAt: new Date().toISOString(),
     };
     index.push(item);
     writeKBIndex(index);
 
-    console.log(`[KB] ✅ 素材已入库: ${item.filename}, ${item.textLength} 字符, 分类=${category || '未分类'}`);
+    console.log(`[KB] ✅ 素材已入库: ${item.filename}, ${item.textLength} 字符, 分类=${category || '未分类'}, 风格=${styleProfile ? '已提取' : '未提取'}`);
 
     res.json({ success: true, item });
   } catch (err) {
@@ -947,6 +1088,75 @@ app.delete('/api/kb/item/:id', (req, res) => {
 
     console.log(`[KB] 🗑️ 素材已删除: ${item.filename}`);
     res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * POST /api/kb/relevance — Claude 评估知识库素材与创作请求的相关性
+ * 请求体：{ query: "创作请求文本", category: "分类ID" }
+ * 响应：{ success: true, scores: [{ id, filename, score }] }
+ */
+app.post('/api/kb/relevance', async (req, res) => {
+  try {
+    const { query, category } = req.body;
+    if (!query || !category) {
+      return res.json({ success: true, scores: [] });
+    }
+
+    const index = readKBIndex();
+    const items = index.filter(i => i.category === category && i.styleProfile);
+    if (items.length === 0) {
+      return res.json({ success: true, scores: [] });
+    }
+
+    // 取最近 5 条有风格画像的素材
+    const recent = items.slice(-5);
+    const client = getAnthropicClient();
+
+    const response = await client.messages.create({
+      model: CLAUDE_MODEL,
+      max_tokens: 300,
+      system: '你是内容相关性评估专家。为每条素材与用户创作请求的相关性打分（1-10分）。仅输出JSON。',
+      messages: [{
+        role: 'user',
+        content: `用户创作请求："${query.slice(0, 500)}"\n\n素材列表：\n${recent.map((m, i) => `${i + 1}. ID=${m.id} ${m.filename} - 摘要: ${m.summary || '无'}`).join('\n')}\n\n请为每条素材打分。输出格式：{"scores":[{"id":"素材id","score":8},...]}\n仅输出JSON，不要解释。`
+      }]
+    });
+
+    const rawText = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    const scores = jsonMatch ? (JSON.parse(jsonMatch[0]).scores || []) : [];
+    res.json({ success: true, scores });
+  } catch (err) {
+    console.log('[KB] 相关性评估失败:', err.message);
+    res.json({ success: false, scores: [], error: err.message });
+  }
+});
+
+/**
+ * GET /api/kb/stats — 知识库统计
+ * 响应：{ total, styled, unstyled, byCategory: { catId: { total, styled } } }
+ */
+app.get('/api/kb/stats', (req, res) => {
+  try {
+    const index = readKBIndex();
+    const styled = index.filter(i => i.styleProfile);
+    const byCategory = {};
+    index.forEach(i => {
+      const cat = i.category || '未分类';
+      if (!byCategory[cat]) byCategory[cat] = { total: 0, styled: 0 };
+      byCategory[cat].total++;
+      if (i.styleProfile) byCategory[cat].styled++;
+    });
+    res.json({
+      success: true,
+      total: index.length,
+      styled: styled.length,
+      unstyled: index.length - styled.length,
+      byCategory,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
