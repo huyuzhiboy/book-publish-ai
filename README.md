@@ -1,125 +1,60 @@
-# 墨枢工坊 · 图书出版 AI 系统
+# 微爪书 AI 智能出版平台
 
-> **Book Publishing AI Studio** — 一站式 AI 图书出版平台
-
----
-
-## 系统概览
-
-墨枢工坊是一套完整的图书出版 AI 系统，覆盖从选题策划、内容创作、封面设计到最终出版的完整链路。
-
-### 核心模块
-
-| 模块 | 功能 | 入口 |
-|------|------|------|
-| 📊 总览 | 项目统计、进度追踪、快捷入口 | Web 控制台首页 |
-| ◈ 分类工作台 | 9 大图书分类、AI 专家选择 | 侧边栏 → 分类工作台 |
-| ✎ 创作空间 | AI 辅助写作、大纲生成、润色 | 侧边栏 → 创作空间 |
-| ⊞ 素材工坊 | 上传素材、分类管理、AI 学习 | 侧边栏 → 素材工坊 |
-| ⊟ 知识库 | 分类知识管理、检索调用 | 侧边栏 → 知识库 |
-| ⊡ 封面设计 | AI 封面生成、风格学习、方案对比 | 侧边栏 → 封面设计 |
-| ↗ 发布中心 | 发布管理、多格式导出 | 侧边栏 → 发布中心 |
+> **WeiZhuaShu AI Publishing Platform** — 一站式 AI 图书出版平台
+> 版本：v3.0-kb | 最后更新：2026-06-08
 
 ---
 
-## AI 专家体系
+## 快速导航
 
-### 分类写作专家（9 类）
-
-| 专家名称 | Agent ID | 擅长领域 |
-|---------|----------|---------|
-| ⚖ 时政评论专家 | `politics-writer` | 时政评论、社会分析、政策解读 |
-| 💕 言情创作专家 | `romance-writer` | 都市言情、古言、现代言情 |
-| 🚀 科幻创作专家 | `scifi-writer` | 硬科幻、赛博朋克、太空歌剧 |
-| 🔍 悬疑推理专家 | `mystery-writer` | 本格推理、社会派、心理惊悚 |
-| 📜 文学创作专家 | `literary-writer` | 纯文学、实验小说、叙事创新 |
-| 🏛 历史写作专家 | `history-writer` | 历史小说、传记、断代史 |
-| 🌈 儿童文学专家 | `children-writer` | 童话、成长小说、绘本 |
-| 📊 非虚构写作专家 | `nonfiction-writer` | 商业管理、自我提升、纪实 |
-| ⚔ 武侠玄幻专家 | `wuxia-writer` | 武侠、仙侠、东方玄幻 |
-
-### 设计专家
-
-| 专家名称 | Agent ID | 擅长领域 |
-|---------|----------|---------|
-| 🎨 封面设计师 | `cover-designer` | 各品类封面设计、排版 |
-
-### 团队专家
-
-| 团队名称 | Agent ID | 角色 |
-|---------|----------|------|
-| 📚 图书出版工坊 | `book-publish-studio` | 主编调度 10 位专家协作出书 |
+| 文档 | 用途 |
+|------|------|
+| **[PROJECT.md](PROJECT.md)** | 📋 项目宪章 — 目标、规范、状态总览 |
+| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | 🏗️ 架构设计 — 系统全景、数据流、接口 |
+| **[docs/MODULES.md](docs/MODULES.md)** | 🧩 模块拆分 — 8个模块的职责、依赖、代码位置 |
+| **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** | 🔧 开发指南 — WorkBuddy 多对话协作规范 |
+| **[docs/PROGRESS.md](docs/PROGRESS.md)** | 📊 进度跟踪 — 已完成/进行中/待开发/Bug列表 |
 
 ---
 
-## 技术架构
+## 快速启动
+
+```bash
+cd book-publish-ai/server
+pkill -f "node server.js" 2>/dev/null; sleep 1
+nohup /Users/huanyang/.workbuddy/binaries/node/versions/22.22.2/bin/node server.js > /tmp/weizhuashu-server.log 2>&1 &
+# 访问: http://localhost:3001/index.html
+```
+
+---
+
+## 项目结构
 
 ```
 book-publish-ai/
-├── index.html              # Web 控制台（前端界面）
-├── knowledge-base/         # 知识库目录
-│   ├── materials/          # 分类素材
-│   ├── covers/             # 封面设计参考
-│   └── manuscripts/        # 手稿归档
-├── experts/                # 专家配置归档
-├── assets/                 # 静态资源
-│   ├── images/
-│   ├── covers/
-│   └── templates/
-└── README.md               # 本文档
+├── PROJECT.md              # 项目宪章
+├── docs/                   # 文档体系
+│   ├── ARCHITECTURE.md
+│   ├── MODULES.md
+│   ├── DEVELOPMENT.md
+│   └── PROGRESS.md
+├── index.html              # 前端SPA（3156行）
+├── server/
+│   ├── server.js           # 后端入口（1309行）
+│   ├── prompts/            # 9大分类提示词
+│   └── knowledge-base/     # 知识库存储
+└── .workbuddy/memory/      # WorkBuddy 项目记忆
 ```
 
-**专家注册位置**：`~/.workbuddy/plugins/marketplaces/my-experts/plugins/`
+---
+
+## 技术栈
+
+- **后端**：Node.js 22.22.2 + Express
+- **前端**：原生 JS SPA
+- **AI**：Anthropic SDK → unity2.ai → Claude Sonnet 4.5
+- **核心特性**：三层智能路由、知识库风格提取、9分类专家系统
 
 ---
 
-## 使用方式
-
-### 1. Web 控制台
-在 WorkBuddy 中打开 `index.html` 即可使用完整功能界面。
-
-### 2. 对话式使用
-
-**单个专家**：
-- 在 WorkBuddy 中切换到对应专家（如「时政评论专家」）
-- 直接对话进行创作
-
-**团队协作**：
-- 切换到「图书出版工坊」专家
-- 启动完整出版流程，主编会自动调度各分类专家
-
-### 3. 素材上传
-- 通过 Web 界面的「素材工坊」拖拽上传
-- 支持 TXT、DOCX、PDF、EPUB、图片等格式
-- 上传后关联对应分类，AI 专家自动学习
-
-### 4. 知识库管理
-- 分类管理所有上传的素材和创作成果
-- AI 创作时可随时检索知识库
-- 成果可沉淀为知识资产持续增值
-
----
-
-## 商业模式
-
-墨枢工坊支持以下商业应用场景：
-
-1. **出版机构部署**：为出版社提供完整的 AI 辅助创作平台
-2. **作者订阅服务**：个人作者按月/年订阅，获得 AI 创作支持
-3. **知识库售卖**：积累的精品素材和风格模型可作为知识资产出售
-4. **定制化出版**：为特定客户提供定制化出书服务
-
----
-
-## 后续扩展
-
-- [ ] 多语言创作支持（英文、日文等）
-- [ ] 有声书自动生成
-- [ ] 市场分析模块（竞品分析、热词追踪）
-- [ ] 版权管理功能
-- [ ] 印刷厂对接
-- [ ] 电商平台上架自动化
-
----
-
-*墨枢工坊 v1.0 — 让每一本好书，都能被 AI 加速诞生。*
+*详细内容请参阅上述文档。如需开始新模块开发，从 [DEVELOPMENT.md](docs/DEVELOPMENT.md) 开始。*
