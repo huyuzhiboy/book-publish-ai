@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# 密钥（绝不能提交！）
+server/.env
+.env
+
+# 上传的文件/知识库素材
+server/knowledge-base/
+knowledge-base/
+
+# 日志
+*.log
+/tmp/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# WorkBuddy
+.workbuddy/

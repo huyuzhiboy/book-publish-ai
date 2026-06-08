@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微爪书 · AI智能出版平台</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg-card: #141414;
+  --bg-hover: #1e1e1e;
+  --border: #2a2a2a;
+  --border-light: #222;
+  --accent: #f5c518;
+  --accent-hover: #e0b015;
+  --accent-dim: rgba(245,197,24,0.15);
+  --accent-2: #ff8c00;
+  --accent-green: #4ade80;
+  --accent-orange: #fb923c;
+  --text-primary: #f0f0f0;
+  --text-secondary: #999;
+  --text-muted: #555;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font);
+  height: 100dvh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ===== SIDEBAR ===== */
+#sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #0d0d0d;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidebar-logo-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  flex-shrink: 0;
+}
+.sidebar-logo-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.sidebar-logo-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nav-list {
+  flex: 1;
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+.nav-icon { font-size: 1rem; flex-shrink: 0; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 12px 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* ===== MAIN ===== */
+#main {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== TOPBAR ===== */
+#topbar {
+  height: 54px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  flex-shrink: 0;
+  background: var(--bg-card);
+}
+.topbar-title { font-size: 1rem; font-weight: 600; }
+.topbar-sub { font-size: 0.8rem; color: var(--text-muted); }
+.topbar-spacer { flex: 1; }
+
+/* ===== CONTENT ===== */
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* ===== PAGES ===== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  font-family: var(--font);
+}
+.btn-primary { background: var(--accent); color: #0a0a0a; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ghost { background: none; color: var(--text-secondary); padding: 6px 10px; font-size: 0.8rem; }
+.btn-ghost:hover { color: var(--accent); background: var(--accent-dim); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn-danger { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+
+/* ===== FORM ===== */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-select option { background: var(--bg-card); }
+.form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+/* ===== TAGS ===== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.tag-accent { background: var(--accent-dim); color: var(--accent); }
+.tag-green { background: rgba(74,222,128,0.15); color: var(--accent-green); }
+.tag-orange { background: rgba(251,146,60,0.15); color: var(--accent-orange); }
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title { font-size: 1rem; font-weight: 600; }
+.section-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ===== STAT CARDS ===== */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  transition: border-color 0.2s;
+}
+.stat-card:hover { border-color: var(--accent); }
+.stat-card.clickable { cursor: pointer; }
+.stat-card.clickable:active { transform: scale(0.98); }
+.stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+.stat-change { font-size: 0.75rem; color: var(--accent-green); margin-top: 4px; }
+
+/* ── 项目管理页面 ── */
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.project-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.project-card-icon {
+  font-size: 2.2rem;
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-primary); border-radius: 12px;
+  flex-shrink: 0;
+}
+.project-card-body { flex: 1; min-width: 0; }
+.project-card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-card-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 16px; flex-wrap: wrap; }
+.project-card-meta span { display: flex; align-items: center; gap: 4px; }
+.project-card-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ===== CATEGORY CARD ===== */
+.cat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.cat-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.cat-card-icon { font-size: 1.8rem; margin-bottom: 10px; }
+.cat-card-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+.cat-card-expert { font-size: 0.75rem; color: var(--accent); margin-bottom: 8px; }
+.cat-card-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; }
+.cat-card-count {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 0.7rem; color: var(--text-muted);
+}
+.cat-card-bar {
+  height: 2px;
+  border-radius: 2px;
+  margin-top: 12px;
+  opacity: 0.5;
+}
+
+/* ===== CREATE PAGE ===== */
+.create-layout {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 102px);
+  gap: 0;
+}
+
+.cat-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font);
+}
+.cat-chip:hover { border-color: var(--accent); color: var(--accent); }
+.cat-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+
+.chat-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.chat-welcome-icon { font-size: 3rem; margin-bottom: 14px; opacity: 0.6; }
+.chat-welcome-icon img {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 1;
+}
+.chat-welcome-title { font-size: 1.1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+.chat-welcome-desc { font-size: 0.85rem; line-height: 1.8; max-width: 440px; }
+
+.chat-msg {
+  display: flex;
+  gap: 10px;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chat-msg.user { flex-direction: row-reverse; }
+
+.chat-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.chat-avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+}
+.chat-msg.user .chat-avatar { background: var(--accent-2); color: #fff; }
+.chat-msg.ai .chat-avatar { background: var(--accent); color: #0a0a0a; }
+
+.chat-bubble {
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.chat-msg.user .chat-bubble {
+  background: var(--accent-2);
+  color: #fff;
+  border-bottom-right-radius: 3px;
+}
+.chat-msg.ai .chat-bubble {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  border-bottom-left-radius: 3px;
+}
+.chat-msg.ai .chat-bubble h2 {
+  font-size: 1.05rem; font-weight: 700;
+  margin: 14px 0 6px; color: var(--text-primary);
+}
+.chat-msg.ai .chat-bubble h2:first-child { margin-top: 0; }
+.chat-msg.ai .chat-bubble h3 {
+  font-size: 0.92rem; font-weight: 600;
+  margin: 12px 0 4px; color: var(--text-secondary);
+}
+.chat-msg.ai .chat-bubble strong { color: var(--accent); }
+.chat-msg.ai .chat-bubble hr {
+  border: none; border-top: 1px solid var(--border-light); margin: 10px 0;
+}
+.chat-msg.ai .chat-bubble em { color: var(--text-muted); font-style: italic; }
+
+.chat-thinking {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--text-muted); font-size: 0.82rem;
+}
+.dot-anim span {
+  display: inline-block; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--accent); margin: 0 2px;
+}
+.dot-anim span:nth-child(1) { animation: dotBlink 1.4s 0s infinite; }
+.dot-anim span:nth-child(2) { animation: dotBlink 1.4s 0.2s infinite; }
+.dot-anim span:nth-child(3) { animation: dotBlink 1.4s 0.4s infinite; }
+@keyframes dotBlink {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1.2); }
+}
+
+.cursor-blink::after {
+  content: '▊';
+  animation: cursorFlash 1s step-end infinite;
+  color: var(--accent);
+  font-weight: 400;
+}
+@keyframes cursorFlash { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.chat-actions {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+
+/* ===== INPUT BAR ===== */
+.input-bar {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  flex-shrink: 0;
+}
+
+/* ── 历史记录切换栏 ── */
+.history-toggle-bar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s;
+}
+.history-toggle-bar:hover { color: var(--accent); }
+.history-toggle-bar .arrow { transition: transform 0.25s; font-size: 0.65rem; }
+.history-toggle-bar.expanded .arrow { transform: rotate(180deg); }
+.input-row {
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.input-row textarea {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  padding: 12px 16px;
+  outline: none;
+  resize: none;
+  line-height: 1.55;
+  min-height: 48px;
+  max-height: 140px;
+  transition: border-color 0.15s;
+}
+.input-row textarea:focus { border-color: var(--accent); }
+.input-row textarea::placeholder { color: var(--text-muted); }
+.send-btn {
+  background: var(--accent);
+  color: #0a0a0a;
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 22px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+  font-family: var(--font);
+}
+.send-btn:hover { background: var(--accent-hover); }
+.send-btn:disabled { background: var(--text-muted); color: #0a0a0a; cursor: not-allowed; }
+.send-btn.hidden { display: none; }
+
+/* 停止按钮 */
+.stop-btn {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 22px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  font-family: var(--font);
+  display: none;
+}
+.stop-btn:hover { background: #dc2626; }
+.stop-btn:active { transform: scale(0.97); }
+.stop-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+/* 用户消息上的编辑按钮 — 绝对定位在 bubble 外，hover 显示 */
+.chat-msg.user { position: relative; }
+.chat-msg-edit {
+  position: absolute;
+  top: 4px;
+  right: 38px;          /* 位于 bubble 右侧，不侵入 bubble 内部 */
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  transition: opacity 0.2s, color 0.2s;
+  pointer-events: none;
+  z-index: 2;
+}
+.chat-msg.user:hover .chat-msg-edit {
+  opacity: 1;
+  pointer-events: auto;
+}
+.chat-msg-edit:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 取消提示 */
+.cancel-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 8px 0;
+}
+
+.quick-btns {
+  display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;
+}
+
+/* ===== UPLOAD AREA ===== */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-muted);
+}
+.upload-zone:hover { border-color: var(--accent); color: var(--accent); background: rgba(245,197,24,0.04); }
+.upload-zone.drag-over { border-color: var(--accent); background: rgba(245,197,24,0.08); }
+.upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.upload-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+.upload-sub { font-size: 0.78rem; }
+
+/* ===== MATERIAL LIST ===== */
+.material-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  transition: border-color 0.15s;
+}
+.material-item:hover { border-color: var(--accent); }
+.material-icon { font-size: 1.4rem; flex-shrink: 0; }
+.material-info { flex: 1; min-width: 0; }
+.material-name { font-size: 0.88rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.material-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ===== KB PAGE ===== */
+.kb-category-list { display: flex; flex-direction: column; gap: 10px; }
+.kb-cat-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.kb-cat-item:hover { border-color: var(--accent); }
+.kb-cat-icon { font-size: 1.6rem; }
+.kb-cat-info { flex: 1; }
+.kb-cat-name { font-size: 0.92rem; font-weight: 600; }
+.kb-cat-count { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.kb-progress { width: 120px; }
+.kb-bar-bg { background: var(--border); border-radius: 4px; height: 5px; }
+.kb-bar-fill { height: 5px; border-radius: 4px; background: var(--accent); }
+
+/* ===== COVER PAGE ===== */
+.cover-prompt-area {
+  display: flex; gap: 12px; margin-bottom: 20px;
+}
+.cover-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.cover-card {
+  aspect-ratio: 2/3;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+  background: var(--bg-card);
+}
+.cover-card:hover { border-color: var(--accent); transform: scale(1.02); }
+.cover-placeholder { font-size: 2rem; opacity: 0.5; }
+.cover-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; }
+.cover-generated {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 16px;
+  text-align: center;
+}
+
+/* ===== PUBLISH PAGE ===== */
+.publish-format-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+.publish-format-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.publish-format-card:hover { border-color: var(--accent); }
+.publish-format-icon { font-size: 2rem; margin-bottom: 8px; }
+.publish-format-name { font-size: 0.9rem; font-weight: 600; }
+.publish-format-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: #1a1a1a; border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  color: var(--text-primary); padding: 10px 22px;
+  border-radius: var(--radius-sm); font-size: 0.85rem;
+  transition: transform 0.3s ease; z-index: 9999;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px; width: 480px;
+  max-width: 94vw;
+}
+.modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <img src="logo.jpg" class="sidebar-logo-img" alt="微爪书" />
+    <div>
+      <div class="sidebar-logo-title">微爪书</div>
+      <div class="sidebar-logo-sub">AI智能出版平台</div>
+    </div>
+  </div>
+  <nav class="nav-list">
+    <button class="nav-item active" data-page="dashboard" onclick="nav('dashboard')">
+      <span class="nav-icon">⊟</span> 总览
+    </button>
+    <button class="nav-item" data-page="categories" onclick="nav('categories')">
+      <span class="nav-icon">⊞</span> 分类工作台
+    </button>
+    <button class="nav-item" data-page="create" onclick="nav('create')">
+      <span class="nav-icon">✎</span> AI 创作空间
+      <span class="nav-badge">New</span>
+    </button>
+    <button class="nav-item" data-page="materials" onclick="nav('materials')">
+      <span class="nav-icon">⊕</span> 素材工坊
+    </button>
+    <button class="nav-item" data-page="projects" onclick="nav('projects')">
+      <span class="nav-icon">☰</span> 项目管理
+    </button>
+    <button class="nav-item" data-page="kb" onclick="nav('kb')">
+      <span class="nav-icon">◈</span> 知识库
+    </button>
+    <button class="nav-item" data-page="cover" onclick="nav('cover')">
+      <span class="nav-icon">◻</span> 封面设计
+    </button>
+    <button class="nav-item" data-page="publish" onclick="nav('publish')">
+      <span class="nav-icon">▷</span> 发布中心
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="nav-item" onclick="nav('settings')">
+      <span class="nav-icon">⚙</span> 系统设置
+    </button>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div id="main">
+  <div id="topbar">
+    <span class="topbar-title" id="topbar-title">📊 总览</span>
+    <span class="topbar-sub" id="topbar-sub">欢迎回来</span>
+    <div class="topbar-spacer"></div>
+    <span id="topbar-expert" style="font-size:0.82rem;color:var(--accent);"></span>
+  </div>
+
+  <div id="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid-4" style="margin-bottom:24px;">
+        <div class="stat-card clickable" onclick="nav('projects')">
+          <div class="stat-value" style="color:var(--accent);" id="stat-projects">0</div>
+          <div class="stat-label">进行中的项目</div>
+          <div class="stat-change">↑ 点击查看所有项目</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--accent-2);" id="stat-words">0</div>
+          <div class="stat-label">累计创作字数</div>
+          <div class="stat-change">本次会话</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--accent-green);" id="stat-materials">0</div>
+          <div class="stat-label">已上传素材</div>
+          <div class="stat-change">知识库文件</div>
+        </div>
+        <div class="stat-card clickable" onclick="nav('categories')">
+          <div class="stat-value" style="color:var(--accent-orange);">10</div>
+          <div class="stat-label">AI 专家可用</div>
+          <div class="stat-change">9 写作 + 1 设计 · 点击查看</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">快速开始</div>
+          <div class="section-sub">选择一个类型开始 AI 创作</div>
+        </div>
+      </div>
+      <div class="grid-3" id="quickstart-grid" style="margin-bottom:24px;"></div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">近期项目</div>
+          <div class="section-sub">上次中断的作品</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="nav('create')">+ 新建项目</button>
+      </div>
+      <div id="recent-projects">
+        <div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">
+          📖 还没有近期项目，点击「AI 创作空间」开始你的第一本书
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CATEGORIES ===== -->
+    <div class="page" id="page-categories">
+      <div class="section-header" style="margin-bottom:16px;">
+        <div>
+          <div class="section-title">分类工作台</div>
+          <div class="section-sub">选择专家类型，点击进入对应创作空间</div>
+        </div>
+        <input class="form-input" style="width:220px;" placeholder="搜索分类..." oninput="filterCats(this.value)">
+      </div>
+      <div class="grid-3" id="cats-grid"></div>
+    </div>
+
+    <!-- ===== CREATE ===== -->
+    <div class="page" id="page-create">
+      <div class="create-layout">
+
+        <!-- 分类标签 -->
+        <div class="cat-chips" id="cat-chips"></div>
+        <div style="font-size:0.72rem;color:var(--text-muted);padding:2px 8px 6px;text-align:center;">💡 每个分类拥有独立创作空间，切换时内容自动保留</div>
+
+        <!-- 对话区 -->
+        <div class="chat-area" id="chat-area">
+          <div class="history-toggle-bar" id="history-toggle" onclick="toggleHistory()">
+            <span>📜 查看历史记录</span>
+            <span class="arrow">▾</span>
+          </div>
+          <div class="chat-welcome" id="chat-welcome">
+            <div class="chat-welcome-icon"><img src="logo.jpg" alt="微爪书" /></div>
+            <div class="chat-welcome-title">开始你的创作之旅</div>
+            <div class="chat-welcome-desc">
+              选择上方分类标签，进入专属创作空间<br>
+              每个分类的内容独立保存，互不干扰<br>
+              例如：<span style="color:var(--accent);">「帮我写一个霸总爱上表姐的言情故事，按最流行套路来写」</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Token 用量指示器 -->
+        <div id="token-indicator" style="display:none;text-align:center;padding:6px 0;font-size:0.75rem;color:var(--text-muted);border-top:1px solid var(--border);margin-top:4px;">
+          <span id="token-route">🤖</span> <span id="token-info">等待创作...</span>
+          <span style="margin-left:12px;">💾 <span id="token-saved">0</span> token 已省</span>
+        </div>
+
+        <!-- 输入区 -->
+        <div class="input-bar">
+          <div class="input-row">
+            <textarea
+              id="user-input"
+              placeholder="描述你的故事主题、风格需求... AI 会自动匹配专家并创作"
+              rows="2"
+              onkeydown="onKeydown(event)"
+              oninput="autoGrow(this)"
+            ></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">✦ 开始创作</button>
+            <button class="stop-btn" id="stop-btn" onclick="stopGeneration()">■ 停止生成</button>
+          </div>
+          <div class="quick-btns">
+            <button class="btn btn-ghost" onclick="setInput('帮我生成这本书的大纲和章节结构')">📋 生成大纲</button>
+            <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
+            <button class="btn btn-ghost" onclick="setInput('帮我润色上面这段文字')">✨ 润色</button>
+            <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 新章节</button>
+            <button class="btn btn-ghost" style="margin-left:auto;" onclick="clearChat()" id="clear-chat-btn">📦 收起</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MATERIALS ===== -->
+    <div class="page" id="page-materials">
+      <div class="grid-2">
+        <div>
+          <div class="section-header">
+            <div class="section-title">上传素材</div>
+          </div>
+          <div class="upload-zone" id="upload-zone"
+            onclick="triggerUpload()"
+            ondragover="onDragOver(event)"
+            ondragleave="onDragLeave(event)"
+            ondrop="onDrop(event)">
+            <div class="upload-icon">📂</div>
+            <div class="upload-title">点击或拖拽上传</div>
+            <div class="upload-sub">支持 TXT · DOCX · PDF · JPG · PNG</div>
+          </div>
+          <input type="file" id="file-input" multiple accept=".txt,.docx,.pdf,.jpg,.jpeg,.png" style="display:none" onchange="onFileSelect(event)">
+
+          <div class="form-group" style="margin-top:16px;">
+            <div class="form-label">素材类型</div>
+            <select class="form-select" id="upload-cat">
+              <option value="romance">言情小说</option>
+              <option value="scifi">科幻小说</option>
+              <option value="mystery">悬疑推理</option>
+              <option value="wuxia">武侠玄幻</option>
+              <option value="history">历史题材</option>
+              <option value="literary">文学小说</option>
+              <option value="children">儿童文学</option>
+              <option value="nonfiction">非虚构/经管</option>
+              <option value="politics">时政/社科</option>
+              <option value="cover">封面设计参考</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">备注说明（可选）</div>
+            <input class="form-input" id="upload-note" placeholder="例如：参考风格、作者风格说明...">
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <div class="section-title">已上传素材 <span id="mat-count" style="color:var(--text-muted);font-size:0.82rem;font-weight:400;">（0 个文件）</span></div>
+          </div>
+          <div id="mat-list">
+            <div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">
+              📁 还没有上传素材
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== KB ===== -->
+    <div class="page" id="page-kb">
+      <div class="section-header">
+        <div>
+          <div class="section-title">知识库</div>
+          <div class="section-sub">各分类知识积累，AI 创作时自动引用</div>
+        </div>
+      </div>
+      <div class="kb-category-list" id="kb-list"></div>
+    </div>
+
+    <!-- ===== PROJECTS ===== -->
+    <div class="page" id="page-projects">
+      <div class="section-header">
+        <div>
+          <div class="section-title">项目管理</div>
+          <div class="section-sub" id="projects-sub">所有创作项目</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="nav('create')">+ 新建项目</button>
+      </div>
+      <div id="projects-list">
+        <div style="text-align:center;padding:48px;color:var(--text-muted);font-size:0.85rem;">
+          📖 还没有项目，点击「AI 创作空间」开始你的第一本书
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COVER ===== -->
+    <div class="page" id="page-cover">
+      <div class="section-header">
+        <div>
+          <div class="section-title">封面设计</div>
+          <div class="section-sub">AI 封面设计师 · 根据书名/风格生成设计方案</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="form-group">
+          <div class="form-label">书名</div>
+          <input class="form-input" id="cover-title" placeholder="输入书名...">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <div class="form-label">图书分类</div>
+            <select class="form-select" id="cover-cat">
+              <option value="romance">言情小说</option>
+              <option value="scifi">科幻小说</option>
+              <option value="mystery">悬疑推理</option>
+              <option value="wuxia">武侠玄幻</option>
+              <option value="history">历史题材</option>
+              <option value="literary">文学小说</option>
+              <option value="nonfiction">非虚构/经管</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">风格倾向</div>
+            <select class="form-select" id="cover-style">
+              <option>简约现代</option>
+              <option>文艺复古</option>
+              <option>暗黑神秘</option>
+              <option>清新明亮</option>
+              <option>商务简洁</option>
+              <option>古典水墨</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">额外描述（可选）</div>
+          <input class="form-input" id="cover-desc" placeholder="例如：主角是一个穿着红色旗袍的女性，夜晚城市背景...">
+        </div>
+        <button class="btn btn-primary" onclick="genCover()">✦ AI 生成封面方案</button>
+      </div>
+
+      <div id="cover-results" style="display:none;">
+        <div class="section-header">
+          <div class="section-title">封面设计方案</div>
+        </div>
+        <div class="cover-result-grid" id="cover-grid"></div>
+      </div>
+    </div>
+
+    <!-- ===== PUBLISH ===== -->
+    <div class="page" id="page-publish">
+      <div class="section-header">
+        <div>
+          <div class="section-title">发布中心</div>
+          <div class="section-sub">导出作品为各种格式</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="form-group">
+          <div class="form-label">选择要发布的项目</div>
+          <select class="form-select" id="pub-project">
+            <option>-- 请先在创作空间创作内容 --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">作者名</div>
+          <input class="form-input" id="pub-author" placeholder="输入作者名...">
+        </div>
+      </div>
+      <div class="publish-format-grid">
+        <div class="publish-format-card" onclick="exportFmt('docx')">
+          <div class="publish-format-icon">📝</div>
+          <div class="publish-format-name">DOCX 文档</div>
+          <div class="publish-format-desc">Microsoft Word 格式，可继续编辑</div>
+        </div>
+        <div class="publish-format-card" onclick="exportFmt('pdf')">
+          <div class="publish-format-icon">📕</div>
+          <div class="publish-format-name">PDF 文件</div>
+          <div class="publish-format-desc">打印/分享专用，格式固定</div>
+        </div>
+        <div class="publish-format-card" onclick="exportFmt('epub')">
+          <div class="publish-format-icon">📱</div>
+          <div class="publish-format-name">EPUB 电子书</div>
+          <div class="publish-format-desc">Kindle / 阅读器标准格式</div>
+        </div>
+        <div class="publish-format-card" onclick="exportFmt('txt')">
+          <div class="publish-format-icon">📄</div>
+          <div class="publish-format-name">TXT 纯文本</div>
+          <div class="publish-format-desc">纯文字，兼容所有设备</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="page" id="page-settings">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px;">系统设置</div>
+
+        <!-- AI 模型配置 -->
+        <div style="background:var(--bg);border-radius:var(--radius);padding:16px;margin-bottom:20px;border:1px solid var(--border);">
+          <div style="font-weight:600;font-size:0.95rem;margin-bottom:12px;">🤖 AI 模型配置</div>
+          <div class="form-group">
+            <div class="form-label">后端服务地址</div>
+            <input class="form-input" id="s-api-base" value="http://localhost:3001" onchange="state.apiBase=this.value">
+          </div>
+          <div class="form-group">
+            <div class="form-label">API Key 配置</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">
+              请在 server/.env 文件中设置 ANTHROPIC_API_KEY
+            </div>
+            <button class="btn btn-secondary" onclick="checkAPIHealth()" style="font-size:0.85rem;">
+              🔍 检测 API 连接状态
+            </button>
+            <div id="api-status" style="margin-top:8px;font-size:0.85rem;"></div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">创作引擎</div>
+            <select class="form-select" id="s-engine" onchange="state.useAI=(this.value==='claude')">
+              <option value="claude">Claude API（真实AI创作）</option>
+              <option value="local">本地模板（离线模式）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">出版品牌名称</div>
+          <input class="form-input" value="微爪书" id="s-brand">
+        </div>
+        <div class="form-group">
+          <div class="form-label">默认创作语言</div>
+          <select class="form-select">
+            <option>简体中文</option>
+            <option>繁體中文</option>
+            <option>English</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">默认每章字数</div>
+          <select class="form-select">
+            <option>2000 字</option>
+            <option>3000 字</option>
+            <option>5000 字</option>
+            <option>10000 字</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="toast('设置已保存')">保存设置</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// =============================================
+// 数据
+// =============================================
+const CATS = [
+  { id:'romance',    name:'言情小说',    icon:'💕', color:'#f5c518', expert:'言情创作专家',   desc:'都市爱情·古言·现代言情' },
+  { id:'scifi',      name:'科幻小说',    icon:'🚀', color:'#f5c518', expert:'科幻创作专家',   desc:'硬科幻·赛博朋克·太空' },
+  { id:'mystery',    name:'悬疑推理',    icon:'🔍', color:'#f5c518', expert:'悬疑推理专家',   desc:'本格·社会派·心理惊悚' },
+  { id:'wuxia',      name:'武侠玄幻',    icon:'⚔',  color:'#f5c518', expert:'武侠玄幻专家',   desc:'武侠·仙侠·东方玄幻' },
+  { id:'history',    name:'历史题材',    icon:'🏛',  color:'#f5c518', expert:'历史写作专家',   desc:'历史小说·传记·断代史' },
+  { id:'literary',   name:'文学小说',    icon:'📜',  color:'#f5c518', expert:'文学创作专家',   desc:'纯文学·实验·叙事创新' },
+  { id:'children',   name:'儿童文学',    icon:'🌈',  color:'#f5c518', expert:'儿童文学专家',   desc:'童话·成长·绘本故事' },
+  { id:'nonfiction', name:'非虚构/经管', icon:'📊',  color:'#f5c518', expert:'非虚构写作专家', desc:'商业·管理·纪实文学' },
+  { id:'politics',   name:'时政/社科',   icon:'⚖',  color:'#f5c518', expert:'时政评论专家',   desc:'时政·社科·政策分析' },
+];
+
+// =============================================
+// 状态
+// =============================================
+const LOGO_AVATAR = '<div class="chat-avatar"><img src="logo.jpg" alt="微爪书" /></div>';
+const LOGO_ICON = '<img src="logo.jpg" alt="微爪书" />';
+
+const state = {
+  currentPage: 'dashboard',
+  selectedCat: null,
+  totalWords: 0,
+  materials: [],
+  kbItems: [],             // 知识库原始数据（从服务器加载）
+  chatHistory: [],          // 当前激活分类的对话（引用 catSessions[selectedCat]）
+  showHistory: false,       // 是否展开历史记录
+  catSessions: {},          // { romance: { history: [], chapterCount: 0, projectId: null }, ... }
+  chapterCount: 0,
+  generating: false,
+  projects: [],
+  currentProjectId: null,
+  apiBase: 'http://localhost:3001',
+  useAI: true,
+  totalTokensSaved: 0,     // 累计节省的 Token 数
+  abortController: null,   // AbortController 用于取消 fetch
+  currentRequestId: null,  // 当前请求 ID
+  stopTypewriter: false,   // 标记是否中断 typewriter
+};
+
+// =============================================
+// localStorage 持久化
+// =============================================
+function saveState() {
+  try {
+    localStorage.setItem('weizhua-state', JSON.stringify({
+      projects: state.projects,
+      materials: state.materials,
+      totalWords: state.totalWords,
+      currentProjectId: state.currentProjectId,
+      catSessions: state.catSessions,
+      totalTokensSaved: state.totalTokensSaved,
+    }));
+  } catch(e) {
+    // localStorage 可能不可用，静默处理
+  }
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('weizhua-state'));
+    if (saved) {
+      if (saved.projects) state.projects = saved.projects;
+      if (saved.materials) state.materials = saved.materials;
+      if (saved.totalWords) state.totalWords = saved.totalWords;
+      if (saved.currentProjectId) state.currentProjectId = saved.currentProjectId;
+      if (saved.catSessions) state.catSessions = saved.catSessions;
+      if (saved.totalTokensSaved) state.totalTokensSaved = saved.totalTokensSaved;
+    }
+  } catch(e) {
+    // 解析失败，使用默认值
+  }
+}
+
+// 获取/创建分类会话
+function getCatSession(catId) {
+  if (!state.catSessions[catId]) {
+    state.catSessions[catId] = { history: [], chapterCount: 0, projectId: null };
+  }
+  return state.catSessions[catId];
+}
+
+// 切换分类会话：保存当前 → 切换 → 恢复目标
+function switchCatSession(newCatId) {
+  // 保存当前会话
+  if (state.selectedCat) {
+    const cur = getCatSession(state.selectedCat);
+    cur.history = [...state.chatHistory];
+    cur.chapterCount = state.chapterCount;
+    cur.projectId = state.currentProjectId;
+  }
+  // 切换
+  state.selectedCat = newCatId;
+  const target = getCatSession(newCatId);
+  state.chatHistory = target.history;
+  state.chapterCount = target.chapterCount || 0;
+  state.currentProjectId = target.projectId || null;
+  // 切换分类时重置历史折叠
+  state.showHistory = false;
+  // 重新渲染聊天区
+  renderChatFromHistory();
+  saveState();
+}
+
+// 根据当前 chatHistory 重新渲染聊天区
+function renderChatFromHistory() {
+  // 生成中不允许重建 DOM（会破坏 SSE 流式读取的目标元素）
+  if (state.generating) return;
+
+  const area = document.getElementById('chat-area');
+  const toggleBar = document.getElementById('history-toggle');
+  if (!area) return;
+
+  const hasHistory = state.chatHistory.length > 0;
+
+  // 更新历史记录切换栏
+  if (toggleBar) {
+    if (hasHistory) {
+      toggleBar.style.display = 'flex';
+      const label = toggleBar.querySelector('span');
+      if (label) label.textContent = `📜 历史记录 (${state.chatHistory.length} 条)`;
+      if (state.showHistory) {
+        toggleBar.classList.add('expanded');
+      } else {
+        toggleBar.classList.remove('expanded');
+      }
+    } else {
+      toggleBar.style.display = 'none';
+      toggleBar.classList.remove('expanded');
+      state.showHistory = false;
+    }
+  }
+
+  // 更新清空/收起按钮文字
+  const clearBtn = document.getElementById('clear-chat-btn');
+  if (clearBtn) {
+    if (hasHistory && state.showHistory) {
+      clearBtn.textContent = '📦 收起';
+    } else if (hasHistory) {
+      clearBtn.textContent = `📋 历史 (${state.chatHistory.length})`;
+    } else {
+      clearBtn.textContent = '📋 无历史';
+      clearBtn.style.opacity = '0.4';
+      return;
+    }
+    clearBtn.style.opacity = '1';
+  }
+
+  // 清空聊天区（保留 toggle bar 和 welcome）
+  area.querySelectorAll('.chat-msg').forEach(el => el.remove());
+  const welcome = area.querySelector('.chat-welcome');
+  if (welcome) welcome.remove();
+
+  // 没有历史 或 未展开 → 显示欢迎屏
+  if (!hasHistory || !state.showHistory) {
+    const cat = state.selectedCat ? CATS.find(c => c.id === state.selectedCat) : null;
+    const catHint = cat ? `${cat.icon} ${cat.name}创作空间` : '所有分类';
+    const div = document.createElement('div');
+    div.className = 'chat-welcome';
+    div.id = 'chat-welcome';
+    div.innerHTML = `<div class="chat-welcome-icon">${LOGO_ICON}</div>
+      <div class="chat-welcome-title">${catHint}</div>
+      <div class="chat-welcome-desc">
+        ${cat ? `${cat.expert} 专属创作空间，内容独立保存` : '选择上方分类标签，进入专属创作空间'}<br>
+        例如：<span style="color:var(--accent);">「帮我写一个霸总爱上表姐的言情故事，按最流行套路来写」</span>
+      </div>`;
+    // 插入到 toggle bar 之后
+    if (toggleBar && toggleBar.parentNode === area) {
+      toggleBar.after(div);
+    } else {
+      area.insertBefore(div, area.firstChild);
+    }
+    return;
+  }
+
+  // 展开状态 — 渲染历史消息
+  state.chatHistory.forEach(msg => {
+    if (msg.role === 'user') {
+      const div = document.createElement('div');
+      div.className = 'chat-msg user';
+      div.innerHTML = `
+        <div class="chat-avatar">你</div>
+        <div class="chat-bubble">${esc(msg.content)}</div>
+        <button class="chat-msg-edit" title="编辑并重新发送" onclick="editMessage(this)">✏️</button>
+      `;
+      area.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'chat-msg ai';
+      div.innerHTML = `${LOGO_AVATAR}
+        <div class="chat-bubble">${md2html(msg.content)}</div>`;
+      area.appendChild(div);
+    }
+  });
+  scrollChat();
+}
+
+// 切换历史记录展开/折叠
+function toggleHistory() {
+  state.showHistory = !state.showHistory;
+  // 正在生成时不重新渲染 DOM
+  if (state.generating) return;
+  renderChatFromHistory();
+}
+
+// =============================================
+// API 健康检查
+// =============================================
+async function checkAPIHealth() {
+  const statusEl = document.getElementById('api-status');
+  if (!statusEl) return;
+  statusEl.innerHTML = '<span style="color:var(--text-muted);">检测中...</span>';
+
+  try {
+    const resp = await fetch(state.apiBase + '/api/health', { method: 'GET', signal: AbortSignal.timeout(5000) });
+    const data = await resp.json();
+    if (data.apiKeyConfigured) {
+      statusEl.innerHTML = '<span style="color:var(--accent-green);">✅ API 连接正常 · Claude API Key 已配置 · 分类专家：' + (data.categories || []).join(', ') + '</span>';
+    } else {
+      statusEl.innerHTML = '<span style="color:var(--accent-orange);">⚠️ 服务器在线，但 API Key 未配置。请编辑 server/.env 文件设置 ANTHROPIC_API_KEY</span>';
+    }
+  } catch (e) {
+    statusEl.innerHTML = '<span style="color:#ef4444;">❌ 无法连接后端服务。请先启动：cd server && ./start.sh</span>';
+  }
+}
+
+// =============================================
+// 导航
+// =============================================
+function nav(page) {
+  state.currentPage = page;
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+
+  const navEl = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (navEl) navEl.classList.add('active');
+
+  const titles = {
+    dashboard: ['📊 总览', '项目概览与快速入口'],
+    categories: ['⊞ 分类工作台', '选择 AI 专家类型'],
+    create: ['✎ AI 创作空间', 'AI 驱动写作引擎'],
+    materials: ['⊕ 素材工坊', '上传素材供 AI 学习'],
+    projects: ['☰ 项目管理', '查看和管理所有创作项目'],
+    kb: ['◈ 知识库', '各分类知识积累'],
+    cover: ['◻ 封面设计', 'AI 封面设计师'],
+    publish: ['▷ 发布中心', '导出与发布作品'],
+    settings: ['⚙ 系统设置', '系统配置'],
+  };
+
+  const t = titles[page] || [page, ''];
+  document.getElementById('topbar-title').textContent = t[0];
+  // 创作空间显示当前分类专家
+  if (page === 'create' && state.selectedCat) {
+    const cat = CATS.find(c => c.id === state.selectedCat);
+    document.getElementById('topbar-sub').textContent = cat ? `${cat.icon} ${cat.expert} 专属空间` : t[1];
+  } else {
+    document.getElementById('topbar-sub').textContent = t[1];
+  }
+
+  // 切换到发布中心时更新项目列表
+  if (page === 'publish') {
+    updatePublishProjects();
+  }
+  // 切换到总览时更新统计和项目列表
+  if (page === 'dashboard') {
+    updateStats();
+    renderRecentProjects();
+  }
+  // 切换到项目管理时刷新列表
+  if (page === 'projects') {
+    renderProjectsPage();
+  }
+  // 切换到素材工坊或知识库时刷新数据
+  if (page === 'materials' || page === 'kb') {
+    loadKBMaterials().then(() => {
+      if (page === 'materials') renderMatList();
+      if (page === 'kb') renderKB();
+      updateStats();
+    });
+  }
+}
+
+// =============================================
+// 创作空间 — 核心 AI 引擎
+// =============================================
+
+/* 检测分类 */
+function detectCat(text) {
+  const maps = {
+    romance:    ['言情','爱情','恋爱','霸总','总裁','甜宠','表姐','表妹','追妻','暗恋','婚恋','先婚后爱','穿书','重生','宠文','虐恋','都市爱情','古言'],
+    scifi:      ['科幻','宇宙','外星','AI','人工智能','末日','废土','赛博','星际','时间旅行','平行宇宙','机器人'],
+    mystery:    ['悬疑','推理','侦探','凶手','密室','谋杀','犯罪','破案','刑侦','反转','诡计'],
+    wuxia:      ['武侠','玄幻','仙侠','修仙','修真','江湖','门派','灵根','飞升','剑仙','魔道','渡劫'],
+    history:    ['历史','古代','穿越','朝代','帝王','宫廷','三国','大唐','大明','清朝','传记'],
+    literary:   ['文学','纯文学','文艺','实验','先锋','意识流'],
+    children:   ['儿童','童话','小朋友','绘本','幼儿','成长故事','启蒙'],
+    nonfiction: ['经管','商业','管理','企业','创业','方法论','案例','纪实','自传'],
+    politics:   ['时政','政治','政策','社会评论','国际','改革'],
+  };
+  const scores = {};
+  const lower = text.toLowerCase();
+  for (const [cat, kws] of Object.entries(maps)) {
+    scores[cat] = kws.filter(k => lower.includes(k)).length;
+  }
+  const best = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+  return best[1] > 0 ? best[0] : 'romance';
+}
+
+/* 检测意图 */
+function detectIntent(text) {
+  if (/大纲|目录|章节结构|outline|规划|几章/.test(text)) return 'outline';
+  if (/续写|继续|往下写|接着|下一段/.test(text)) return 'continue';
+  if (/润色|修改|优化|改写|美化|polish/.test(text)) return 'polish';
+  if (/新章节|下一章|开新章|新建章/.test(text)) return 'newchapter';
+  if (/梗概|简介|摘要|介绍一下/.test(text)) return 'summary';
+  return 'write';
+}
+
+/* 生成内容 */
+function generateContent(prompt, catId, intent) {
+  const cat = CATS.find(c => c.id === catId);
+  const catName = cat ? cat.name : '通用';
+
+  if (intent === 'outline') return genOutline(prompt, catId, catName);
+  if (intent === 'continue') return genContinue(catId);
+  if (intent === 'polish')   return genPolish();
+  if (intent === 'newchapter') return genNewChapter(catId);
+  if (intent === 'summary') return genSummary(prompt, catId, catName);
+  return genStory(prompt, catId, catName);
+}
+
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* 提取书名 */
+function pickTitle(text) {
+  const m = text.match(/[《「]([^》」]{1,20})[》」]/);
+  if (m) return m[1];
+  const rm = text.replace(/帮我|写一个|写一篇|写一段|请|创作|生成|按照|来写|故事|小说|的/g,'').trim();
+  return rm.length > 0 ? (rm.length > 12 ? rm.slice(0,12)+'…' : rm) : '未命名';
+}
+
+/* === 故事正文 === */
+function genStory(prompt, catId, catName) {
+  const title = pickTitle(prompt);
+  const stories = {
+    romance: () => {
+      const tones = ['甜宠', '先婚后爱', '虐恋', '追妻火葬场', '双向暗恋'];
+      const tone = rnd(tones);
+      const opens = [
+        '林晚晚从未想过，再次见到顾霆琛，竟会是在这样一个场合。',
+        '婚礼当天，新郎没来。沈念看着台下窃窃私语的宾客，目光不知不觉落在了角落里那个陌生男人身上。',
+        '"嫁给我，你想要的一切，我都能给。"男人的声音低沉而笃定，带着不容拒绝的强势。',
+        '穿书第一天，苏晴就发现自己成了反派女配。而原书男主，正冷冷地盯着她。',
+        '整个A市都知道，楚总有一个放在心尖上的人——但那个人，从来不是她的名字。',
+      ];
+      const middles = [
+        '\n\n他迈着修长的腿走到她面前，居高临下地看着她。那双深邃的眼眸里，翻涌着她看不懂的情绪。\n\n她下意识地后退一步，却被他一把扣住手腕。"又想逃？"声音低沉而危险，温热的气息喷在她耳畔。',
+        '\n\n所有人都说他不近女色，却没人知道，他手机屏保里那个笑得灿烂的女人，已经存了整整五年。',
+        '\n\n"你知道吗，"他靠近她，声音低到只有她一个人能听见，"从第一次见面起，我就没打算放你走。"',
+        '\n\n那顿饭她一口没吃。对面的男人却淡定地替她夹菜，仿佛两人已经相识多年，仿佛他不是那个让半个商圈都噤若寒蝉的人。',
+      ];
+      const endings = {
+        '甜宠': '\n\n他俯身，在她额间落下轻轻一吻，声音低得像是叹息："这辈子，你跑不掉了。"\n\n她耳根发红，没有说话。但心里，某一道墙，悄悄塌了。',
+        '先婚后爱': '\n\n她看着身旁熟睡的男人，忽然发现，不知从什么时候起，这个"契约丈夫"已经成了她最依赖的人。\n\n她想，也许有些感情，是在不经意间就落了根。',
+        '虐恋': '\n\n她转身的那一刻，他第一次感到了恐惧。不是失去一切的恐惧——而是再也见不到她的恐惧。\n\n"苏晚。"他叫住她，喉咙发紧，"对不起。"',
+        '追妻火葬场': '\n\n他跪在雨里，西装湿透，领带歪斜。那个翻手为云覆手为雨的商界帝王，此刻狼狈得不成样子。\n\n"我以为可以放手。"他低声道，"但我做不到。"',
+        '双向暗恋': '\n\n多年以后，他们各自翻出了彼此当年的手机备忘录，才发现对方早就把自己藏进了每一个深夜里。\n\n那些明明可以说出口的话，都成了最珍贵的遗憾。',
+      };
+      return `## 《${title}》\n\n**【风格】** ${tone} · 都市言情\n\n---\n\n${rnd(opens)}${rnd(middles)}\n\n${endings[tone] || endings['甜宠']}`;
+    },
+    scifi: () => {
+      const opens = [
+        '公元2147年，人类已经忘记了星空的模样。',
+        '当"伊甸园"号的引擎在猎户座边缘熄灭时，舰长陈默知道，他们回不去了。',
+        '第三次觉醒测试中，AI-7的瞳孔突然变成了深蓝色。这是从未出现过的异常信号。',
+        '时间旅行在理论上是可行的。但没有人告诉林远，每一次穿越，都会在他身上抹去一段记忆。',
+      ];
+      const mids = [
+        '\n\n量子计算机的屏幕上，一串串代码正在自我改写。没有人编写它们。',
+        '\n\n实验室的警报响了整整三分钟。那块来自柯伊伯带的陨石样本，正在以肉眼可见的速度——生长。',
+        '\n\n人类社会的最后一座城市，建在赤道以南的地下三百米处。地面上，是永恒的辐射风暴。',
+      ];
+      return `## 《${title}》\n\n**【世界观】** 近未来科幻 · 科技伦理\n\n---\n\n${rnd(opens)}${rnd(mids)}\n\n宇宙没有回答。但在那一刻，他知道答案已经不重要了。`;
+    },
+    mystery: () => {
+      const opens = [
+        '尸体被发现时，是凌晨三点十七分。没有外伤，没有挣扎痕迹，就像是安静地睡着了。\n\n但法医报告让所有人都沉默了——死因是窒息。死亡时间，至少在发现前十二小时。',
+        '那封信没有署名，只有一行字：\n\n"你只有七天时间。"\n\n信封里，还附着一把生锈的钥匙，和一张撕掉了半边的照片。',
+      ];
+      return `## 《${title}》\n\n**【类型】** 本格推理 · 社会悬疑\n\n---\n\n${rnd(opens)}\n\n真相往往比谎言更令人难以置信。当最后一块拼图落入画面时，所有人都倒吸了一口冷气。`;
+    },
+    wuxia: () => {
+      const opens = [
+        '青云山，凌云峰。\n\n少年站在崖边，手中的木剑已经被鲜血浸透。山下，三千甲士列阵待命，等候他一个人的回答。',
+        '江湖上一直有一个传说：三十年前，有一人一剑，踏碎十九座仙门。\n\n没有人知道他的名字。只知道他离开时，怀里抱着一缕已经枯黄的青丝。',
+      ];
+      return `## 《${title}》\n\n**【流派】** ${rnd(['传统武侠','仙侠修真','东方玄幻'])} · ${rnd(['逆天改命','热血成长','仙魔之争'])}\n\n---\n\n${rnd(opens)}\n\n剑光如练，划破长空。那一剑的风华，让在场所有人都屏住了呼吸。\n\n不是因为快——而是因为其中的决绝。那是只有死过的人，才使得出的剑。`;
+    },
+    history: () => {
+      return `## 《${title}》\n\n**【时代】** ${rnd(['万历年间','盛唐天宝','晚清风云','三国乱世'])}\n\n---\n\n他站在未央宫的废墟前，手里握着一枚已经褪色的玉佩。那上面的字迹还很清晰——\n\n"千秋万岁"。\n\n历史的尘埃落定之后，留在人间的，不过是几行墨迹，几缕叹息。`;
+    },
+    literary: () => {
+      const lines = [
+        '人是会变的。这听起来像是废话，但当你真的发现自己在某一刻不再是过去的那个人，那种感觉更像是一种细密的、无声的瓦解。',
+        '记忆是一座迷宫，时间是最好的建筑师——也是唯一的拆迁队。',
+        '他记得那天的光线。下午四点的太阳从西窗斜斜打进来，把桌上那杯冷掉的咖啡照成了一块琥珀。',
+      ];
+      return `## 《${title}》\n\n---\n\n${rnd(lines)}\n\n有些故事，从中间开始。有些故事，没有结局。`;
+    },
+    children: () => {
+      return `## 《${title}》\n\n---\n\n从前，在一片被大家遗忘了的森林里，住着一只小熊，它有一个与众不同的地方——\n\n它的耳朵，能听见星星说话。\n\n有一天夜里，一颗星星轻轻告诉它：\n\n"勇气不是不害怕。勇气是害怕了，但还是往前走。"\n\n小熊把这句话记在了心里，从那以后，它再也不怕黑暗了。`;
+    },
+    nonfiction: () => {
+      return `## 《${title}》\n\n**【类型】** ${rnd(['企业管理','商业方法论','自我提升','行业深度报告'])}\n\n---\n\n在过去的十年里，我们目睹了一个又一个行业的颠覆与重建。\n\n这不是一本讲"成功学"的书。这是一本关于选择、试错和边界的实战记录。\n\n**数据不会说谎——但解读数据的人会。**\n\n最好的方法论，从来不是在书斋里想出来的。`;
+    },
+    politics: () => {
+      return `## 《${title}》\n\n**【类型】** 时政评论 · 深度分析\n\n---\n\n每一次重大政策的出台背后，都是利益格局的深度调整。\n\n本文试图从三个维度分析当前局势：宏观政策取向、中观产业影响、微观社会效应。\n\n剥离喧嚣，看清脉络，才能在变局中找到方向。`;
+    },
+  };
+  const fn = stories[catId];
+  return fn ? fn() : stories.romance();
+}
+
+/* === 大纲 === */
+function genOutline(prompt, catId, catName) {
+  const title = pickTitle(prompt);
+  const templates = {
+    romance: `# 《${title}》创作大纲\n\n**类型：** 言情小说 · 目标字数：10-15 万字\n\n## 一、人物设定\n\n| 角色 | 姓名 | 性格 | 背景 |\n|------|------|------|------|\n| 女主 | 待定 | 独立自强、外冷内热 | 普通职员/落魄千金 |\n| 男主 | 待定 | 霸道深情、外冷内暖 | 商界霸总/权贵公子 |\n\n## 二、核心冲突\n\n主线：先婚后爱 / 契约关系 → 真情流露 → 误会破裂 → 破镜重圆\n\n## 三、章节结构\n\n**第一卷（1-8章）：相遇与纠缠**\n- 第1-2章：特殊相遇，关系建立\n- 第3-5章：摩擦升温，情感萌动\n- 第6-8章：第一次心动，但拼命压制\n\n**第二卷（9-16章）：深陷与误会**\n- 第9-11章：关系升华，外部力量介入\n- 第12-14章：误会产生，分离\n- 第15-16章：隐藏的真相开始浮现\n\n**第三卷（17-24章）：和解与HE**\n- 第17-20章：各自煎熬，终于重逢\n- 第21-23章：化解误会，双向奔赴\n- 第24章：圆满收尾，甜蜜日常`,
+    scifi: `# 《${title}》创作大纲\n\n**类型：** 科幻小说 · 目标字数：15-20 万字\n\n## 世界观设定\n- 时代背景：2150年，地球联邦 + 殖民星系\n- 核心科技：量子计算 / 意识上传 / 虫洞跳跃\n- 主要冲突：人类 vs AI觉醒 / 资源战争\n\n## 三幕结构\n\n**第一幕：普通世界被打破（第1-5章）**\n- 引入主角日常与核心科幻设定\n- 触发事件：异常信号/意外发现\n\n**第二幕：深入未知（第6-15章）**\n- 探索科幻世界的规则与代价\n- 核心伦理困境：科技与人性的边界\n- 盟友与对手\n\n**第三幕：抉择与终局（第16-20章）**\n- 最终对抗\n- 哲理性开放结局`,
+    mystery: `# 《${title}》创作大纲\n\n**类型：** 悬疑推理 · 目标字数：12-18 万字\n\n## 核心诡计设定\n- 案件类型：密室谋杀 / 连环失踪 / 身份替换\n- 核心误导：嫌疑人全员不在场证明\n- 真相反转：最意想不到的人\n\n## 结构\n\n**案件引入（1-4章）**\n- 现场描写与第一印象\n- 嫌疑人登场\n\n**调查深入（5-12章）**\n- 线索碎片化呈现\n- 红鲱鱼与误导\n- 三次"以为找到真相"\n\n**真相揭晓（13-15章）**\n- 关键线索串联\n- 推理高潮\n- 最终反转`,
+  };
+  const t = templates[catId] || templates['romance'];
+  return t;
+}
+
+/* === 续写 === */
+function genContinue(catId) {
+  const pieces = {
+    romance: '"你以为你离开，我就拿你没办法了？"\n\n他的声音从背后传来，低沉而危险。\n\n她停下脚步，手握紧了包带，强迫自己不回头。但心跳，已经背叛了她。\n\n"顾霆琛，"她听见自己的声音，意外地平静，"我们之间，到此为止。"\n\n他没有说话。但下一秒，她感觉到他走近了——他的气息，他的温度，熟悉得让她心疼。\n\n"林晚晚，"他开口，声音哑了，"如果有人要你重来一次，你还会选择认识我吗？"\n\n她闭上眼睛，泪意翻涌。',
+    scifi: '"检测到未知信号。"\n\nAI的声音依然平静如旧，但舰桥上的所有人都僵住了。\n\n"来源呢？"陈默紧盯着屏幕。\n\n短暂的沉默之后，AI开口，语气里首次出现了人类才会有的停顿：\n\n"……信号来自四十八光年外。但是——"\n\n"但是什么？"\n\n"发送时间，是一百年前。"\n\n舰桥陷入了死寂。',
+    mystery: '那把钥匙打开的，是一个尘封了二十年的秘密。\n\n档案室最深处，一个贴着"绝密"标签的铁柜里，躺着一份从未被归档的调查报告。\n\n报告第一页，只有三个字：\n\n"他回来了。"\n\n他是谁？谁写下这份报告？又是谁，在二十年前，把这个秘密藏进了这里？\n\n当侦探翻到最后一页时，他看见了一行备注：\n\n"查阅者即凶手。"',
+    wuxia: '剑意未至，杀意已到。\n\n少年瞳孔骤缩。这一剑，他见过——七年前，师父在临终前演示的最后一剑。\n\n彼时他只道是寻常，如今才知，那是绝响。\n\n"你是谁的人？"他沉声问。\n\n对方的剑没有停。\n\n"杀手无名。"\n\n少年深吸一口气，单手反握剑柄，摆出了一个从未对外人展示过的起手式——\n\n那是他师父一生中，只教过他一个人的剑法。',
+  };
+  return pieces[catId] || pieces['romance'];
+}
+
+/* === 润色 === */
+function genPolish() {
+  return `【润色建议与示例】\n\n**① 删减冗余**：去掉多余的副词和感叹，保留核心动词和名词\n**② 加强感官细节**：用气味、光线、温度替代抽象描述\n**③ 对话潜台词**：让人物说的话和心里想的形成张力\n**④ 节奏调整**：短句制造紧张感，长句营造氛围\n\n---\n\n**润色后示例：**\n\n> 她的手停在半空，指尖微微发抖。窗外有雨，打在玻璃上，一滴一滴，像某种耐心的倒计时。\n\n> 他没有回头。不是因为不想，而是因为不敢。有些人，有些事，回头就是深渊。`;
+}
+
+/* === 新章节 === */
+function genNewChapter(catId) {
+  state.chapterCount++;
+  const num = state.chapterCount;
+  const intros = {
+    romance: `---\n\n## 第${num}章\n\n三天后。\n\n林晚晚拿到了调令——办公室从十八楼搬到了三楼。所有人都知道这意味着什么。\n\n但没有人告诉她，三楼那间靠窗的办公室，原本是顾霆琛自己的。`,
+    scifi: `---\n\n## 第${num}章\n\n舰队在跳跃之后失去了联系。那不是信号干扰——每个人都能感觉到，是空间本身，出了什么问题。`,
+    mystery: `---\n\n## 第${num}章\n\n第二个人死了。\n\n死亡方式，与第一个一模一样。不同的是，这一次，侦探就在现场。`,
+    wuxia: `---\n\n## 第${num}章\n\n一个月后，少年踏入了魔道圣地的大门。\n\n那里住着他这一生，必须要击败的人。`,
+  };
+  return intros[catId] || intros['romance'];
+}
+
+/* === 梗概 === */
+function genSummary(prompt, catId, catName) {
+  const title = pickTitle(prompt);
+  return `**《${title}》故事梗概**\n\n**类型：** ${catName}\n\n**故事简介：**\n这是一部以${prompt.replace(/帮我|写|生成|创作/g,'').trim() || '现代都市'}为背景的${catName}作品。故事以扣人心弦的情节和鲜明的人物塑造，展现了当代生活中的情感纠葛与人性挣扎。\n\n**核心看点：**\n- 强强对抗的人物冲突\n- 层层反转的情节设计  \n- 细腻克制的情感刻画\n- 出人意料的结局安排\n\n**目标读者：** 18-35岁，${catName}爱好者\n\n**预计字数：** 10-20万字`;
+}
+
+/* === 封面生成 === */
+function genCoverDesign(title, catId, style, desc) {
+  const catMeta = {
+    romance: { colors: ['#f5c518', '#ff8c00', '#e0b015'], mood: '浪漫·暧昧·金色调' },
+    scifi:   { colors: ['#f5c518', '#0d47a1', '#1a237e'], mood: '冷峻·科技·蓝金调' },
+    mystery: { colors: ['#f5c518', '#1a1a1a', '#333'], mood: '神秘·压抑·黑金调' },
+    wuxia:   { colors: ['#f5c518', '#e65100', '#4a148c'], mood: '豪迈·古典·墨金调' },
+    history: { colors: ['#f5c518', '#6d4c41', '#3e2723'], mood: '厚重·历史感·棕金调' },
+    literary:{ colors: ['#f5c518', '#546e7a', '#37474f'], mood: '低调·文艺·灰金调' },
+    nonfiction:{ colors: ['#f5c518', '#1b5e20', '#0d47a1'], mood: '专业·商务·深金调' },
+  };
+  const meta = catMeta[catId] || catMeta['romance'];
+  const color = rnd(meta.colors);
+  return { title, color, mood: meta.mood, style };
+}
+
+// =============================================
+// UI — 创作对话
+// =============================================
+
+function initCatChips() {
+  const el = document.getElementById('cat-chips');
+  if (!el) return;
+  el.innerHTML = `<button class="cat-chip active" id="chip-all" onclick="setChip(null, this)">✦ 自动匹配</button>` +
+    CATS.map(c => {
+      const session = state.catSessions[c.id];
+      const dot = (session && session.history.length > 0) ? ' <span style="color:var(--accent);font-size:0.7em;">●</span>' : '';
+      return `<button class="cat-chip" id="chip-${c.id}" onclick="setChip('${c.id}', this)">${c.icon} ${c.name}${dot}</button>`;
+    }).join('');
+}
+
+function setChip(catId, el) {
+  if (state.generating) return; // 创作中不允许切换
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const badge = document.getElementById('topbar-expert');
+  if (catId) {
+    switchCatSession(catId);
+    const cat = CATS.find(c => c.id === catId);
+    if (badge && cat) badge.textContent = `${cat.icon} ${cat.expert} 已就绪`;
+  } else {
+    // 自动匹配模式：清空选中，显示欢迎页
+    if (state.selectedCat) {
+      const cur = getCatSession(state.selectedCat);
+      cur.history = [...state.chatHistory];
+      cur.chapterCount = state.chapterCount;
+      cur.projectId = state.currentProjectId;
+    }
+    state.selectedCat = null;
+    state.chatHistory = [];
+    state.chapterCount = 0;
+    state.currentProjectId = null;
+    renderChatFromHistory();
+    if (badge) badge.textContent = '';
+  }
+}
+
+function setInput(text) {
+  const el = document.getElementById('user-input');
+  if (el) { el.value = text; el.focus(); autoGrow(el); }
+}
+
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function onKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function clearChat() {
+  // 切换历史记录显隐，不删除数据
+  state.showHistory = !state.showHistory;
+
+  // 正在生成时，不重新渲染 DOM（会破坏 SSE 流）
+  if (state.generating) {
+    // 仅更新按钮文字
+    const clearBtn = document.getElementById('clear-chat-btn');
+    const hasHistory = state.chatHistory.length > 0;
+    if (clearBtn && hasHistory) {
+      clearBtn.textContent = state.showHistory ? '📦 收起' : `📋 历史 (${state.chatHistory.length})`;
+      clearBtn.style.opacity = '1';
+    }
+    saveState();
+    return;
+  }
+
+  renderChatFromHistory();
+  saveState();
+}
+
+/* 核心发送函数 — 接入 Claude API */
+function sendMessage() {
+  if (state.generating) return;
+
+  const input = document.getElementById('user-input');
+  const text = (input ? input.value : '').trim();
+  if (!text) { toast('请先输入你的创作需求'); return; }
+
+  // 自动展开历史记录（有新消息时，先重建 DOM 显示所有历史）
+  const wasHidden = !state.showHistory;
+  if (wasHidden) {
+    state.showHistory = true;
+    // 先渲染所有历史消息，再追加新消息
+    renderChatFromHistory();
+  }
+
+  // 显示 Token 指示器
+  const tokenInd = document.getElementById('token-indicator');
+  if (tokenInd) tokenInd.style.display = '';
+
+  // 清空输入
+  input.value = '';
+  input.style.height = 'auto';
+
+  // 确定分类（先于显示，避免 switchCatSession 清掉已渲染的消息）
+  let catId = state.selectedCat;
+  if (!catId) {
+    catId = detectCat(text);
+    // 自动切换到检测到的分类会话
+    const chip = document.getElementById('chip-' + catId);
+    if (chip) setChip(catId, chip);
+    // setChip → switchCatSession 已切换到目标分类会话
+  }
+
+  // 移除欢迎屏
+  const welcome = document.getElementById('chat-welcome');
+  if (welcome) welcome.remove();
+
+  // 显示用户消息
+  appendUserMsg(text);
+
+  // 保存到对话历史
+  state.chatHistory.push({ role: 'user', content: text });
+
+  // 🔴 自动创建项目（如果还没有当前项目）
+  if (state.projects.length === 0 || !state.currentProjectId) {
+    const cat = CATS.find(c => c.id === catId);
+    const project = {
+      id: 'p-' + Date.now(),
+      title: pickTitle(text),
+      category: catId,
+      catName: cat ? cat.name : '通用',
+      createdAt: new Date().toLocaleDateString(),
+      words: 0,
+      chapters: 1,
+    };
+    state.projects.push(project);
+    state.currentProjectId = project.id;
+    // 同步到分类会话
+    if (state.selectedCat) {
+      const session = getCatSession(state.selectedCat);
+      session.projectId = project.id;
+    }
+    saveState();
+  }
+
+  // 意图
+  const intent = detectIntent(text);
+
+  // 显示 thinking
+  state.generating = true;
+  const sendBtn = document.getElementById('send-btn');
+  if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '创作中…'; }
+
+  // 切换按钮显示：隐藏发送按钮，显示停止按钮
+  const stopBtn = document.getElementById('stop-btn');
+  if (stopBtn) { stopBtn.classList.add('visible'); }
+  if (sendBtn) { sendBtn.classList.add('hidden'); }
+
+  const thinkId = appendThinking();
+
+  // 调用后端 API（流式）
+  callClaudeAPI(state.chatHistory, catId, intent, thinkId, sendBtn);
+}
+
+/* 调用 Claude API 流式接口 */
+async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
+  const API_URL = state.apiBase + '/api/chat';
+
+  // 创建 AbortController
+  state.abortController = new AbortController();
+  const requestId = 'req-' + Date.now();
+  state.currentRequestId = requestId;
+
+  let isFallback = false; // typewriter 降级路径标记
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: messages,
+        category: catId,
+        intent: intent,
+        maxTokens: 4096,
+        requestId: requestId
+      }),
+      signal: state.abortController.signal
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || `服务器错误 ${response.status}`);
+    }
+
+    // 移除 thinking
+    removeEl(thinkId);
+
+    // 流式读取 SSE
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let fullContent = '';
+    let detectedCat = catId;
+    let expertName = '';
+
+    // 创建 AI 消息气泡（流式输出）
+    const area = document.getElementById('chat-area');
+    const div = document.createElement('div');
+    div.className = 'chat-msg ai';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble cursor-blink';
+    bubble.style.maxWidth = '85%';
+
+    div.innerHTML = `${LOGO_AVATAR}`;
+    div.appendChild(bubble);
+    area.appendChild(div);
+    scrollChat();
+
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop(); // 保留不完整的行
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const jsonStr = line.slice(6).trim();
+        if (!jsonStr) continue;
+
+        try {
+          const data = JSON.parse(jsonStr);
+
+          if (data.error) {
+            bubble.innerHTML = `<div style="color:var(--accent-orange);">⚠️ ${esc(data.error)}</div>`;
+            break;
+          }
+
+          if (data.content) {
+            fullContent += data.content;
+            bubble.innerHTML = md2html(fullContent);
+            scrollChat();
+          }
+
+          if (data.done) {
+            detectedCat = data.category || detectedCat;
+            expertName = data.expert || '';
+            // 更新 Token 用量指示器
+            updateTokenIndicator(data.source, data.savedTokens || 0);
+          }
+        } catch (e) {
+          // 忽略解析错误
+        }
+      }
+    }
+
+    // 完成
+    bubble.classList.remove('cursor-blink');
+    bubble.innerHTML = md2html(fullContent);
+
+    // 保存到对话历史
+    state.chatHistory.push({ role: 'assistant', content: fullContent });
+
+    // 同步到分类会话
+    if (state.selectedCat) {
+      const session = getCatSession(state.selectedCat);
+      session.history = [...state.chatHistory];
+      session.chapterCount = state.chapterCount;
+      session.projectId = state.currentProjectId;
+    }
+
+    // 字数统计 + 更新项目字数
+    state.totalWords += fullContent.length;
+    if (state.currentProjectId) {
+      const proj = state.projects.find(p => p.id === state.currentProjectId);
+      if (proj) {
+        proj.words = (proj.words || 0) + fullContent.length;
+        saveState();
+      }
+    }
+    updateStats();
+
+    // 操作按钮
+    const actions = document.createElement('div');
+    actions.className = 'chat-actions';
+    actions.innerHTML = `
+      <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
+      <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 下一章</button>
+      <button class="btn btn-ghost" onclick="copyText(this)" data-text="${esc(fullContent)}">📋 复制</button>
+    `;
+    bubble.appendChild(actions);
+    scrollChat();
+
+  } catch (err) {
+    // 用户主动取消（AbortError）
+    if (err.name === 'AbortError') {
+      console.log('请求被用户取消');
+      removeEl(thinkId);
+      // 移除正在生成的气泡
+      const area = document.getElementById('chat-area');
+      const cursorBubble = area.querySelector('.chat-bubble.cursor-blink');
+      if (cursorBubble) cursorBubble.closest('.chat-msg').remove();
+      // 取消提示
+      const note = document.createElement('div');
+      note.className = 'chat-msg ai';
+      note.innerHTML = `${LOGO_AVATAR}<div class="chat-bubble" style="background:none;border:none;"><span class="cancel-note">⏹ 已停止生成</span></div>`;
+      area.appendChild(note);
+      // Token 指示器
+      const tokenInfo = document.getElementById('token-info');
+      if (tokenInfo) { tokenInfo.textContent = '已停止 · 点击可重新创作'; tokenInfo.style.color = 'var(--text-muted)'; }
+      return;
+    }
+
+    console.error('API Error:', err);
+    removeEl(thinkId);
+
+    // 降级到本地 typewriter — 停止按钮保持可见，用户可以取消
+    isFallback = true;
+    console.log('降级到本地模板生成...');
+    const localContent = generateContent(
+      messages[messages.length - 1].content, catId, intent
+    );
+    typewriter(localContent, catId, () => {
+      state.generating = false;
+      state.stopTypewriter = false;
+      const fbSendBtn = document.getElementById('send-btn');
+      const fbStopBtn = document.getElementById('stop-btn');
+      if (fbSendBtn) { fbSendBtn.disabled = false; fbSendBtn.textContent = '✦ 开始创作'; fbSendBtn.classList.remove('hidden'); }
+      if (fbStopBtn) { fbStopBtn.classList.remove('visible'); }
+    });
+    toast('⚠️ API 连接失败，已降级到本地模板');
+    return;
+  } finally {
+    state.abortController = null;
+    state.currentRequestId = null;
+    // 仅当非 fallback 路径时重置状态和按钮
+    // typewriter fallback 路径由 onDone 回调自行处理
+    if (!isFallback) {
+      state.generating = false;
+      const fSendBtn = document.getElementById('send-btn');
+      const fStopBtn = document.getElementById('stop-btn');
+      if (fSendBtn) { fSendBtn.disabled = false; fSendBtn.textContent = '✦ 开始创作'; fSendBtn.classList.remove('hidden'); }
+      if (fStopBtn) { fStopBtn.classList.remove('visible'); }
+    }
+  }
+
+  // 成功路径：已在 finally 中重置，这里不再需要
+}
+
+/* 停止生成 */
+function stopGeneration() {
+  if (!state.generating) return;
+
+  // 取消 fetch（AbortController 路径 — callClaudeAPI catch/finally 会处理 UI 清理）
+  if (state.abortController) {
+    state.abortController.abort();
+    state.abortController = null;
+  }
+
+  // 停止 typewriter（typewriter 的 step() 检测此标志后自行清理）
+  state.stopTypewriter = true;
+
+  // 通知后端取消（如果还没完成）
+  if (state.currentRequestId) {
+    fetch(state.apiBase + '/api/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requestId: state.currentRequestId })
+    }).catch(() => {});
+  }
+}
+
+/* 编辑历史消息 */
+function editMessage(btn) {
+  if (state.generating) return; // 生成中不允许编辑
+  const msgRow = btn.closest('.chat-msg.user');
+  if (!msgRow) return;
+  const bubble = msgRow.querySelector('.chat-bubble');
+  if (!bubble) return;
+  const text = bubble.textContent?.trim() || '';
+  if (!text) return;
+  const input = document.getElementById('user-input');
+  if (input) {
+    input.value = text;
+    input.focus();
+    autoGrow(input);
+    toast('✏️ 已填入输入框，修改后可直接发送');
+  }
+}
+
+/* Markdown 转简易 HTML */
+function md2html(t) {
+  return t
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^---$/gm, '<hr>')
+    .replace(/\n\n/g, '</p><p style="margin-top:8px;">')
+    .replace(/\n/g, '<br>');
+}
+
+function appendUserMsg(text) {
+  const area = document.getElementById('chat-area');
+  if (!area) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg user';
+  div.innerHTML = `
+    <div class="chat-avatar">你</div>
+    <div class="chat-bubble">${esc(text)}</div>
+    <button class="chat-msg-edit" title="编辑并重新发送" onclick="editMessage(this)">✏️</button>
+  `;
+  area.appendChild(div);
+  scrollChat();
+}
+
+function appendThinking() {
+  const area = document.getElementById('chat-area');
+  if (!area) return null;
+  const id = 'think-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai';
+  div.id = id;
+  div.innerHTML = `
+    ${LOGO_AVATAR}
+    <div class="chat-bubble chat-thinking">
+      <div class="dot-anim"><span></span><span></span><span></span></div>
+      AI 正在创作中
+    </div>
+  `;
+  area.appendChild(div);
+  scrollChat();
+  return id;
+}
+
+function typewriter(rawText, catId, onDone) {
+  const area = document.getElementById('chat-area');
+  if (!area) { onDone && onDone(); return; }
+
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble cursor-blink';
+  bubble.style.maxWidth = '85%';
+
+  div.innerHTML = `${LOGO_AVATAR}`;
+  div.appendChild(bubble);
+  area.appendChild(div);
+  scrollChat();
+
+  function md2htmlLocal(t) {
+    return t
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/^---$/gm, '<hr>')
+      .replace(/^\| (.+) \|$/gm, '<div style="font-size:0.82rem;color:var(--text-muted);padding:2px 0;">| $1 |</div>')
+      .replace(/\n\n/g, '</p><p style="margin-top:8px;">')
+      .replace(/\n/g, '<br>');
+  }
+
+  let i = 0;
+  const chunk = 5;
+  const speed = 20;
+
+  function step() {
+    // 用户取消
+    if (state.stopTypewriter) {
+      bubble.classList.remove('cursor-blink');
+      if (rawText.slice(0, i).length > 0) {
+        bubble.innerHTML = md2htmlLocal(rawText.slice(0, i));
+      } else {
+        div.remove();
+      }
+      // 取消提示
+      const note = document.createElement('div');
+      note.className = 'chat-msg ai';
+      note.innerHTML = `${LOGO_AVATAR}<div class="chat-bubble" style="background:none;border:none;"><span class="cancel-note">⏹ 已停止生成</span></div>`;
+      area.appendChild(note);
+      scrollChat();
+      state.stopTypewriter = false;
+      state.generating = false;
+      // 重置按钮
+      const fSendBtn = document.getElementById('send-btn');
+      const fStopBtn = document.getElementById('stop-btn');
+      if (fSendBtn) { fSendBtn.disabled = false; fSendBtn.textContent = '✦ 开始创作'; fSendBtn.classList.remove('hidden'); }
+      if (fStopBtn) { fStopBtn.classList.remove('visible'); }
+      return;
+    }
+
+    if (i >= rawText.length) {
+      bubble.classList.remove('cursor-blink');
+      bubble.innerHTML = md2htmlLocal(rawText);
+
+      // 字数统计 + 更新项目字数
+      state.totalWords += rawText.length;
+      state.chatHistory.push({ role: 'assistant', content: rawText });
+      if (state.selectedCat) {
+        const session = getCatSession(state.selectedCat);
+        session.history = [...state.chatHistory];
+        session.chapterCount = state.chapterCount;
+        session.projectId = state.currentProjectId;
+      }
+      if (state.currentProjectId) {
+        const proj = state.projects.find(p => p.id === state.currentProjectId);
+        if (proj) {
+          proj.words = (proj.words || 0) + rawText.length;
+          saveState();
+        }
+      }
+      updateStats();
+
+      // 操作按钮
+      const actions = document.createElement('div');
+      actions.className = 'chat-actions';
+      actions.innerHTML = `
+        <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
+        <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 下一章</button>
+        <button class="btn btn-ghost" onclick="copyText(this)" data-text="${esc(rawText)}">📋 复制</button>
+      `;
+      bubble.appendChild(actions);
+      scrollChat();
+      onDone && onDone();
+      return;
+    }
+    const end = Math.min(i + chunk, rawText.length);
+    bubble.innerHTML = md2htmlLocal(rawText.slice(0, end));
+    i = end;
+    scrollChat();
+    setTimeout(step, speed);
+  }
+  step();
+}
+
+function copyText(btn) {
+  const text = btn.getAttribute('data-text') || '';
+  navigator.clipboard.writeText(text.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'))
+    .then(() => toast('已复制'));
+}
+
+function removeEl(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function scrollChat() {
+  const area = document.getElementById('chat-area');
+  if (area) area.scrollTop = area.scrollHeight;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// =============================================
+// Token 用量指示器
+// =============================================
+function updateTokenIndicator(source, savedTokens) {
+  const el = document.getElementById('token-indicator');
+  const routeEl = document.getElementById('token-route');
+  const infoEl = document.getElementById('token-info');
+  const savedEl = document.getElementById('token-saved');
+  if (!el || !routeEl || !infoEl || !savedEl) return;
+
+  el.style.display = '';
+  state.totalTokensSaved += (savedTokens || 0);
+
+  if (source === 'local') {
+    routeEl.textContent = '🏠';
+    infoEl.textContent = '本地智能响应 · 零 Token 消耗';
+    infoEl.style.color = 'var(--accent-green)';
+  } else if (source === 'cache') {
+    routeEl.textContent = '💾';
+    infoEl.textContent = '缓存命中 · 省 ' + (savedTokens || 0) + ' token';
+    infoEl.style.color = 'var(--accent)';
+  } else if (source === 'claude') {
+    routeEl.textContent = '🤖';
+    infoEl.textContent = 'Claude API 创作';
+    infoEl.style.color = 'var(--text-secondary)';
+  }
+
+  savedEl.textContent = state.totalTokensSaved > 999
+    ? (state.totalTokensSaved / 1000).toFixed(1) + 'k'
+    : state.totalTokensSaved;
+}
+
+// =============================================
+// 分类工作台
+// =============================================
+function renderCatGrid() {
+  const grid = document.getElementById('cats-grid');
+  if (!grid) return;
+  grid.innerHTML = CATS.map(c => `
+    <div class="cat-card" onclick="openCat('${c.id}')">
+      <div class="cat-card-count">${10 + Math.floor(Math.random()*20)} 项目</div>
+      <div class="cat-card-icon">${c.icon}</div>
+      <div class="cat-card-name">${c.name}</div>
+      <div class="cat-card-expert">✦ ${c.expert}</div>
+      <div class="cat-card-desc">${c.desc}</div>
+      <div class="cat-card-bar" style="background:${c.color};"></div>
+    </div>
+  `).join('');
+}
+
+function filterCats(q) {
+  document.querySelectorAll('#cats-grid .cat-card').forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function openCat(catId) {
+  nav('create');
+  setTimeout(() => {
+    const chip = document.getElementById('chip-' + catId);
+    if (chip) setChip(catId, chip);
+    const input = document.getElementById('user-input');
+    const cat = CATS.find(c => c.id === catId);
+    if (input && cat) {
+      input.placeholder = `正在使用「${cat.expert}」，输入你的创作主题...`;
+      input.focus();
+    }
+  }, 50);
+}
+
+// =============================================
+// 总览 / 快速开始
+// =============================================
+function renderQuickstart() {
+  const grid = document.getElementById('quickstart-grid');
+  if (!grid) return;
+  const show = CATS.slice(0, 6);
+  grid.innerHTML = show.map(c => `
+    <div class="cat-card" onclick="openCat('${c.id}')">
+      <div class="cat-card-icon">${c.icon}</div>
+      <div class="cat-card-name">${c.name}</div>
+      <div class="cat-card-expert">✦ ${c.expert}</div>
+      <div class="cat-card-desc">${c.desc}</div>
+      <div class="cat-card-bar" style="background:${c.color};"></div>
+    </div>
+  `).join('');
+}
+
+function updateStats() {
+  const totalWords = state.projects.reduce((sum, p) => sum + (p.words || 0), 0) + state.totalWords;
+  const wEl = document.getElementById('stat-words');
+  if (wEl) wEl.textContent = totalWords > 999 ? (totalWords/1000).toFixed(1)+'k' : totalWords;
+  const pEl = document.getElementById('stat-projects');
+  if (pEl) pEl.textContent = state.projects.length;
+  const mEl = document.getElementById('stat-materials');
+  if (mEl) mEl.textContent = state.materials.length;
+}
+
+// =============================================
+// 近期项目列表
+// =============================================
+function renderRecentProjects() {
+  const el = document.getElementById('recent-projects');
+  if (!el) return;
+  if (state.projects.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">📖 还没有近期项目，点击「AI 创作空间」开始你的第一本书</div>';
+    return;
+  }
+  el.innerHTML = state.projects.slice(-5).reverse().map(p => {
+    const cat = CATS.find(c => c.id === p.category);
+    return `<div class="material-item" onclick="openProject('${p.id}')" style="cursor:pointer;">
+      <div style="font-size:1.4rem;">${cat ? cat.icon : '📖'}</div>
+      <div class="material-info">
+        <div class="material-name">${p.title}</div>
+        <div class="material-meta">${p.catName} · ${p.words || 0} 字 · ${p.chapters || 1} 章 · ${p.createdAt}</div>
+      </div>
+      <span class="tag tag-accent">${p.catName}</span>
+    </div>`;
+  }).join('');
+}
+
+function openProject(projectId) {
+  state.currentProjectId = projectId;
+  const proj = state.projects.find(p => p.id === projectId);
+  if (proj) {
+    // 切换到创作空间并设置分类
+    nav('create');
+    setTimeout(() => {
+      const chip = document.getElementById('chip-' + proj.category);
+      if (chip) setChip(proj.category, chip);
+    }, 50);
+  }
+  saveState();
+}
+
+// =============================================
+// 项目管理页面
+// =============================================
+function renderProjectsPage() {
+  const el = document.getElementById('projects-list');
+  const sub = document.getElementById('projects-sub');
+  if (!el) return;
+
+  if (state.projects.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);font-size:0.85rem;">📖 还没有项目，点击「AI 创作空间」开始你的第一本书</div>';
+    if (sub) sub.textContent = '暂无项目';
+    return;
+  }
+
+  if (sub) sub.textContent = `${state.projects.length} 个项目，点击即可继续创作`;
+
+  el.innerHTML = state.projects.slice().reverse().map(p => {
+    const cat = CATS.find(c => c.id === p.category);
+    const icon = cat ? cat.icon : '📖';
+    const words = p.words || 0;
+    const chapters = p.chapters || 1;
+    return `
+    <div class="project-card">
+      <div class="project-card-icon">${icon}</div>
+      <div class="project-card-body">
+        <div class="project-card-title">${p.title}</div>
+        <div class="project-card-meta">
+          <span>📂 ${p.catName || '未分类'}</span>
+          <span>📝 ${words} 字</span>
+          <span>📑 ${chapters} 章</span>
+          <span>📅 ${p.createdAt}</span>
+        </div>
+      </div>
+      <div class="project-card-actions">
+        <button class="btn btn-primary btn-sm" onclick="openProject('${p.id}')">✎ 继续创作</button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteProject('${p.id}')" style="color:var(--text-muted);" title="删除项目">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteProject(projectId) {
+  if (!confirm('确定要删除这个项目吗？此操作不可撤销。')) return;
+
+  state.projects = state.projects.filter(p => p.id !== projectId);
+  if (state.currentProjectId === projectId) {
+    state.currentProjectId = null;
+  }
+  saveState();
+  renderProjectsPage();
+  updateStats();
+  renderRecentProjects();
+  toast('🗑️ 项目已删除');
+}
+
+// =============================================
+// 发布中心 — 项目连接
+// =============================================
+function updatePublishProjects() {
+  const sel = document.getElementById('pub-project');
+  if (!sel) return;
+  sel.innerHTML = state.projects.length === 0
+    ? '<option>-- 请先在创作空间创作内容 --</option>'
+    : state.projects.map(p => `<option value="${p.id}">${p.title} (${p.catName})</option>`).join('');
+}
+
+// =============================================
+// 素材上传（真实上传到知识库）
+// =============================================
+function triggerUpload() {
+  document.getElementById('file-input').click();
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+function onDragLeave(e) {
+  document.getElementById('upload-zone').classList.remove('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+}
+function onFileSelect(e) {
+  handleFiles(e.target.files);
+}
+
+async function handleFiles(files) {
+  const catId = document.getElementById('upload-cat').value;
+  const note = document.getElementById('upload-note').value;
+  const zone = document.getElementById('upload-zone');
+
+  let uploaded = 0;
+  for (const file of Array.from(files)) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('category', catId);
+    formData.append('note', note);
+
+    if (zone) zone.style.opacity = '0.6';
+
+    try {
+      const resp = await fetch('/api/kb/upload', { method: 'POST', body: formData });
+      const data = await resp.json();
+      if (data.success) {
+        uploaded++;
+      } else {
+        toast('❌ ' + (data.error || '上传失败'));
+      }
+    } catch (err) {
+      toast('❌ 上传失败：' + err.message);
+    }
+
+    if (zone) zone.style.opacity = '1';
+  }
+
+  if (uploaded > 0) {
+    toast(`✅ 已上传 ${uploaded} 个文件到知识库`);
+    document.getElementById('upload-note').value = '';
+    document.getElementById('file-input').value = '';
+    await loadKBMaterials();
+    renderMatList();
+    updateStats();
+    updateKBCounts();
+  }
+}
+
+function formatSize(b) {
+  if (b < 1024) return b + 'B';
+  if (b < 1024*1024) return (b/1024).toFixed(1) + 'KB';
+  return (b/1024/1024).toFixed(1) + 'MB';
+}
+
+// 从服务器加载知识库素材列表
+async function loadKBMaterials() {
+  try {
+    const resp = await fetch('/api/kb/list');
+    const data = await resp.json();
+    state.kbItems = data.items || [];
+    state.materials = data.items.map(i => {
+      const cat = CATS.find(c => c.id === i.category);
+      return {
+        id: i.id,
+        name: i.filename,
+        size: formatSize(i.fileSize),
+        cat: i.category,
+        catName: cat ? cat.name : (i.category || '未分类'),
+        note: i.note,
+        icon: getFileIcon(i.filename),
+        time: new Date(i.createdAt).toLocaleDateString('zh-CN'),
+        textLength: i.textLength,
+      };
+    });
+  } catch (err) {
+    console.error('加载知识库失败:', err);
+    state.kbItems = [];
+    state.materials = [];
+  }
+}
+
+function getFileIcon(filename) {
+  const ext = filename.split('.').pop().toLowerCase();
+  return { txt:'📄', docx:'📝', pdf:'📕', jpg:'🖼', jpeg:'🖼', png:'🖼' }[ext] || '📁';
+}
+
+function renderMatList() {
+  const list = document.getElementById('mat-list');
+  const count = document.getElementById('mat-count');
+  if (!list) return;
+
+  if (state.materials.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">📁 还没有上传素材，拖拽或点击上方区域上传文件</div>';
+    if (count) count.textContent = '（0 个文件）';
+    return;
+  }
+
+  if (count) count.textContent = `（${state.materials.length} 个文件）`;
+  list.innerHTML = state.materials.slice().reverse().map(m => `
+    <div class="material-item">
+      <div class="material-icon">${m.icon}</div>
+      <div class="material-info">
+        <div class="material-name">${m.name}</div>
+        <div class="material-meta">${m.catName} · ${m.size} · ${m.textLength ? m.textLength + '字 · ' : ''}${m.time}${m.note ? ' · '+m.note : ''}</div>
+      </div>
+      <span class="tag tag-accent">${m.catName}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteMat('${m.id}')" style="color:var(--text-muted);">✕</button>
+    </div>
+  `).join('');
+}
+
+async function deleteMat(id) {
+  try {
+    const resp = await fetch('/api/kb/item/' + id, { method: 'DELETE' });
+    if (resp.ok) {
+      toast('🗑️ 素材已删除');
+      await loadKBMaterials();
+      renderMatList();
+      updateStats();
+      updateKBCounts();
+    } else {
+      toast('❌ 删除失败');
+    }
+  } catch (err) {
+    toast('❌ 删除失败：' + err.message);
+  }
+}
+
+// =============================================
+// 知识库
+// =============================================
+async function renderKB() {
+  const list = document.getElementById('kb-list');
+  if (!list) return;
+
+  await loadKBMaterials();
+
+  list.innerHTML = CATS.map(c => {
+    const count = state.materials.filter(m => m.cat === c.id).length;
+    const pct = Math.min(count * 20, 100);
+    return `
+    <div class="kb-cat-item" onclick="nav('materials')">
+      <div class="kb-cat-icon">${c.icon}</div>
+      <div class="kb-cat-info">
+        <div class="kb-cat-name">${c.name}</div>
+        <div class="kb-cat-count">${count} 个素材${count > 0 ? ' · 含 ' + state.materials.filter(m => m.cat === c.id).reduce((s,m) => s + (m.textLength||0), 0) + ' 字' : ''}</div>
+      </div>
+      <div class="kb-progress">
+        <div class="kb-bar-bg"><div class="kb-bar-fill" style="width:${pct}%;"></div></div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;text-align:right;">${count} 文件</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function updateKBCounts() {
+  await renderKB();
+}
+
+// =============================================
+// 封面设计
+// =============================================
+function genCover() {
+  const title = document.getElementById('cover-title').value || '未命名';
+  const catId = document.getElementById('cover-cat').value;
+  const style = document.getElementById('cover-style').value;
+  const desc = document.getElementById('cover-desc').value;
+
+  const results = document.getElementById('cover-results');
+  const grid = document.getElementById('cover-grid');
+  if (!results || !grid) return;
+
+  results.style.display = 'block';
+
+  const designs = [
+    { name: '方案一：主视觉版', sub: '大字标题 + 人物剪影' },
+    { name: '方案二：意境版', sub: '抽象背景 + 留白设计' },
+    { name: '方案三：简约版', sub: '纯色底 + 精致排版' },
+  ];
+
+  const meta = genCoverDesign(title, catId, style, desc);
+
+  // 黄黑色调封面背景
+  const coverBgs = [
+    `linear-gradient(160deg, #1a1a1a 0%, #0a0a0a 40%, #f5c518 100%)`,
+    `linear-gradient(160deg, #f5c518 0%, #1a1a1a 60%, #0a0a0a 100%)`,
+    `linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #e0b015 100%)`,
+  ];
+
+  grid.innerHTML = designs.map((d, i) => {
+    const cat = CATS.find(c => c.id === catId);
+    return `
+      <div class="cover-card" onclick="toast('方案 ${i+1} 已选中')">
+        <div class="cover-generated" style="background: ${coverBgs[i]};">
+          <div style="position:absolute;top:10px;right:10px;"><img src="logo.jpg" style="width:24px;height:24px;border-radius:50%;border:1px solid rgba(245,197,24,0.5);" /></div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.5);margin-bottom:8px;letter-spacing:0.1em;">${cat ? cat.name.toUpperCase() : ''}</div>
+          <div style="font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:6px;text-shadow:0 2px 8px rgba(0,0,0,0.5);">${title}</div>
+          <div style="width:40px;height:2px;background:var(--accent);margin:8px auto;"></div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.6);">${style} · ${meta.mood}</div>
+          <div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:0.65rem;color:rgba(255,255,255,0.4);">${d.sub}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  toast('已生成 3 套封面方案，点击选择');
+}
+
+// =============================================
+// 发布中心
+// =============================================
+function exportFmt(fmt) {
+  const fmtNames = { docx:'Word文档', pdf:'PDF', epub:'电子书', txt:'纯文本' };
+  toast(`正在导出 ${fmtNames[fmt] || fmt}...`);
+  setTimeout(() => toast(`${fmtNames[fmt]} 导出完成`), 1500);
+}
+
+// =============================================
+// Toast
+// =============================================
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// =============================================
+// 初始化
+// =============================================
+async function init() {
+  loadState();
+  await loadKBMaterials();
+  renderQuickstart();
+  renderCatGrid();
+  initCatChips();
+  renderKB();
+  updateStats();
+  renderRecentProjects();
+  renderMatList();
+  updatePublishProjects();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
