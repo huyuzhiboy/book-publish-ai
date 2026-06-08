@@ -79,9 +79,10 @@ const cacheStore = new Map();
 // 活跃请求追踪（用于取消生成）
 const activeRequests = new Map(); // requestId -> { abort: false, res }
 
-function cacheKey(category, intent, content) {
+function cacheKey(category, intent, content, enableKB) {
   const hash = crypto.createHash('md5').update(String(content).slice(0, 200)).digest('hex');
-  return `${category || 'default'}:${intent || 'none'}:${hash}`;
+  const kbFlag = enableKB !== false ? '1' : '0';
+  return `${category || 'default'}:${intent || 'none'}:kb${kbFlag}:${hash}`;
 }
 
 function cacheGet(key) {
@@ -707,7 +708,7 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // ============ 路径 2：缓存检查 ============
-    const cKey = cacheKey(category, intent, lastUserMsg);
+    const cKey = cacheKey(category, intent, lastUserMsg, enableKB);
     const cached = cacheGet(cKey);
 
     if (cached) {
@@ -902,7 +903,7 @@ app.post('/api/generate', async (req, res) => {
     }
 
     // ============ 路径 2：缓存 ============
-    const cKey = cacheKey(category, intent, lastUserMsg);
+    const cKey = cacheKey(category, intent, lastUserMsg, enableKB);
     const cached = cacheGet(cKey);
 
     if (cached) {
