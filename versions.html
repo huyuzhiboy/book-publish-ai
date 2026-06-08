@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微爪书 · 版本历史</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-card: #1a1d27;
+    --bg-hover: #242838;
+    --border: #2a2e3a;
+    --text: #e1e4ea;
+    --text-muted: #6b7280;
+    --accent: #f0b90b;
+    --accent-dim: #f0b90b33;
+    --green: #22c55e;
+    --green-dim: #22c55e22;
+    --blue: #3b82f6;
+    --blue-dim: #3b82f622;
+    --red: #ef4444;
+    --red-dim: #ef444422;
+    --purple: #a855f7;
+    --purple-dim: #a855f722;
+    --orange: #f97316;
+    --orange-dim: #f9731622;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* === Header === */
+  .header {
+    background: linear-gradient(180deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 20px 30px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+  .header h1 span { color: var(--accent); }
+  .header .subtitle { color: var(--text-muted); font-size: 0.85rem; }
+  .header .actions { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .header .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+    background: var(--bg-card); color: var(--text);
+    transition: all 0.15s; text-decoration: none;
+  }
+  .header .btn:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .header .btn.accent { background: var(--accent); color: #000; border-color: var(--accent); }
+  .header .btn.accent:hover { background: #f59e0b; }
+
+  /* === Legend === */
+  .legend {
+    display: flex; justify-content: center; gap: 20px; padding: 16px 20px;
+    flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-dot.milestone { background: var(--purple); }
+  .legend-dot.feature { background: var(--green); }
+  .legend-dot.bugfix { background: var(--red); }
+  .legend-dot.infrastructure { background: var(--blue); }
+
+  /* === Timeline === */
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 18px; top: 0; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+
+  /* === Version Card === */
+  .version {
+    position: relative;
+    margin-bottom: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .version:hover { border-color: #3e4355; }
+  .version.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-dim); }
+
+  /* Dot */
+  .version-dot {
+    position: absolute;
+    left: -30px; top: 22px;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--bg);
+    z-index: 2;
+  }
+  .version-dot.milestone { background: var(--purple); }
+  .version-dot.feature { background: var(--green); }
+  .version-dot.bugfix { background: var(--red); }
+  .version-dot.infrastructure { background: var(--blue); }
+
+  /* Header row */
+  .version-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; cursor: pointer; user-select: none;
+    gap: 12px;
+  }
+  .version-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .version-tag {
+    font-size: 0.75rem; font-weight: 700; padding: 3px 10px;
+    border-radius: 5px; white-space: nowrap; font-family: "SF Mono", "Fira Code", monospace;
+  }
+  .version-tag.milestone { background: var(--purple-dim); color: var(--purple); }
+  .version-tag.feature { background: var(--green-dim); color: var(--green); }
+  .version-tag.bugfix { background: var(--red-dim); color: var(--red); }
+  .version-tag.infrastructure { background: var(--blue-dim); color: var(--blue); }
+
+  .version-title {
+    font-size: 0.95rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .version-date {
+    font-size: 0.75rem; color: var(--text-muted); white-space: nowrap;
+  }
+  .version-arrow { font-size: 0.7rem; color: var(--text-muted); transition: transform 0.2s; }
+  .version.expanded .version-arrow { transform: rotate(180deg); }
+
+  /* Expandable body */
+  .version-body {
+    display: none;
+    padding: 0 18px 16px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+  .version.expanded .version-body { display: block; }
+
+  /* Badges */
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 0.7rem; padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .badge.new { border-color: var(--green); color: var(--green); }
+  .badge.fix { border-color: var(--red); color: var(--red); }
+  .badge.change { border-color: var(--orange); color: var(--orange); }
+
+  /* Feature list */
+  .changes { margin: 0; padding: 0; list-style: none; }
+  .changes li {
+    padding: 6px 0; padding-left: 18px; position: relative;
+    border-bottom: 1px solid #1e2130;
+  }
+  .changes li:last-child { border-bottom: none; }
+  .changes li::before {
+    content: ''; position: absolute; left: 0; top: 12px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted);
+  }
+  .changes .new::before { background: var(--green); }
+  .changes .fix::before { background: var(--red); }
+  .changes .change::before { background: var(--orange); }
+
+  .changes code {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 0.78rem; background: #0f1117; padding: 1px 6px;
+    border-radius: 3px; color: var(--accent);
+  }
+
+  /* Rollback hint */
+  .rollback-hint {
+    margin-top: 12px; padding: 10px 14px;
+    background: var(--accent-dim); border-radius: 6px;
+    font-size: 0.78rem; color: var(--accent);
+  }
+  .rollback-hint code { color: #fff; font-weight: 700; }
+
+  /* Current badge */
+  .current-badge {
+    font-size: 0.65rem; padding: 2px 8px; border-radius: 4px;
+    background: var(--accent); color: #000; font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .timeline { padding-left: 30px; }
+    .timeline::before { left: 13px; }
+    .version-dot { left: -23px; top: 18px; width: 11px; height: 11px; }
+    .version-top { padding: 12px 14px; }
+    .version-body { padding: 0 14px 14px 14px; }
+    .version-title { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1><span>微爪书</span> · 版本历史</h1>
+  <p class="subtitle">每个稳定节点都有独立 tag，点击展开查看变更详情</p>
+  <div class="actions">
+    <a href="http://localhost:3001/index.html" class="btn">← 返回微爪书</a>
+    <button class="btn" onclick="expandAll()">📖 展开全部</button>
+    <button class="btn" onclick="collapseAll()">📕 折叠全部</button>
+    <button class="btn accent" onclick="copyCurrent()">📋 复制当前版本回退命令</button>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot milestone"></div> 里程碑</div>
+  <div class="legend-item"><div class="legend-dot feature"></div> 新功能</div>
+  <div class="legend-item"><div class="legend-dot bugfix"></div> Bug 修复</div>
+  <div class="legend-item"><div class="legend-dot infrastructure"></div> 基础设施</div>
+</div>
+
+<!-- Timeline -->
+<div class="container">
+<div class="timeline" id="timeline">
+  <!-- Generated by JS -->
+</div>
+</div>
+
+<script>
+// ═══ 版本数据 ═══
+const VERSIONS = [
+  {
+    id: "v1.0-current",
+    tag: "v1.0-tip",
+    type: "milestone",
+    date: "2026-06-08 12:16",
+    title: "版本管理页面 + 版本历史可视化",
+    badges: ["+versions.html", "工具"],
+    changes: [
+      { type: "new", text: `新增 <code>versions.html</code> 可视化版本历史页面，带时间线视图` },
+      { type: "new", text: `每个版本标注 tag 名、日期、变更类型（新功能/Bug修复/基础设施）` },
+      { type: "new", text: `点击展开查看详细变更列表，一键复制回退命令` },
+    ],
+    isCurrent: true,
+    rollback: "git checkout dc14c08"
+  },
+  {
+    id: "backup-2026-06-08",
+    tag: "backup-2026-06-08",
+    type: "milestone",
+    date: "2026-06-08 12:14",
+    title: "Git 版本管理初始化 + 停止生成 + 历史编辑 + 清空改收起 + 多个 Bug 修复",
+    badges: ["+停止生成", "+编辑按钮", "+收起", "Bug修复×3", "工具"],
+    changes: [
+      { type: "new", text: `🛑 <b>停止生成按钮</b>：生成时红色按钮替代发送键，点击<code>stopGeneration()</code>即取消 API，<code>AbortController</code> 双重取消 + server 端 <code>POST /api/cancel</code>` },
+      { type: "new", text: `🛑 typewriter 降级路径也支持取消：<code>state.stopTypewriter</code> 标志，<code>step()</code> 检测后自行清理` },
+      { type: "new", text: `✏️ <b>历史消息编辑</b>：用户消息冒泡 hover 时右侧出现编辑按钮，点击填入输入框重新发送` },
+      { type: "new", text: `📦 <b>清空→收起</b>：<code>clearChat()</code> 改为切换 <code>state.showHistory</code>，不再删除数据。按钮文字动态显示"📦 收起"/"📋 历史(N)"` },
+      { type: "fix", text: `dotenv 路径：<code>require('dotenv').config()</code> → <code>{ path: __dirname + '/.env' }</code>，修复 CWD 与 .env 不在同目录导致 API Key 未加载` },
+      { type: "fix", text: `收起断流：<code>renderChatFromHistory()</code> 入口加 <code>if (state.generating) return</code> 全局防护，生成中收起/切换不重建 DOM` },
+      { type: "fix", text: `编辑按钮撑大气泡：从 .chat-bubble 内部移至 .chat-msg.user 外部绝对定位，18×18 小圆按钮不占行高` },
+      { type: "new", text: `Git 仓库初始化：<code>.gitignore</code> 排除 node_modules/.env/knowledge-base，首次提交 19 个文件` },
+      { type: "new", text: `打标签 <code>v1.0-stable</code> + <code>backup-2026-06-08</code>` },
+    ],
+    rollback: "git checkout backup-2026-06-08"
+  },
+  {
+    id: "v1.0-stable",
+    tag: "v1.0-stable",
+    type: "milestone",
+    date: "2026-06-08 12:14",
+    title: "稳定基线 v1.0 — 首次完整交付",
+    badges: ["基线"],
+    changes: [
+      { type: "new", text: `本 tag 与 <code>backup-2026-06-08</code> 指向同一 commit，作为永久基线` },
+    ],
+    rollback: "git checkout v1.0-stable"
+  },
+  {
+    id: "v0.5-chat-history",
+    tag: "v0.5-chat-history",
+    type: "feature",
+    date: "2026-06-08 (上午)",
+    title: "聊天历史折叠 + 分类工作台导航 + 项目管理页",
+    badges: ["+历史折叠", "+项目管理", "交互"],
+    changes: [
+      { type: "new", text: `📜 <b>聊天历史折叠</b>：默认隐藏历史，显示可点击的"📜 历史记录 (N 条)"切换栏，发送新消息自动展开` },
+      { type: "new", text: `📊 首页"AI 专家可用"卡片可点击跳转至分类工作台 (categories)` },
+      { type: "new", text: `☰ <b>项目管理页面</b>：侧边栏新增入口，卡片列表展示标题/分类/字数/章节/日期，支持继续创作和删除` },
+      { type: "new", text: `项目卡片的"进行中"统计卡可点击跳转至项目管理页` },
+    ]
+  },
+  {
+    id: "v0.4-kb-full",
+    tag: "v0.4-kb",
+    type: "feature",
+    date: "2026-06-08 (上午)",
+    title: "知识库系统完整实现",
+    badges: ["+知识库", "+文件上传", "+AI注入"],
+    changes: [
+      { type: "new", text: `📤 <b>文件上传</b>：multer 中间件支持 txt/docx/pdf，mammoth 解析 docx，pdf-parse 解析 PDF` },
+      { type: "new", text: `🗄️ <b>知识库存储</b>：<code>server/knowledge-base/</code> 目录 + <code>index.json</code> 元数据索引` },
+      { type: "new", text: `🔗 4 个 API 端点：<code>POST /api/kb/upload</code>, <code>GET /api/kb/list</code>, <code>GET/DELETE /api/kb/item/:id</code>` },
+      { type: "new", text: `🧠 <b>AI 上下文注入</b>：<code>getKBContext(category)</code> 自动提取同分类最近 3 条素材（各 1500 字），注入到 system prompt，指导 Claude 学习用户风格` },
+      { type: "new", text: `前端素材工坊页支持真实上传（FormData + fetch）和素材列表渲染` },
+    ]
+  },
+  {
+    id: "v0.3-bugfix-4",
+    tag: "v0.3-bugfix",
+    type: "bugfix",
+    date: "2026-06-07 (下午)",
+    title: "关键 Bug 修复：static 服务 + 流式 + 崩溃 + 语法",
+    badges: ["Bug修复×4", "稳定性"],
+    changes: [
+      { type: "fix", text: `🔧 <b>file:// 跨协议阻止</b>：双击打开 index.html 浏览器阻止 API → 加 <code>express.static()</code>，用 http://localhost:3001/index.html 访问` },
+      { type: "fix", text: `🔧 <b>stream.on('text') 不触发</b>：SDK 流式事件在 Express 上下文不工作 → 改用 <code>messages.create()</code> 非流式 + 手动分块 SSE` },
+      { type: "fix", text: `🔧 <b>服务器崩溃</b>：未捕获异常 → 添加 <code>process.on('uncaughtException')</code> + try-catch` },
+      { type: "fix", text: `🔧 <b>formattedMessages 重复声明</b>：SyntaxError → 删除重复变量` },
+    ]
+  },
+  {
+    id: "v0.2-sse-route",
+    tag: "v0.2-sse",
+    type: "infrastructure",
+    date: "2026-06-07 (上午)",
+    title: "SSE 流式输出 + 三层智能路由 + 前端完整页面",
+    badges: ["+SSE流式", "+路由", "+9页面"],
+    changes: [
+      { type: "new", text: `⚡ <b>SSE 流式输出</b>：Claude API 逐字返回，前端 typewriter 效果逐字打印` },
+      { type: "new", text: `🧠 <b>三层智能路由</b>：①本地引擎（问候/简单查询 0 token）→ ②缓存命中（30min TTL 0 token）→ ③Claude API（创意写作）` },
+      { type: "new", text: `📊 9 个前端页面：总览、分类工作台、AI创作空间、素材工坊、项目管理、知识库、封面设计、发布中心、设置` },
+      { type: "new", text: `🤖 9 个分类专家 prompt 模板（武侠/言情/科幻/悬疑/历史/散文/诗歌/科普/儿童）` },
+    ]
+  },
+  {
+    id: "v0.1-init",
+    tag: "v0.1-init",
+    type: "milestone",
+    date: "2026-06-07 (上午)",
+    title: "项目初始化 — Express + Anthropic SDK + 基础框架",
+    badges: ["+Express", "+Anthropic SDK", "起步"],
+    changes: [
+      { type: "new", text: `📦 <b>技术选型</b>：Express.js (端口 3001)、Node 22.22.2、Anthropic SDK → unity2.ai 代理` },
+      { type: "new", text: `🔗 <b>基础 API</b>：<code>/api/health</code>、<code>/api/chat</code> (SSE)、<code>/api/generate</code>、<code>/api/usage</code>` },
+      { type: "new", text: `🗂️ <b>文件结构</b>：<code>server/server.js</code> + <code>server/prompts.js</code> + <code>index.html</code> + <code>.env</code>` },
+      { type: "new", text: `🎨 <b>前端</b>：原生 JS 单页应用，暗色主题，CSS 变量，localStorage 持久化` },
+    ]
+  },
+];
+
+// ═══ 渲染 ═══
+const timeline = document.getElementById('timeline');
+
+VERSIONS.forEach((v, i) => {
+  const card = document.createElement('div');
+  card.className = 'version' + (v.isCurrent ? ' current' : '');
+  card.id = 'ver-' + v.id;
+
+  // Dot
+  const dot = document.createElement('div');
+  dot.className = 'version-dot ' + v.type;
+
+  // Top row
+  const top = document.createElement('div');
+  top.className = 'version-top';
+  top.onclick = () => {
+    card.classList.toggle('expanded');
+  };
+
+  const tagCls = v.type === 'milestone' ? 'milestone' :
+                 v.type === 'feature' ? 'feature' :
+                 v.type === 'bugfix' ? 'bugfix' : 'infrastructure';
+
+  let rightSide = '';
+  if (v.isCurrent) {
+    rightSide = '<span class="current-badge">📍 当前</span>';
+  } else if (v.rollback) {
+    rightSide = `<span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap;">可回退</span>`;
+  } else {
+    rightSide = `<span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap;">逻辑节点</span>`;
+  }
+
+  top.innerHTML = `
+    <div class="version-top-left">
+      <span class="version-tag ${tagCls}">${v.tag}</span>
+      <span class="version-title">${v.title}</span>
+    </div>
+    <span class="version-date">${v.date}</span>
+    ${rightSide}
+    <span class="version-arrow">▼</span>
+  `;
+
+  // Body
+  const body = document.createElement('div');
+  body.className = 'version-body';
+
+  let badgesHTML = '';
+  if (v.badges && v.badges.length) {
+    badgesHTML = '<div class="badges">' + v.badges.map(b => {
+      let cls = 'badge';
+      if (b.startsWith('+')) cls += ' new';
+      else if (b.startsWith('Bug')) cls += ' fix';
+      return `<span class="${cls}">${b}</span>`;
+    }).join('') + '</div>';
+  }
+
+  let changesHTML = '<ul class="changes">' + v.changes.map(c =>
+    `<li class="${c.type}">${c.text}</li>`
+  ).join('') + '</ul>';
+
+  let rollbackHTML = '';
+  if (v.rollback) {
+    rollbackHTML = `<div class="rollback-hint">
+      回退命令：<code>${v.rollback}</code> — 告诉我「回退到 <b>${v.tag}</b>」即可
+    </div>`;
+  }
+
+  body.innerHTML = badgesHTML + changesHTML + rollbackHTML;
+
+  card.appendChild(dot);
+  card.appendChild(top);
+  card.appendChild(body);
+  timeline.appendChild(card);
+});
+
+// ═══ Buttons ═══
+function expandAll() {
+  document.querySelectorAll('.version').forEach(el => el.classList.add('expanded'));
+}
+function collapseAll() {
+  document.querySelectorAll('.version').forEach(el => el.classList.remove('expanded'));
+}
+function copyCurrent() {
+  const cmd = "git checkout backup-2026-06-08";
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(cmd).then(() => alert('已复制：' + cmd));
+  } else {
+    prompt('复制以下命令：', cmd);
+  }
+}
+
+// Auto-expand current version
+document.getElementById('ver-v1.0-current').classList.add('expanded');
+</script>
+
+</body>
+</html>
