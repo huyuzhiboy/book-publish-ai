@@ -864,6 +864,8 @@ body {
             <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
             <button class="btn btn-ghost" onclick="setInput('帮我润色上面这段文字')">✨ 润色</button>
             <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 新章节</button>
+            <span style="flex:1;"></span>
+            <button class="btn btn-ghost" id="new-project-btn" onclick="handleNewProject()" title="在同分类下创建独立创作空间，新书互不干扰">📁 新建项目</button>
             <button class="btn btn-ghost" style="margin-left:auto;" onclick="clearChat()" id="clear-chat-btn">📦 收起</button>
           </div>
         </div>
@@ -1139,7 +1141,9 @@ const state = {
   kbItems: [],             // 知识库原始数据（从服务器加载）
   chatHistory: [],          // 当前激活分类的对话（引用 catSessions[selectedCat]）
   showHistory: false,       // 是否展开历史记录
-  catSessions: {},          // { romance: { history: [], chapterCount: 0, projectId: null }, ... }
+  catSessions: {},          // 兼容旧格式 { romance: { history: [], chapterCount: 0, projectId: null }, ... }
+  projectSessions: {},      // { projectId: { history: [], chapterCount: 0, category }, ... }
+  activeProjectByCat: {},   // { catId: projectId }
   chapterCount: 0,
   generating: false,
   projects: [],
@@ -1163,6 +1167,8 @@ function saveState() {
       totalWords: state.totalWords,
       currentProjectId: state.currentProjectId,
       catSessions: state.catSessions,
+      projectSessions: state.projectSessions,
+      activeProjectByCat: state.activeProjectByCat,
       totalTokensSaved: state.totalTokensSaved,
     }));
   } catch(e) {
@@ -1173,42 +1179,107 @@ function saveState() {
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem('weizhua-state'));
-    if (saved) {
-      if (saved.projects) state.projects = saved.projects;
-      if (saved.materials) state.materials = saved.materials;
-      if (saved.totalWords) state.totalWords = saved.totalWords;
-      if (saved.currentProjectId) state.currentProjectId = saved.currentProjectId;
+    if (!saved) return;
+
+    if (saved.projects) state.projects = saved.projects;
+    if (saved.materials) state.materials = saved.materials;
+    if (saved.totalWords) state.totalWords = saved.totalWords;
+    if (saved.currentProjectId) state.currentProjectId = saved.currentProjectId;
+    if (saved.totalTokensSaved) state.totalTokensSaved = saved.totalTokensSaved;
+
+    // 新格式优先
+    if (saved.projectSessions && saved.activeProjectByCat) {
+      state.projectSessions = saved.projectSessions;
+      state.activeProjectByCat = saved.activeProjectByCat;
+      // 也保留旧格式兼容
       if (saved.catSessions) state.catSessions = saved.catSessions;
-      if (saved.totalTokensSaved) state.totalTokensSaved = saved.totalTokensSaved;
+    } else if (saved.catSessions) {
+      // 从旧格式迁移：catSessions[catId] → projectSessions[projectId]
+      state.catSessions = saved.catSessions;
+      state.projectSessions = {};
+      state.activeProjectByCat = {};
+      for (const [catId, session] of Object.entries(saved.catSessions)) {
+        const pid = session.projectId || ('p-' + Date.now() + '-' + catId);
+        state.projectSessions[pid] = {
+          history: session.history || [],
+          chapterCount: session.chapterCount || 0,
+          category: catId
+        };
+        state.activeProjectByCat[catId] = pid;
+        // 确保 projects 列表中有对应项目
+        if (!state.projects.find(p => p.id === pid)) {
+          state.projects.push({
+            id: pid,
+            title: '未命名项目',
+            category: catId,
+            catName: (CATS.find(c => c.id === catId) || {}).name || catId,
+            createdAt: new Date().toLocaleDateString(),
+            words: 0,
+            chapters: session.chapterCount || 1,
+          });
+        }
+      }
+      // 迁移后更新 currentProjectId
+      if (state.selectedCat && state.activeProjectByCat[state.selectedCat]) {
+        state.currentProjectId = state.activeProjectByCat[state.selectedCat];
+      }
     }
   } catch(e) {
     // 解析失败，使用默认值
   }
 }
 
-// 获取/创建分类会话
+// 获取/创建项目级会话
+function getProjectSession(projectId, category) {
+  if (!projectId) return { history: [], chapterCount: 0, category };
+  if (!state.projectSessions[projectId]) {
+    state.projectSessions[projectId] = { history: [], chapterCount: 0, category };
+  }
+  return state.projectSessions[projectId];
+}
+
+// 兼容旧接口：按分类获取会话（返回当前激活项目的会话）
 function getCatSession(catId) {
+  const pid = state.activeProjectByCat[catId];
+  if (pid) return getProjectSession(pid, catId);
+  // 回退到旧格式
   if (!state.catSessions[catId]) {
     state.catSessions[catId] = { history: [], chapterCount: 0, projectId: null };
   }
   return state.catSessions[catId];
 }
 
-// 切换分类会话：保存当前 → 切换 → 恢复目标
+// 切换分类会话：保存当前项目 → 切换 → 恢复目标项目的会话
 function switchCatSession(newCatId) {
-  // 保存当前会话
-  if (state.selectedCat) {
-    const cur = getCatSession(state.selectedCat);
+  // 保存当前项目会话
+  if (state.selectedCat && state.currentProjectId) {
+    const cur = getProjectSession(state.currentProjectId, state.selectedCat);
     cur.history = [...state.chatHistory];
     cur.chapterCount = state.chapterCount;
-    cur.projectId = state.currentProjectId;
+    cur.category = state.selectedCat;
   }
-  // 切换
+  // 切换分类
   state.selectedCat = newCatId;
-  const target = getCatSession(newCatId);
-  state.chatHistory = target.history;
-  state.chapterCount = target.chapterCount || 0;
-  state.currentProjectId = target.projectId || null;
+  // 查找该分类的激活项目
+  let targetPid = state.activeProjectByCat[newCatId];
+  if (!targetPid) {
+    // 查找该分类下最近的项目
+    const catProjects = state.projects.filter(p => p.category === newCatId).sort((a, b) => (b.id > a.id ? 1 : -1));
+    if (catProjects.length > 0) {
+      targetPid = catProjects[0].id;
+      state.activeProjectByCat[newCatId] = targetPid;
+    }
+  }
+  if (targetPid) {
+    const target = getProjectSession(targetPid, newCatId);
+    state.chatHistory = target.history || [];
+    state.chapterCount = target.chapterCount || 0;
+    state.currentProjectId = targetPid;
+  } else {
+    state.chatHistory = [];
+    state.chapterCount = 0;
+    state.currentProjectId = null;
+  }
   // 切换分类时重置历史折叠
   state.showHistory = false;
   // 重新渲染聊天区
@@ -1428,10 +1499,125 @@ function detectCat(text) {
 function detectIntent(text) {
   if (/大纲|目录|章节结构|outline|规划|几章/.test(text)) return 'outline';
   if (/续写|继续|往下写|接着|下一段/.test(text)) return 'continue';
-  if (/润色|修改|优化|改写|美化|polish/.test(text)) return 'polish';
+  if (/改写|改到|改成|改编|转写|转换|重写/.test(text)) return 'rewrite';
+  if (/润色|修改|优化|美化|polish/.test(text)) return 'polish';
   if (/新章节|下一章|开新章|新建章/.test(text)) return 'newchapter';
   if (/梗概|简介|摘要|介绍一下/.test(text)) return 'summary';
   return 'write';
+}
+
+/* 检测用户是否引用了其他分类的内容 */
+function detectCrossCategoryRef(text, currentCatId) {
+  // 检测"之前"、"刚才"、"那个"等跨分类引用关键词
+  const refPattern = /之前.*(?:武侠|言情|科幻|悬疑|历史|文学|儿童|非虚构|时政)|(?:武侠|言情|科幻|悬疑|历史|文学|儿童|非虚构|时政).*(?:改成|改到|改写|转换)|(?:刚在|刚才|之前).*(?:写|创作|生成)/;
+  if (!refPattern.test(text)) return null;
+
+  // 查找其他分类中最近的 AI 输出
+  let bestMatch = null;
+  let bestTime = '';
+  for (const [pid, session] of Object.entries(state.projectSessions)) {
+    if (session.category === currentCatId) continue;
+    if (!session.history || session.history.length === 0) continue;
+    // 取最新一条 AI 回复
+    for (let i = session.history.length - 1; i >= 0; i--) {
+      if (session.history[i].role === 'assistant') {
+        bestMatch = {
+          content: session.history[i].content,
+          category: session.category,
+          catName: (CATS.find(c => c.id === session.category) || {}).name || session.category
+        };
+        break;
+      }
+    }
+    if (bestMatch) break;
+  }
+  return bestMatch;
+}
+
+/* 构建发送给 API 的消息数组，自动注入跨分类上下文 */
+function buildMessagesForAPI(text, currentCatId, intent) {
+  const ref = detectCrossCategoryRef(text, currentCatId);
+
+  if (ref && intent === 'rewrite') {
+    // 检测到跨分类引用 + 改写意图：注入上下文
+    const contextMsg = `[系统提示：以下是用户在「${ref.catName}」分类中创作的内容，请你以当前专家风格改写如下——保留核心人物关系和情节骨架，用你的专业风格重新表达。不要问问题，直接输出改写结果]\n\n原文（${ref.catName}）：\n${ref.content}`;
+    // 替换最后一条用户消息，注入上下文
+    const enhanced = [...state.chatHistory];
+    if (enhanced.length > 0) {
+      enhanced[enhanced.length - 1] = {
+        role: 'user',
+        content: contextMsg + '\n\n用户要求：' + text
+      };
+    }
+    return enhanced;
+  }
+
+  // 兼容：如果用户消息中提到了"之前的内容"但没有检测到其他分类
+  // 尝试从所有 projectSessions 中找到最近的 assistant 消息
+  if (/之前.*内容|之前.*写|刚才.*写|那个.*故事/.test(text)) {
+    let fallbackContent = null;
+    for (const [pid, session] of Object.entries(state.projectSessions)) {
+      if (!session.history) continue;
+      for (let i = session.history.length - 1; i >= 0; i--) {
+        if (session.history[i].role === 'assistant') {
+          fallbackContent = session.history[i].content;
+          break;
+        }
+      }
+      if (fallbackContent) break;
+    }
+    if (fallbackContent) {
+      const enhanced = [...state.chatHistory];
+      if (enhanced.length > 0) {
+        enhanced[enhanced.length - 1] = {
+          role: 'user',
+          content: `[系统提示：用户之前生成了以下内容。如果用户要求改写、续写或参考此内容，请以当前专家风格处理]\n\n之前的内容：\n${fallbackContent}\n\n用户新需求：${text}`
+        };
+      }
+      return enhanced;
+    }
+  }
+
+  return state.chatHistory;
+}
+
+/* 创建新项目（同分类下独立创作空间） */
+function createNewProject(catId, title) {
+  const cat = CATS.find(c => c.id === catId);
+  const project = {
+    id: 'p-' + Date.now(),
+    title: title || '新建项目',
+    category: catId,
+    catName: cat ? cat.name : '通用',
+    createdAt: new Date().toLocaleDateString(),
+    words: 0,
+    chapters: 0,
+  };
+  state.projects.push(project);
+  state.projectSessions[project.id] = { history: [], chapterCount: 0, category: catId };
+  state.activeProjectByCat[catId] = project.id;
+  state.currentProjectId = project.id;
+  state.chatHistory = [];
+  state.chapterCount = 0;
+  state.showHistory = false;
+  renderChatFromHistory();
+  saveState();
+  toast(`✅ 已创建新项目「${project.title}」，独立创作空间就绪`);
+}
+
+/* 新建项目按钮处理：弹出对话框确认 */
+function handleNewProject() {
+  if (!state.selectedCat) {
+    toast('请先选择一个分类');
+    return;
+  }
+  if (state.generating) {
+    toast('请先停止当前生成');
+    return;
+  }
+  const title = prompt('为你的新书取个名字：', '新建项目 - ' + new Date().toLocaleDateString());
+  if (!title || !title.trim()) return;
+  createNewProject(state.selectedCat, title.trim());
 }
 
 /* 生成内容 */
@@ -1611,8 +1797,9 @@ function initCatChips() {
   if (!el) return;
   el.innerHTML = `<button class="cat-chip active" id="chip-all" onclick="setChip(null, this)">✦ 自动匹配</button>` +
     CATS.map(c => {
-      const session = state.catSessions[c.id];
-      const dot = (session && session.history.length > 0) ? ' <span style="color:var(--accent);font-size:0.7em;">●</span>' : '';
+      const pid = state.activeProjectByCat[c.id];
+      const session = pid ? state.projectSessions[pid] : null;
+      const dot = (session && session.history && session.history.length > 0) ? ' <span style="color:var(--accent);font-size:0.7em;">●</span>' : '';
       return `<button class="cat-chip" id="chip-${c.id}" onclick="setChip('${c.id}', this)">${c.icon} ${c.name}${dot}</button>`;
     }).join('');
 }
@@ -1628,11 +1815,11 @@ function setChip(catId, el) {
     if (badge && cat) badge.textContent = `${cat.icon} ${cat.expert} 已就绪`;
   } else {
     // 自动匹配模式：清空选中，显示欢迎页
-    if (state.selectedCat) {
-      const cur = getCatSession(state.selectedCat);
+    if (state.selectedCat && state.currentProjectId) {
+      const cur = getProjectSession(state.currentProjectId, state.selectedCat);
       cur.history = [...state.chatHistory];
       cur.chapterCount = state.chapterCount;
-      cur.projectId = state.currentProjectId;
+      cur.category = state.selectedCat;
     }
     state.selectedCat = null;
     state.chatHistory = [];
@@ -1736,16 +1923,17 @@ function sendMessage() {
     };
     state.projects.push(project);
     state.currentProjectId = project.id;
-    // 同步到分类会话
-    if (state.selectedCat) {
-      const session = getCatSession(state.selectedCat);
-      session.projectId = project.id;
-    }
+    state.activeProjectByCat[catId] = project.id;
+    // 初始化项目会话
+    state.projectSessions[project.id] = { history: [], chapterCount: 0, category: catId };
     saveState();
   }
 
-  // 意图
-  const intent = detectIntent(text);
+  // 意图检测
+  let intent = detectIntent(text);
+
+  // 跨分类上下文注入：检测用户是否引用其他分类的内容
+  const messagesForAPI = buildMessagesForAPI(text, catId, intent);
 
   // 显示 thinking
   state.generating = true;
@@ -1760,7 +1948,7 @@ function sendMessage() {
   const thinkId = appendThinking();
 
   // 调用后端 API（流式）
-  callClaudeAPI(state.chatHistory, catId, intent, thinkId, sendBtn);
+  callClaudeAPI(messagesForAPI, catId, intent, thinkId, sendBtn);
 }
 
 /* 调用 Claude API 流式接口 */
@@ -2285,6 +2473,8 @@ function openProject(projectId) {
   state.currentProjectId = projectId;
   const proj = state.projects.find(p => p.id === projectId);
   if (proj) {
+    // 设置该项目为当前分类的激活项目
+    state.activeProjectByCat[proj.category] = projectId;
     // 切换到创作空间并设置分类
     nav('create');
     setTimeout(() => {
@@ -2314,8 +2504,9 @@ function renderProjectsPage() {
   el.innerHTML = state.projects.slice().reverse().map(p => {
     const cat = CATS.find(c => c.id === p.category);
     const icon = cat ? cat.icon : '📖';
+    const session = state.projectSessions[p.id];
     const words = p.words || 0;
-    const chapters = p.chapters || 1;
+    const chapters = session ? (session.chapterCount || p.chapters || 1) : (p.chapters || 1);
     return `
     <div class="project-card">
       <div class="project-card-icon">${icon}</div>
@@ -2340,8 +2531,15 @@ function deleteProject(projectId) {
   if (!confirm('确定要删除这个项目吗？此操作不可撤销。')) return;
 
   state.projects = state.projects.filter(p => p.id !== projectId);
+  // 清理项目会话和激活映射
+  delete state.projectSessions[projectId];
+  for (const [catId, pid] of Object.entries(state.activeProjectByCat)) {
+    if (pid === projectId) delete state.activeProjectByCat[catId];
+  }
   if (state.currentProjectId === projectId) {
     state.currentProjectId = null;
+    state.chatHistory = [];
+    state.chapterCount = 0;
   }
   saveState();
   renderProjectsPage();

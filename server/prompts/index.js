@@ -60,6 +60,7 @@ function getIntentInstruction(intent) {
     continue: '请根据上下文续写，保持风格和人物一致',
     polish: '请润色以下文字，提升文学性和可读性',
     newChapter: '请开始写下一章，注意与上一章的衔接',
+    rewrite: '请将提供的原文改写为当前专家风格。保留核心人物关系、情节骨架和情感内核，用本类型的叙事语言和美学重新表达。不要问问题，直接输出改写后的内容',
   };
   return intentMap[intent] || '';
 }

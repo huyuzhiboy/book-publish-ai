@@ -407,6 +407,9 @@ function buildSystemPrompt(category, intent) {
     console.log(`[Intent] 意图增强: ${intent} → ${intentInstruction}`);
   }
 
+  // 全局行为规则：重写时确保专家行为一致
+  systemPrompt += `\n\n## 全局行为规则\n\n- 当用户要求改写、转换、重写、改编时，不要反问用户，直接执行。如果用户未提供原文，按创作请求处理\n- 你的首要任务是产出内容，不是质疑用户的要求。只在遇到根本性矛盾（如同时要求"保留原文"和"完全创新"）时才简要说明\n- 每个分类有独立的创作空间，切换分类时自动保留各自的历史记录，互不干扰`;
+
   return systemPrompt;
 }
 
