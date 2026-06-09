@@ -28,13 +28,19 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* iOS safe-area & touch */
+html {
+  height: -webkit-fill-available;
+}
 body {
   background: var(--bg);
   color: var(--text-primary);
   font-family: var(--font);
   height: 100dvh;
+  min-height: -webkit-fill-available;
   display: flex;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ===== SIDEBAR ===== */
@@ -383,7 +389,6 @@ body {
   width: 100%; height: 100%;
   object-fit: cover;
 }
-}
 .chat-msg.user .chat-avatar { background: var(--accent-2); color: #fff; }
 .chat-msg.ai .chat-avatar { background: var(--accent); color: #0a0a0a; }
 
@@ -685,6 +690,273 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
+/* ===== MOBILE MENU BUTTON ===== */
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 6px 4px;
+  line-height: 1;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+}
+.mobile-menu-btn:hover { color: var(--accent); }
+
+/* Sidebar overlay for mobile */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 998;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* ===== RESPONSIVE: TABLET (≤1024px) ===== */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .cover-result-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ===== RESPONSIVE: MOBILE (≤768px) ===== */
+@media (max-width: 768px) {
+  /* ---- Sidebar → overlay hamburger ---- */
+  .mobile-menu-btn { display: flex; }
+
+  #sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    max-width: 80vw;
+    z-index: 999;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.5);
+  }
+  #sidebar.open { left: 0; }
+  #sidebar .nav-list { -webkit-overflow-scrolling: touch; }
+
+  .sidebar-overlay.open { display: block; }
+
+  /* ---- Body: no overflow hidden when sidebar open ---- */
+  body.sidebar-open { overflow: hidden; }
+
+  /* ---- Topbar: compact ---- */
+  #topbar {
+    height: 48px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar-title { font-size: 0.9rem; }
+  .topbar-sub { display: none; }
+  #topbar-expert { display: none; }
+
+  /* ---- Content area ---- */
+  #content { padding: 12px; }
+
+  /* ---- Grids → 1 column (mobile) ---- */
+  .grid-2, .grid-3, .grid-4 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .publish-format-grid { grid-template-columns: 1fr; gap: 10px; }
+  .cover-result-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  /* ---- Section header ---- */
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .section-title { font-size: 0.95rem; }
+
+  /* ---- Stat cards ---- */
+  .stat-card { padding: 14px 16px; }
+  .stat-value { font-size: 1.5rem; }
+
+  /* ---- Category cards ---- */
+  .cat-card { padding: 12px; }
+  .cat-card-icon { font-size: 1.5rem; }
+
+  /* ---- Category chips ---- */
+  .cat-chips {
+    gap: 4px;
+    padding-bottom: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .cat-chips::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Chat area (创作空间) ---- */
+  .create-layout {
+    height: calc(100dvh - 84px);
+  }
+  .chat-area {
+    padding: 6px 0 10px;
+    gap: 14px;
+  }
+  .chat-welcome {
+    padding: 24px 12px;
+  }
+  .chat-welcome-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .chat-welcome-icon img { width: 48px; height: 48px; }
+  .chat-welcome-title { font-size: 1rem; }
+  .chat-welcome-desc { font-size: 0.8rem; max-width: 100%; }
+
+  /* Chat messages */
+  .chat-msg { gap: 8px; }
+  .chat-avatar { width: 26px; height: 26px; font-size: 0.7rem; }
+  .chat-bubble {
+    max-width: 85%;
+    font-size: 0.84rem;
+    padding: 10px 12px;
+    line-height: 1.7;
+  }
+
+  /* ---- Input bar (创作空间输入区) ---- */
+  .input-bar {
+    padding-top: 6px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .input-row { gap: 6px; }
+  .input-row textarea {
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    min-height: 42px;
+    max-height: 120px;
+    border-radius: var(--radius-sm);
+  }
+  .send-btn {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+  .stop-btn {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Quick buttons: horizontal scrollable on mobile */
+  .quick-btns {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    gap: 5px;
+    scrollbar-width: none;
+  }
+  .quick-btns::-webkit-scrollbar { display: none; }
+  .quick-btns .btn-ghost {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .quick-btns .kb-toggle {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+  }
+
+  /* Token indicator */
+  #token-indicator {
+    font-size: 0.7rem;
+    padding: 4px 0;
+  }
+
+  /* ---- Project cards (项目管理) ---- */
+  .project-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .project-card-icon { width: 44px; height: 44px; font-size: 1.6rem; }
+  .project-card-body { width: 100%; }
+  .project-card-title { font-size: 0.95rem; }
+  .project-card-meta { font-size: 0.73rem; gap: 10px; }
+  .project-card-actions { margin-top: 4px; width: 100%; justify-content: flex-start; }
+
+  /* ---- Material items ---- */
+  .material-item { padding: 10px 12px; gap: 8px; }
+  .material-name { font-size: 0.82rem; }
+
+  /* ---- Upload zone (素材工坊) ---- */
+  .upload-zone { padding: 20px 16px; }
+  .upload-icon { font-size: 2rem; }
+  .upload-title { font-size: 0.88rem; }
+  .upload-sub { font-size: 0.73rem; }
+
+  /* ---- KB page (知识库) ---- */
+  .kb-cat-item { padding: 12px 14px; gap: 12px; }
+  .kb-cat-name { font-size: 0.85rem; }
+  .kb-cat-count { font-size: 0.73rem; }
+  .kb-progress { width: 80px; }
+  .kb-category-list { gap: 8px; }
+
+  /* ---- Cover page (封面设计) ---- */
+  .cover-prompt-area { flex-direction: column; gap: 8px; }
+  .cover-card { aspect-ratio: 3/4; }
+
+  /* ---- Publish page (发布中心) ---- */
+  .publish-format-card { padding: 14px; }
+  .publish-format-icon { font-size: 1.6rem; }
+  .publish-format-name { font-size: 0.82rem; }
+
+  /* ---- Settings ---- */
+  .form-input, .form-select, .form-textarea { font-size: 0.84rem; padding: 8px 12px; }
+  .form-input[style*="width"] { width: 100% !important; }
+
+  /* ---- Modal ---- */
+  .modal { padding: 20px; width: auto; margin: 0 12px; }
+  .modal-title { font-size: 1rem; }
+
+  /* ---- Toast ---- */
+  #toast {
+    bottom: 16px;
+    left: 12px;
+    right: 12px;
+    transform: translateY(80px);
+    font-size: 0.8rem;
+    padding: 8px 14px;
+  }
+  #toast.show { transform: translateY(0); }
+
+  /* ---- History toggle bar ---- */
+  .history-toggle-bar { font-size: 0.73rem; padding: 6px 0; }
+  .cancel-note { font-size: 0.75rem; }
+}
+
+/* ===== RESPONSIVE: SMALL MOBILE (≤400px) ===== */
+@media (max-width: 400px) {
+  #content { padding: 8px; }
+  #topbar { padding: 0 8px; height: 44px; }
+  .topbar-title { font-size: 0.82rem; }
+
+  .chat-bubble { max-width: 90%; font-size: 0.8rem; }
+  .cover-result-grid { grid-template-columns: 1fr; }
+
+  .send-btn, .stop-btn { padding: 8px 10px; font-size: 0.76rem; }
+  .input-row textarea { font-size: 0.8rem; padding: 8px 10px; }
+}
+
 /* ===== MODAL ===== */
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.6);
@@ -834,10 +1106,13 @@ body {
     </button>
   </div>
 </div>
+<!-- Sidebar mobile overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileMenu()"></div>
 
 <!-- ===== MAIN ===== -->
 <div id="main">
   <div id="topbar">
+    <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="菜单">☰</button>
     <span class="topbar-title" id="topbar-title">📊 总览</span>
     <span class="topbar-sub" id="topbar-sub">欢迎回来</span>
     <div class="topbar-spacer"></div>
@@ -1170,7 +1445,7 @@ body {
           <div style="font-weight:600;font-size:0.95rem;margin-bottom:12px;">🤖 AI 模型配置</div>
           <div class="form-group">
             <div class="form-label">后端服务地址</div>
-            <input class="form-input" id="s-api-base" value="http://localhost:3001" onchange="state.apiBase=this.value">
+            <input class="form-input" id="s-api-base" value="" placeholder="留空使用当前域名" onchange="state.apiBase=this.value">
           </div>
           <div class="form-group">
             <div class="form-label">API Key 配置</div>
@@ -1259,7 +1534,7 @@ const state = {
   generating: false,
   projects: [],
   currentProjectId: null,
-  apiBase: 'http://localhost:3001',
+  apiBase: '',  // 空字符串表示使用相对路径，自动适配当前域名/IP
   useAI: true,
   totalTokensSaved: 0,     // 累计节省的 Token 数
   abortController: null,   // AbortController 用于取消 fetch
@@ -1584,6 +1859,40 @@ function nav(page) {
       updateStats();
     });
   }
+
+  // ★ 移动端：导航后关闭侧边栏
+  closeMobileMenu();
+}
+
+// =============================================
+// 移动端菜单
+// =============================================
+function toggleMobileMenu() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  if (!sidebar || !overlay) return;
+
+  const isOpen = sidebar.classList.contains('open');
+  if (isOpen) {
+    closeMobileMenu();
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+    document.body.classList.add('sidebar-open');
+    if (menuBtn) menuBtn.textContent = '✕';
+  }
+}
+
+function closeMobileMenu() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const menuBtn = document.getElementById('mobile-menu-btn');
+
+  if (sidebar) sidebar.classList.remove('open');
+  if (overlay) overlay.classList.remove('open');
+  document.body.classList.remove('sidebar-open');
+  if (menuBtn) menuBtn.textContent = '☰';
 }
 
 // =============================================
