@@ -7,23 +7,24 @@
 <link rel="icon" type="image/jpeg" href="logo.jpg">
 <style>
 :root {
-  --bg: #0a0a0a;
-  --bg-card: #141414;
-  --bg-hover: #1e1e1e;
-  --border: #2a2a2a;
-  --border-light: #222;
-  --accent: #f5c518;
-  --accent-hover: #e0b015;
-  --accent-dim: rgba(245,197,24,0.15);
+  --bg: #0d0d12;
+  --bg-card: #1a1a22;
+  --bg-hover: #22222e;
+  --border: #2a2a35;
+  --border-light: #1f1f2a;
+  --border-hover: #3a3a48;
+  --accent: #f0c040;
+  --accent-hover: #f5d060;
+  --accent-dim: rgba(240,192,64,0.12);
   --accent-2: #ff8c00;
   --accent-green: #4ade80;
   --accent-orange: #fb923c;
-  --text-primary: #f0f0f0;
-  --text-secondary: #999;
-  --text-muted: #555;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --font: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --text-primary: #e8e8ec;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +48,7 @@ body {
 #sidebar {
   width: 220px;
   flex-shrink: 0;
-  background: #0d0d0d;
+  background: #14141a;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -136,7 +137,7 @@ body {
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  padding: 0 24px;
+  padding: 0 28px;
   gap: 12px;
   flex-shrink: 0;
   background: var(--bg-card);
@@ -149,7 +150,7 @@ body {
 #content {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 28px;
 }
 
 /* ===== PAGES ===== */
@@ -161,12 +162,12 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: 24px;
 }
 
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 
 /* ===== BUTTONS ===== */
 .btn {
@@ -182,12 +183,12 @@ body {
   border: none;
   font-family: var(--font);
 }
-.btn-primary { background: var(--accent); color: #0a0a0a; }
+.btn-primary { background: var(--accent); color: #0d0d12; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-secondary { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border); }
-.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-secondary:hover { border-color: var(--border-hover); }
 .btn-ghost { background: none; color: var(--text-secondary); padding: 6px 10px; font-size: 0.8rem; }
-.btn-ghost:hover { color: var(--accent); background: var(--accent-dim); }
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-hover); }
 .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
 .btn-danger { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
 
@@ -204,9 +205,9 @@ body {
   font-size: 0.88rem;
   padding: 10px 14px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(240,192,64,0.1); }
 .form-select option { background: var(--bg-card); }
 .form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
 
@@ -229,9 +230,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-.section-title { font-size: 1rem; font-weight: 600; }
+.section-title { font-size: 1.05rem; font-weight: 600; }
 .section-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
 /* ===== STAT CARDS ===== */
@@ -239,15 +240,23 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
-  transition: border-color 0.2s;
+  padding: 20px 24px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.stat-card:hover { border-color: var(--accent); }
+.stat-card:hover { border-color: var(--border-hover); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
 .stat-card.clickable { cursor: pointer; }
 .stat-card.clickable:active { transform: scale(0.98); }
-.stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
-.stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
-.stat-change { font-size: 0.75rem; color: var(--accent-green); margin-top: 4px; }
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+}
+.stat-body { flex: 1; min-width: 0; }
+.stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+.stat-change { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
 /* ── 项目管理页面 ── */
 .project-card {
@@ -255,22 +264,22 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px 24px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   gap: 18px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.project-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.project-card:hover { border-color: var(--border-hover); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
 .project-card-icon {
-  font-size: 2.2rem;
-  width: 56px; height: 56px;
+  font-size: 1.5rem;
+  width: 48px; height: 48px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--bg-primary); border-radius: 12px;
+  background: var(--bg); border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
 .project-card-body { flex: 1; min-width: 0; }
-.project-card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-card-title { font-size: 1rem; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .project-card-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 16px; flex-wrap: wrap; }
 .project-card-meta span { display: flex; align-items: center; gap: 4px; }
 .project-card-actions { display: flex; gap: 8px; flex-shrink: 0; }
@@ -280,26 +289,46 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 20px;
   cursor: pointer;
   transition: all 0.2s;
   position: relative;
   overflow: hidden;
 }
-.cat-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-.cat-card-icon { font-size: 1.8rem; margin-bottom: 10px; }
-.cat-card-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
-.cat-card-expert { font-size: 0.75rem; color: var(--accent); margin-bottom: 8px; }
-.cat-card-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; }
+.cat-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+}
+.cat-card-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; margin-bottom: 12px;
+  background: var(--bg);
+}
+.cat-card-name { font-size: 0.92rem; font-weight: 600; margin-bottom: 2px; }
+.cat-card-expert-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.cat-card-expert {
+  font-size: 0.68rem; color: var(--text-muted);
+  padding: 1px 8px; border-radius: 10px;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.cat-card-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
 .cat-card-count {
-  position: absolute; top: 12px; right: 12px;
+  position: absolute; top: 14px; right: 14px;
   font-size: 0.7rem; color: var(--text-muted);
+  background: var(--bg); padding: 2px 8px;
+  border-radius: 10px; border: 1px solid var(--border);
 }
 .cat-card-bar {
-  height: 2px;
-  border-radius: 2px;
+  height: 3px;
+  border-radius: 3px;
   margin-top: 12px;
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 /* ===== CREATE PAGE ===== */
@@ -322,9 +351,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
+  padding: 7px 16px;
+  border-radius: 24px;
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s;
@@ -333,7 +362,7 @@ body {
   color: var(--text-secondary);
   font-family: var(--font);
 }
-.cat-chip:hover { border-color: var(--accent); color: var(--accent); }
+.cat-chip:hover { border-color: var(--border-hover); color: var(--text-primary); }
 .cat-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 .chat-area {
@@ -408,7 +437,7 @@ body {
 }
 .chat-msg.ai .chat-bubble {
   background: var(--bg-card);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border);
   color: var(--text-primary);
   border-bottom-left-radius: 3px;
 }
@@ -423,7 +452,7 @@ body {
 }
 .chat-msg.ai .chat-bubble strong { color: var(--accent); }
 .chat-msg.ai .chat-bubble hr {
-  border: none; border-top: 1px solid var(--border-light); margin: 10px 0;
+  border: none; border-top: 1px solid var(--border); margin: 10px 0;
 }
 .chat-msg.ai .chat-bubble em { color: var(--text-muted); font-style: italic; }
 
@@ -501,9 +530,9 @@ body {
 .input-row textarea::placeholder { color: var(--text-muted); }
 .send-btn {
   background: var(--accent);
-  color: #0a0a0a;
+  color: #0d0d12;
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 12px 22px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -513,7 +542,7 @@ body {
   font-family: var(--font);
 }
 .send-btn:hover { background: var(--accent-hover); }
-.send-btn:disabled { background: var(--text-muted); color: #0a0a0a; cursor: not-allowed; }
+.send-btn:disabled { background: var(--text-muted); color: #0d0d12; cursor: not-allowed; }
 .send-btn.hidden { display: none; }
 
 /* 停止按钮 */
@@ -584,14 +613,14 @@ body {
 .upload-zone {
   border: 2px dashed var(--border);
   border-radius: var(--radius);
-  padding: 32px;
+  padding: 36px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
   color: var(--text-muted);
 }
-.upload-zone:hover { border-color: var(--accent); color: var(--accent); background: rgba(245,197,24,0.04); }
-.upload-zone.drag-over { border-color: var(--accent); background: rgba(245,197,24,0.08); }
+.upload-zone:hover { border-color: var(--border-hover); color: var(--accent); background: rgba(240,192,64,0.04); }
+.upload-zone.drag-over { border-color: var(--accent); background: rgba(240,192,64,0.08); }
 .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
 .upload-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
 .upload-sub { font-size: 0.78rem; }
@@ -599,14 +628,14 @@ body {
 /* ===== MATERIAL LIST ===== */
 .material-item {
   display: flex; align-items: center; gap: 12px;
-  padding: 12px 16px;
+  padding: 14px 18px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   margin-bottom: 8px;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
-.material-item:hover { border-color: var(--accent); }
+.material-item:hover { border-color: var(--border-hover); background: var(--bg-hover); }
 .material-icon { font-size: 1.4rem; flex-shrink: 0; }
 .material-info { flex: 1; min-width: 0; }
 .material-name { font-size: 0.88rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -618,25 +647,25 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px 20px;
+  padding: 18px 22px;
   display: flex; align-items: center; gap: 16px;
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
-.kb-cat-item:hover { border-color: var(--accent); }
-.kb-cat-icon { font-size: 1.6rem; }
+.kb-cat-item:hover { border-color: var(--border-hover); background: var(--bg-hover); }
+.kb-cat-icon { font-size: 1.5rem; }
 .kb-cat-info { flex: 1; }
 .kb-cat-name { font-size: 0.92rem; font-weight: 600; }
 .kb-cat-count { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 .kb-progress { width: 120px; }
-.kb-bar-bg { background: var(--border); border-radius: 4px; height: 5px; }
-.kb-bar-fill { height: 5px; border-radius: 4px; background: var(--accent); }
+.kb-bar-bg { background: var(--bg); border-radius: 3px; height: 4px; }
+.kb-bar-fill { height: 4px; border-radius: 3px; background: var(--accent); }
 
 /* ===== COVER PAGE ===== */
 .cover-prompt-area {
   display: flex; gap: 12px; margin-bottom: 20px;
 }
-.cover-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.cover-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 16px; }
 .cover-card {
   aspect-ratio: 2/3;
   border-radius: var(--radius);
@@ -646,7 +675,7 @@ body {
   position: relative; overflow: hidden;
   background: var(--bg-card);
 }
-.cover-card:hover { border-color: var(--accent); transform: scale(1.02); }
+.cover-card:hover { border-color: var(--border-hover); transform: scale(1.02); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
 .cover-placeholder { font-size: 2rem; opacity: 0.5; }
 .cover-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; }
 .cover-generated {
@@ -658,37 +687,38 @@ body {
 }
 
 /* ===== PUBLISH PAGE ===== */
-.publish-format-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+.publish-format-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
 .publish-format-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 22px;
   cursor: pointer;
   transition: all 0.15s;
   text-align: center;
 }
-.publish-format-card:hover { border-color: var(--accent); }
-.publish-format-icon { font-size: 2rem; margin-bottom: 8px; }
+.publish-format-card:hover { border-color: var(--border-hover); background: var(--bg-hover); }
+.publish-format-icon { font-size: 2rem; margin-bottom: 10px; }
 .publish-format-name { font-size: 0.9rem; font-weight: 600; }
-.publish-format-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+.publish-format-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
 
 /* ===== TOAST ===== */
 #toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
-  background: #1a1a1a; border: 1px solid var(--border);
+  background: var(--bg-card); border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   color: var(--text-primary); padding: 10px 22px;
   border-radius: var(--radius-sm); font-size: 0.85rem;
   transition: transform 0.3s ease; z-index: 9999;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
 }
 #toast.show { transform: translateX(-50%) translateY(0); }
 
 /* ===== SCROLLBAR ===== */
-::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
 /* ===== MOBILE MENU BUTTON ===== */
 .mobile-menu-btn {
@@ -720,8 +750,8 @@ body {
 
 /* ===== RESPONSIVE: TABLET (≤1024px) ===== */
 @media (max-width: 1024px) {
-  .grid-4 { grid-template-columns: repeat(2, 1fr); }
-  .cover-result-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .cover-result-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
 }
 
 /* ===== RESPONSIVE: MOBILE (≤768px) ===== */
@@ -779,12 +809,16 @@ body {
   .section-title { font-size: 0.95rem; }
 
   /* ---- Stat cards ---- */
-  .stat-card { padding: 14px 16px; }
+  .stat-card { padding: 16px 20px; }
   .stat-value { font-size: 1.5rem; }
 
   /* ---- Category cards ---- */
-  .cat-card { padding: 12px; }
-  .cat-card-icon { font-size: 1.5rem; }
+  .cat-card { padding: 16px; }
+  .cat-card-icon { width: 38px; height: 38px; font-size: 1.1rem; }
+  .cat-card-name { font-size: 0.85rem; }
+  .cat-card-desc { font-size: 0.73rem; }
+  .cat-card-expert { font-size: 0.65rem; padding: 1px 6px; }
+  .cat-card-count { top: 10px; right: 10px; font-size: 0.65rem; padding: 1px 6px; }
 
   /* ---- Category chips ---- */
   .cat-chips {
@@ -886,26 +920,26 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    padding: 14px 16px;
+    padding: 16px 18px;
   }
-  .project-card-icon { width: 44px; height: 44px; font-size: 1.6rem; }
+  .project-card-icon { width: 44px; height: 44px; font-size: 1.3rem; }
   .project-card-body { width: 100%; }
-  .project-card-title { font-size: 0.95rem; }
+  .project-card-title { font-size: 0.92rem; }
   .project-card-meta { font-size: 0.73rem; gap: 10px; }
   .project-card-actions { margin-top: 4px; width: 100%; justify-content: flex-start; }
 
   /* ---- Material items ---- */
-  .material-item { padding: 10px 12px; gap: 8px; }
+  .material-item { padding: 12px 14px; gap: 10px; }
   .material-name { font-size: 0.82rem; }
 
   /* ---- Upload zone (素材工坊) ---- */
-  .upload-zone { padding: 20px 16px; }
+  .upload-zone { padding: 24px 16px; }
   .upload-icon { font-size: 2rem; }
   .upload-title { font-size: 0.88rem; }
   .upload-sub { font-size: 0.73rem; }
 
   /* ---- KB page (知识库) ---- */
-  .kb-cat-item { padding: 12px 14px; gap: 12px; }
+  .kb-cat-item { padding: 14px 16px; gap: 12px; }
   .kb-cat-name { font-size: 0.85rem; }
   .kb-cat-count { font-size: 0.73rem; }
   .kb-progress { width: 80px; }
@@ -914,9 +948,10 @@ body {
   /* ---- Cover page (封面设计) ---- */
   .cover-prompt-area { flex-direction: column; gap: 8px; }
   .cover-card { aspect-ratio: 3/4; }
+  .cover-result-grid { gap: 12px; }
 
   /* ---- Publish page (发布中心) ---- */
-  .publish-format-card { padding: 14px; }
+  .publish-format-card { padding: 16px; }
   .publish-format-icon { font-size: 1.6rem; }
   .publish-format-name { font-size: 0.82rem; }
 
@@ -946,15 +981,17 @@ body {
 
 /* ===== RESPONSIVE: SMALL MOBILE (≤400px) ===== */
 @media (max-width: 400px) {
-  #content { padding: 8px; }
-  #topbar { padding: 0 8px; height: 44px; }
+  #content { padding: 10px; }
+  #topbar { padding: 0 10px; height: 44px; }
   .topbar-title { font-size: 0.82rem; }
 
   .chat-bubble { max-width: 90%; font-size: 0.8rem; }
-  .cover-result-grid { grid-template-columns: 1fr; }
+  .cover-result-grid { grid-template-columns: 1fr; gap: 10px; }
 
   .send-btn, .stop-btn { padding: 8px 10px; font-size: 0.76rem; }
   .input-row textarea { font-size: 0.8rem; padding: 8px 10px; }
+  .stat-card { padding: 14px 18px; }
+  .cat-card { padding: 14px; }
 }
 
 /* ===== MODAL ===== */
@@ -1041,9 +1078,9 @@ body {
 .upload-confirm-btn {
   width: 100%; margin-top: 12px;
   padding: 12px 0; font-size: 0.92rem; font-weight: 600;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   border: none; cursor: pointer;
-  background: var(--accent); color: #0a0a0a;
+  background: var(--accent); color: #0d0d12;
   transition: all 0.15s;
   font-family: var(--font);
 }
@@ -1060,6 +1097,200 @@ body {
 .upload-status.success { display: block; background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--accent-green); }
 .upload-status.error { display: block; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
 .upload-status.loading { display: block; background: rgba(245,197,24,0.1); border: 1px solid rgba(245,197,24,0.3); color: var(--accent); }
+
+/* ===== LOGIN MODAL ===== */
+.login-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+}
+.login-overlay.show { display: flex; }
+
+.login-panel {
+  width: 400px; max-width: 92vw;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 28px 24px;
+  position: relative;
+  animation: loginSlideIn 0.25s ease-out;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+@keyframes loginSlideIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.login-close {
+  position: absolute; top: 14px; right: 16px;
+  background: none; border: none; color: var(--text-muted);
+  font-size: 1.2rem; cursor: pointer;
+  padding: 4px 8px; border-radius: 6px;
+}
+.login-close:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.login-panel .login-logo {
+  text-align: center; margin-bottom: 20px;
+}
+.login-panel .login-logo h2 {
+  font-size: 1.25rem; color: var(--accent); font-weight: 700;
+}
+.login-panel .login-logo p {
+  font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;
+}
+
+.login-panel .form-group { margin-bottom: 14px; }
+.login-panel .form-label { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px; }
+.login-panel .form-input {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-family: var(--font);
+  font-size: 0.9rem; padding: 10px 14px; outline: none; transition: border-color 0.15s;
+}
+.login-panel .form-input:focus { border-color: var(--accent); }
+
+.login-code-row {
+  display: flex; gap: 10px;
+}
+.login-code-row .form-input { flex: 1; }
+.login-code-row .btn-send {
+  flex-shrink: 0; white-space: nowrap;
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text-secondary); border-radius: var(--radius-sm);
+  font-size: 0.82rem; padding: 10px 16px;
+  cursor: pointer; transition: all 0.15s;
+  font-family: var(--font);
+}
+.login-code-row .btn-send:hover:not(:disabled) {
+  border-color: var(--border-hover); color: var(--accent);
+}
+.login-code-row .btn-send:disabled {
+  opacity: 0.5; cursor: not-allowed;
+}
+
+.login-dev-banner {
+  display: none; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: rgba(240,192,64,0.1); border: 1px solid rgba(240,192,64,0.3);
+  margin-bottom: 14px;
+}
+.login-dev-banner.show { display: flex; }
+.login-dev-banner .dev-code-text {
+  font-size: 0.78rem; color: var(--accent);
+  font-family: monospace; letter-spacing: 0.15em;
+}
+.login-dev-banner .dev-fill-btn {
+  font-size: 0.75rem; padding: 3px 10px; border-radius: 6px;
+  background: rgba(245,197,24,0.2); border: none; color: var(--accent);
+  cursor: pointer; font-family: var(--font);
+}
+.login-dev-banner .dev-fill-btn:hover { background: rgba(245,197,24,0.35); }
+
+.login-panel .login-error {
+  display: none; font-size: 0.8rem; color: #ef4444;
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  padding: 8px 12px; border-radius: 8px; margin-bottom: 14px;
+}
+.login-panel .login-error.show { display: block; }
+
+.login-panel .btn-login-submit {
+  width: 100%; background: var(--accent); color: #0a0a0a;
+  border: none; border-radius: 8px; font-size: 0.95rem;
+  font-weight: 600; padding: 12px; cursor: pointer;
+  transition: background 0.15s; font-family: var(--font);
+}
+.login-panel .btn-login-submit:hover { background: var(--accent-hover); }
+.login-panel .btn-login-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.login-panel .login-tip {
+  text-align: center; font-size: 0.75rem; color: var(--text-muted);
+  margin-top: 12px;
+}
+
+/* Sidebar user area */
+.sidebar-user {
+  display: none; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+}
+.sidebar-user.show { display: flex; }
+.sidebar-user-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-dim); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+}
+.sidebar-user-name {
+  font-size: 0.8rem; color: var(--text-primary); flex: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sidebar-user-logout {
+  background: none; border: none; color: var(--text-muted);
+  font-size: 0.72rem; cursor: pointer; padding: 2px 6px;
+  border-radius: 4px; font-family: var(--font);
+}
+.sidebar-user-logout:hover { color: #ef4444; background: rgba(239,68,68,0.1); }
+
+/* ===== SVG ICONS ===== */
+.svg-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.svg-icon svg { display: block; }
+.nav-icon svg { width: 18px; height: 18px; }
+.btn .svg-icon svg { width: 16px; height: 16px; }
+.stat-icon svg { width: 24px; height: 24px; }
+.publish-format-icon svg { width: 36px; height: 36px; }
+.cat-card-icon svg { width: 22px; height: 22px; }
+
+/* ===== TOPIC SUGGESTION CARDS (AI Creation Space) ===== */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin: 20px auto 0;
+}
+.topic-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.topic-card:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.topic-card:active { transform: scale(0.98); }
+.topic-card-icon {
+  width: 32px; height: 32px;
+  background: var(--accent-dim);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.topic-card-icon svg { width: 16px; height: 16px; color: var(--accent); }
+.topic-card-body { flex: 1; min-width: 0; }
+.topic-card-title {
+  font-size: 0.85rem; font-weight: 600; color: var(--text-primary);
+  margin-bottom: 3px;
+  line-height: 1.4;
+}
+.topic-card-desc {
+  font-size: 0.73rem; color: var(--text-muted);
+  line-height: 1.5;
+}
+/* Mobile topic cards */
+@media (max-width: 768px) {
+  .topic-grid { grid-template-columns: 1fr; gap: 8px; max-width: 100%; }
+  .topic-card { padding: 12px 14px; }
+  .topic-card-title { font-size: 0.8rem; }
+  .topic-card-desc { font-size: 0.7rem; }
+}
 </style>
 </head>
 <body>
@@ -1075,34 +1306,43 @@ body {
   </div>
   <nav class="nav-list">
     <button class="nav-item active" data-page="dashboard" onclick="nav('dashboard')">
-      <span class="nav-icon">⊟</span> 总览
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span> 总览
     </button>
     <button class="nav-item" data-page="categories" onclick="nav('categories')">
-      <span class="nav-icon">⊞</span> 分类工作台
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span> 分类工作台
     </button>
     <button class="nav-item" data-page="create" onclick="nav('create')">
-      <span class="nav-icon">✎</span> AI 创作空间
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09ZM12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09L12 3Z"/></svg></span> AI 创作空间
       <span class="nav-badge">New</span>
     </button>
     <button class="nav-item" data-page="materials" onclick="nav('materials')">
-      <span class="nav-icon">⊕</span> 素材工坊
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span> 素材工坊
     </button>
     <button class="nav-item" data-page="projects" onclick="nav('projects')">
-      <span class="nav-icon">☰</span> 项目管理
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span> 项目管理
     </button>
     <button class="nav-item" data-page="kb" onclick="nav('kb')">
-      <span class="nav-icon">◈</span> 知识库
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span> 知识库
     </button>
     <button class="nav-item" data-page="cover" onclick="nav('cover')">
-      <span class="nav-icon">◻</span> 封面设计
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span> 封面设计
     </button>
     <button class="nav-item" data-page="publish" onclick="nav('publish')">
-      <span class="nav-icon">▷</span> 发布中心
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></span> 发布中心
     </button>
   </nav>
   <div class="sidebar-footer">
+    <!-- 用户登录区域 -->
+    <div class="sidebar-user" id="sidebar-user">
+      <div class="sidebar-user-avatar" id="sidebar-user-avatar">U</div>
+      <span class="sidebar-user-name" id="sidebar-user-name">未登录</span>
+      <button class="sidebar-user-logout" onclick="handleLogout()">退出</button>
+    </div>
+    <button class="nav-item" id="sidebar-login-btn" onclick="showLoginPanel()">
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span> 登录 / 注册
+    </button>
     <button class="nav-item" onclick="nav('settings')">
-      <span class="nav-icon">⚙</span> 系统设置
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> 系统设置
     </button>
   </div>
 </div>
@@ -1112,8 +1352,8 @@ body {
 <!-- ===== MAIN ===== -->
 <div id="main">
   <div id="topbar">
-    <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="菜单">☰</button>
-    <span class="topbar-title" id="topbar-title">📊 总览</span>
+    <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="菜单"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
+    <span class="topbar-title" id="topbar-title">总览</span>
     <span class="topbar-sub" id="topbar-sub">欢迎回来</span>
     <div class="topbar-spacer"></div>
     <span id="topbar-expert" style="font-size:0.82rem;color:var(--accent);"></span>
@@ -1163,7 +1403,7 @@ body {
       </div>
       <div id="recent-projects">
         <div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">
-          📖 还没有近期项目，点击「AI 创作空间」开始你的第一本书
+          还没有近期项目，点击「AI 创作空间」开始你的第一本书
         </div>
       </div>
     </div>
@@ -1186,29 +1426,57 @@ body {
 
         <!-- 分类标签 -->
         <div class="cat-chips" id="cat-chips"></div>
-        <div style="font-size:0.72rem;color:var(--text-muted);padding:2px 8px 6px;text-align:center;">💡 每个分类拥有独立创作空间，切换时内容自动保留</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);padding:2px 8px 6px;text-align:center;">每个分类拥有独立创作空间，切换时内容自动保留</div>
 
         <!-- 对话区 -->
         <div class="chat-area" id="chat-area">
           <div class="history-toggle-bar" id="history-toggle" onclick="toggleHistory()">
-            <span>📜 查看历史记录</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>查看历史记录</span>
             <span class="arrow">▾</span>
           </div>
           <div class="chat-welcome" id="chat-welcome">
             <div class="chat-welcome-icon"><img src="logo.jpg" alt="微爪书" /></div>
-            <div class="chat-welcome-title">开始你的创作之旅</div>
+            <div class="chat-welcome-title">开始你的 AI 创作之旅</div>
             <div class="chat-welcome-desc">
-              选择上方分类标签，进入专属创作空间<br>
-              每个分类的内容独立保存，互不干扰<br>
-              例如：<span style="color:var(--accent);">「帮我写一个霸总爱上表姐的言情故事，按最流行套路来写」</span>
+              选择上方分类标签或直接输入需求<br>AI 将自动匹配专家进行创作
+            </div>
+            <div class="topic-grid">
+              <div class="topic-card" onclick="setInput('帮我写一个霸总爱上表姐的言情故事，按最流行的套路来写');document.getElementById('user-input').focus();">
+                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+                <div class="topic-card-body">
+                  <div class="topic-card-title">写一篇都市言情故事</div>
+                  <div class="topic-card-desc">霸总、甜宠、先婚后爱 · 10万字起</div>
+                </div>
+              </div>
+              <div class="topic-card" onclick="setInput('帮我写一个科幻短篇，关于AI觉醒的故事');document.getElementById('user-input').focus();">
+                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+                <div class="topic-card-body">
+                  <div class="topic-card-title">AI 觉醒科幻短篇</div>
+                  <div class="topic-card-desc">近未来设定 · 科技伦理思考</div>
+                </div>
+              </div>
+              <div class="topic-card" onclick="setInput('帮我构思一个悬疑推理故事的大纲和核心诡计');document.getElementById('user-input').focus();">
+                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                <div class="topic-card-body">
+                  <div class="topic-card-title">悬疑推理大纲设计</div>
+                  <div class="topic-card-desc">密室、连环犯罪 · 本格推理</div>
+                </div>
+              </div>
+              <div class="topic-card" onclick="setInput('帮我写一篇武侠小说的开篇，要有精彩的江湖对决');document.getElementById('user-input').focus();">
+                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/></svg></div>
+                <div class="topic-card-body">
+                  <div class="topic-card-title">武侠开篇 · 江湖对决</div>
+                  <div class="topic-card-desc">仙侠修真 · 儿女情长江湖路</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Token 用量指示器 -->
         <div id="token-indicator" style="display:none;text-align:center;padding:6px 0;font-size:0.75rem;color:var(--text-muted);border-top:1px solid var(--border);margin-top:4px;">
-          <span id="token-route">🤖</span> <span id="token-info">等待创作...</span>
-          <span style="margin-left:12px;">💾 <span id="token-saved">0</span> token 已省</span>
+          <span id="token-route"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:2px;"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" x2="12" y1="12" y2="12.01"/></svg></span> <span id="token-info">等待创作...</span>
+          <span style="margin-left:12px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg> <span id="token-saved">0</span> token 已省</span>
         </div>
 
         <!-- 输入区 -->
@@ -1221,7 +1489,7 @@ body {
               onkeydown="onKeydown(event)"
               oninput="autoGrow(this)"
             ></textarea>
-            <button class="send-btn" id="send-btn" onclick="sendMessage()">✦ 开始创作</button>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>开始创作</button>
             <button class="stop-btn" id="stop-btn" onclick="stopGeneration()">■ 停止生成</button>
           </div>
           <div class="quick-btns">
@@ -1230,13 +1498,13 @@ body {
               <span class="kb-toggle-slider"></span>
               <span class="kb-toggle-text">知识库</span>
             </label>
-            <button class="btn btn-ghost" onclick="setInput('帮我生成这本书的大纲和章节结构')">📋 生成大纲</button>
-            <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
-            <button class="btn btn-ghost" onclick="setInput('帮我润色上面这段文字')">✨ 润色</button>
-            <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 新章节</button>
+            <button class="btn btn-ghost" onclick="setInput('帮我生成这本书的大纲和章节结构')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>生成大纲</button>
+            <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>续写</button>
+            <button class="btn btn-ghost" onclick="setInput('帮我润色上面这段文字')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M14.6 14.6 12 21l-2.6-6.4L3 12l6.4-2.6"/></svg>润色</button>
+            <button class="btn btn-ghost" onclick="setInput('开始新的一章')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>新章节</button>
             <span style="flex:1;"></span>
-            <button class="btn btn-ghost" id="new-project-btn" onclick="handleNewProject()" title="在同分类下创建独立创作空间，新书互不干扰">📁 新建项目</button>
-            <button class="btn btn-ghost" style="margin-left:auto;" onclick="clearChat()" id="clear-chat-btn">📦 收起</button>
+            <button class="btn btn-ghost" id="new-project-btn" onclick="handleNewProject()" title="在同分类下创建独立创作空间，新书互不干扰"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" x2="12" y1="11" y2="17"/><line x1="9" x2="15" y1="14" y2="14"/></svg>新建项目</button>
+            <button class="btn btn-ghost" style="margin-left:auto;" onclick="clearChat()" id="clear-chat-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="6 9 12 15 18 9"/></svg>收起</button>
           </div>
         </div>
       </div>
@@ -1254,7 +1522,7 @@ body {
             ondragover="onDragOver(event)"
             ondragleave="onDragLeave(event)"
             ondrop="onDrop(event)">
-            <div class="upload-icon">📂</div>
+            <div class="upload-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></div>
             <div class="upload-title">点击或拖拽选择文件</div>
             <div class="upload-sub">支持 TXT · DOCX · PDF · JPG · PNG（最大 50MB）</div>
             <div id="upload-zone-hint" style="font-size:0.72rem;color:var(--accent);margin-top:6px;display:none;">已选择文件，请在下方设好分类和备注后点击「确认上传」</div>
@@ -1264,7 +1532,7 @@ body {
           <!-- 待上传文件预览 -->
           <div class="pending-files" id="pending-files">
             <div class="pending-files-title">
-              <span>📋 待上传文件（<span id="pending-count">0</span>）</span>
+              <span>待上传文件（<span id="pending-count">0</span>）</span>
               <button class="btn btn-ghost btn-sm" onclick="clearPending()" style="font-size:0.72rem;">全部移除</button>
             </div>
             <div id="pending-list"></div>
@@ -1291,7 +1559,7 @@ body {
           </div>
 
           <button class="upload-confirm-btn" id="confirm-upload-btn" disabled onclick="confirmUpload()">
-            📤 确认上传
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>确认上传
           </button>
           <div class="upload-status" id="upload-status"></div>
         </div>
@@ -1299,11 +1567,11 @@ body {
         <div>
           <div class="section-header">
             <div class="section-title">已上传素材 <span id="mat-count" style="color:var(--text-muted);font-size:0.82rem;font-weight:400;">（加载中...）</span></div>
-            <button class="btn btn-ghost btn-sm" onclick="refreshMaterials()" title="重新加载素材列表">🔄 刷新</button>
+            <button class="btn btn-ghost btn-sm" onclick="refreshMaterials()" title="重新加载素材列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>刷新</button>
           </div>
           <div id="mat-list">
             <div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">
-              📁 还没有上传素材
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px;opacity:0.4;"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>还没有上传素材
             </div>
           </div>
         </div>
@@ -1332,7 +1600,7 @@ body {
       </div>
       <div id="projects-list">
         <div style="text-align:center;padding:48px;color:var(--text-muted);font-size:0.85rem;">
-          📖 还没有项目，点击「AI 创作空间」开始你的第一本书
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 10px;opacity:0.4;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>还没有项目，点击「AI 创作空间」开始你的第一本书
         </div>
       </div>
     </div>
@@ -1380,7 +1648,7 @@ body {
           <div class="form-label">额外描述（可选）</div>
           <input class="form-input" id="cover-desc" placeholder="例如：主角是一个穿着红色旗袍的女性，夜晚城市背景...">
         </div>
-        <button class="btn btn-primary" onclick="genCover()">✦ AI 生成封面方案</button>
+        <button class="btn btn-primary" onclick="genCover()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09ZM12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09L12 3Z"/></svg>AI 生成封面方案</button>
       </div>
 
       <div id="cover-results" style="display:none;">
@@ -1413,22 +1681,22 @@ body {
       </div>
       <div class="publish-format-grid">
         <div class="publish-format-card" onclick="exportFmt('docx')">
-          <div class="publish-format-icon">📝</div>
+          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
           <div class="publish-format-name">DOCX 文档</div>
           <div class="publish-format-desc">Microsoft Word 格式，可继续编辑</div>
         </div>
         <div class="publish-format-card" onclick="exportFmt('pdf')">
-          <div class="publish-format-icon">📕</div>
+          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg></div>
           <div class="publish-format-name">PDF 文件</div>
           <div class="publish-format-desc">打印/分享专用，格式固定</div>
         </div>
         <div class="publish-format-card" onclick="exportFmt('epub')">
-          <div class="publish-format-icon">📱</div>
+          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
           <div class="publish-format-name">EPUB 电子书</div>
           <div class="publish-format-desc">Kindle / 阅读器标准格式</div>
         </div>
         <div class="publish-format-card" onclick="exportFmt('txt')">
-          <div class="publish-format-icon">📄</div>
+          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
           <div class="publish-format-name">TXT 纯文本</div>
           <div class="publish-format-desc">纯文字，兼容所有设备</div>
         </div>
@@ -1442,7 +1710,7 @@ body {
 
         <!-- AI 模型配置 -->
         <div style="background:var(--bg);border-radius:var(--radius);padding:16px;margin-bottom:20px;border:1px solid var(--border);">
-          <div style="font-weight:600;font-size:0.95rem;margin-bottom:12px;">🤖 AI 模型配置</div>
+          <div style="font-weight:600;font-size:0.95rem;margin-bottom:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" x2="12" y1="12" y2="12.01"/></svg>AI 模型配置</div>
           <div class="form-group">
             <div class="form-label">后端服务地址</div>
             <input class="form-input" id="s-api-base" value="" placeholder="留空使用当前域名" onchange="state.apiBase=this.value">
@@ -1453,7 +1721,7 @@ body {
               请在 server/.env 文件中设置 ANTHROPIC_API_KEY
             </div>
             <button class="btn btn-secondary" onclick="checkAPIHealth()" style="font-size:0.85rem;">
-              🔍 检测 API 连接状态
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>检测 API 连接状态
             </button>
             <div id="api-status" style="margin-top:8px;font-size:0.85rem;"></div>
           </div>
@@ -1502,15 +1770,15 @@ body {
 // 数据
 // =============================================
 const CATS = [
-  { id:'romance',    name:'言情小说',    icon:'💕', color:'#f5c518', expert:'言情创作专家',   desc:'都市爱情·古言·现代言情' },
-  { id:'scifi',      name:'科幻小说',    icon:'🚀', color:'#f5c518', expert:'科幻创作专家',   desc:'硬科幻·赛博朋克·太空' },
-  { id:'mystery',    name:'悬疑推理',    icon:'🔍', color:'#f5c518', expert:'悬疑推理专家',   desc:'本格·社会派·心理惊悚' },
-  { id:'wuxia',      name:'武侠玄幻',    icon:'⚔',  color:'#f5c518', expert:'武侠玄幻专家',   desc:'武侠·仙侠·东方玄幻' },
-  { id:'history',    name:'历史题材',    icon:'🏛',  color:'#f5c518', expert:'历史写作专家',   desc:'历史小说·传记·断代史' },
-  { id:'literary',   name:'文学小说',    icon:'📜',  color:'#f5c518', expert:'文学创作专家',   desc:'纯文学·实验·叙事创新' },
-  { id:'children',   name:'儿童文学',    icon:'🌈',  color:'#f5c518', expert:'儿童文学专家',   desc:'童话·成长·绘本故事' },
-  { id:'nonfiction', name:'非虚构/经管', icon:'📊',  color:'#f5c518', expert:'非虚构写作专家', desc:'商业·管理·纪实文学' },
-  { id:'politics',   name:'时政/社科',   icon:'⚖',  color:'#f5c518', expert:'时政评论专家',   desc:'时政·社科·政策分析' },
+  { id:'romance',    name:'言情小说',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>', color:'#f5c518', expert:'言情创作专家',   desc:'都市爱情·古言·现代言情' },
+  { id:'scifi',      name:'科幻小说',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>', color:'#f5c518', expert:'科幻创作专家',   desc:'硬科幻·赛博朋克·太空' },
+  { id:'mystery',    name:'悬疑推理',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>', color:'#f5c518', expert:'悬疑推理专家',   desc:'本格·社会派·心理惊悚' },
+  { id:'wuxia',      name:'武侠玄幻',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>', color:'#f5c518', expert:'武侠玄幻专家',   desc:'武侠·仙侠·东方玄幻' },
+  { id:'history',    name:'历史题材',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>', color:'#f5c518', expert:'历史写作专家',   desc:'历史小说·传记·断代史' },
+  { id:'literary',   name:'文学小说',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>', color:'#f5c518', expert:'文学创作专家',   desc:'纯文学·实验·叙事创新' },
+  { id:'children',   name:'儿童文学',    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a10 10 0 0 0-20 0"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M10 17a2 2 0 0 1 4 0"/></svg>', color:'#f5c518', expert:'儿童文学专家',   desc:'童话·成长·绘本故事' },
+  { id:'nonfiction', name:'非虚构/经管', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/><line x1="2" x2="22" y1="20" y2="20"/></svg>', color:'#f5c518', expert:'非虚构写作专家', desc:'商业·管理·纪实文学' },
+  { id:'politics',   name:'时政/社科',   icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>', color:'#f5c518', expert:'时政评论专家',   desc:'时政·社科·政策分析' },
 ];
 
 // =============================================
@@ -1695,7 +1963,7 @@ function renderChatFromHistory() {
     if (hasHistory) {
       toggleBar.style.display = 'flex';
       const label = toggleBar.querySelector('span');
-      if (label) label.textContent = `📜 历史记录 (${state.chatHistory.length} 条)`;
+      if (label) label.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>历史记录 (' + state.chatHistory.length + ' 条)';
       if (state.showHistory) {
         toggleBar.classList.add('expanded');
       } else {
@@ -1712,11 +1980,11 @@ function renderChatFromHistory() {
   const clearBtn = document.getElementById('clear-chat-btn');
   if (clearBtn) {
     if (hasHistory && state.showHistory) {
-      clearBtn.textContent = '📦 收起';
+      clearBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="6 9 12 15 18 9"/></svg>收起';
     } else if (hasHistory) {
-      clearBtn.textContent = `📋 历史 (${state.chatHistory.length})`;
+      clearBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>历史 (' + state.chatHistory.length + ')';
     } else {
-      clearBtn.textContent = '📋 无历史';
+      clearBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>无历史';
       clearBtn.style.opacity = '0.4';
       return;
     }
@@ -1731,15 +1999,33 @@ function renderChatFromHistory() {
   // 没有历史 或 未展开 → 显示欢迎屏
   if (!hasHistory || !state.showHistory) {
     const cat = state.selectedCat ? CATS.find(c => c.id === state.selectedCat) : null;
-    const catHint = cat ? `${cat.icon} ${cat.name}创作空间` : '所有分类';
+    const catHint = cat ? `${cat.name} AI 创作空间` : 'AI 创作空间';
+    const catExpert = cat ? cat.expert : '';
     const div = document.createElement('div');
     div.className = 'chat-welcome';
     div.id = 'chat-welcome';
     div.innerHTML = `<div class="chat-welcome-icon">${LOGO_ICON}</div>
       <div class="chat-welcome-title">${catHint}</div>
       <div class="chat-welcome-desc">
-        ${cat ? `${cat.expert} 专属创作空间，内容独立保存` : '选择上方分类标签，进入专属创作空间'}<br>
-        例如：<span style="color:var(--accent);">「帮我写一个霸总爱上表姐的言情故事，按最流行套路来写」</span>
+        ${catExpert ? `${catExpert} 专属创作空间，内容独立保存` : '选择上方分类标签，进入专属创作空间'}
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card" onclick="setInput('帮我写一个霸总爱上表姐的言情故事，按最流行的套路来写');document.getElementById('user-input').focus();">
+          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+          <div class="topic-card-body"><div class="topic-card-title">写一篇都市言情故事</div><div class="topic-card-desc">霸总、甜宠、先婚后爱 · 10万字起</div></div>
+        </div>
+        <div class="topic-card" onclick="setInput('帮我写一个科幻短篇，关于AI觉醒的故事');document.getElementById('user-input').focus();">
+          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+          <div class="topic-card-body"><div class="topic-card-title">AI 觉醒科幻短篇</div><div class="topic-card-desc">近未来设定 · 科技伦理思考</div></div>
+        </div>
+        <div class="topic-card" onclick="setInput('帮我构思一个悬疑推理故事的大纲和核心诡计');document.getElementById('user-input').focus();">
+          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <div class="topic-card-body"><div class="topic-card-title">悬疑推理大纲设计</div><div class="topic-card-desc">密室、连环犯罪 · 本格推理</div></div>
+        </div>
+        <div class="topic-card" onclick="setInput('帮我写一篇武侠小说的开篇，要有精彩的江湖对决');document.getElementById('user-input').focus();">
+          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/></svg></div>
+          <div class="topic-card-body"><div class="topic-card-title">武侠开篇 · 江湖对决</div><div class="topic-card-desc">仙侠修真 · 儿女情长江湖路</div></div>
+        </div>
       </div>`;
     // 插入到 toggle bar 之后
     if (toggleBar && toggleBar.parentNode === area) {
@@ -1758,7 +2044,7 @@ function renderChatFromHistory() {
       div.innerHTML = `
         <div class="chat-avatar">你</div>
         <div class="chat-bubble">${esc(msg.content)}</div>
-        <button class="chat-msg-edit" title="编辑并重新发送" onclick="editMessage(this)">✏️</button>
+        <button class="chat-msg-edit" title="编辑并重新发送" onclick="editMessage(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
       `;
       area.appendChild(div);
     } else {
@@ -1792,12 +2078,12 @@ async function checkAPIHealth() {
     const resp = await fetch(state.apiBase + '/api/health', { method: 'GET', signal: AbortSignal.timeout(5000) });
     const data = await resp.json();
     if (data.apiKeyConfigured) {
-      statusEl.innerHTML = '<span style="color:var(--accent-green);">✅ API 连接正常 · Claude API Key 已配置 · 分类专家：' + (data.categories || []).join(', ') + '</span>';
+      statusEl.innerHTML = '<span style="color:var(--accent-green);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg> API 连接正常 · Claude API Key 已配置 · 分类专家：' + (data.categories || []).join(', ') + '</span>';
     } else {
-      statusEl.innerHTML = '<span style="color:var(--accent-orange);">⚠️ 服务器在线，但 API Key 未配置。请编辑 server/.env 文件设置 ANTHROPIC_API_KEY</span>';
+      statusEl.innerHTML = '<span style="color:var(--accent-orange);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 服务器在线，但 API Key 未配置。请编辑 server/.env 文件设置 ANTHROPIC_API_KEY</span>';
     }
   } catch (e) {
-    statusEl.innerHTML = '<span style="color:#ef4444;">❌ 无法连接后端服务。请先启动：cd server && ./start.sh</span>';
+    statusEl.innerHTML = '<span style="color:#ef4444;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> 无法连接后端服务。请先启动：cd server && ./start.sh</span>';
   }
 }
 
@@ -1817,15 +2103,15 @@ function nav(page) {
   if (navEl) navEl.classList.add('active');
 
   const titles = {
-    dashboard: ['📊 总览', '项目概览与快速入口'],
-    categories: ['⊞ 分类工作台', '选择 AI 专家类型'],
-    create: ['✎ AI 创作空间', 'AI 驱动写作引擎'],
-    materials: ['⊕ 素材工坊', '上传素材供 AI 学习'],
-    projects: ['☰ 项目管理', '查看和管理所有创作项目'],
-    kb: ['◈ 知识库', '各分类知识积累'],
-    cover: ['◻ 封面设计', 'AI 封面设计师'],
-    publish: ['▷ 发布中心', '导出与发布作品'],
-    settings: ['⚙ 系统设置', '系统配置'],
+    dashboard: ['总览', '项目概览与快速入口'],
+    categories: ['分类工作台', '选择 AI 专家类型'],
+    create: ['AI 创作空间', 'AI 驱动写作引擎'],
+    materials: ['素材工坊', '上传素材供 AI 学习'],
+    projects: ['项目管理', '查看和管理所有创作项目'],
+    kb: ['知识库', '各分类知识积累'],
+    cover: ['封面设计', 'AI 封面设计师'],
+    publish: ['发布中心', '导出与发布作品'],
+    settings: ['系统设置', '系统配置'],
   };
 
   const t = titles[page] || [page, ''];
@@ -1833,7 +2119,7 @@ function nav(page) {
   // 创作空间显示当前分类专家
   if (page === 'create' && state.selectedCat) {
     const cat = CATS.find(c => c.id === state.selectedCat);
-    document.getElementById('topbar-sub').textContent = cat ? `${cat.icon} ${cat.expert} 专属空间` : t[1];
+    document.getElementById('topbar-sub').innerHTML = cat ? `${cat.icon} ${cat.expert} 专属空间` : t[1];
   } else {
     document.getElementById('topbar-sub').textContent = t[1];
   }
@@ -1880,7 +2166,7 @@ function toggleMobileMenu() {
     sidebar.classList.add('open');
     overlay.classList.add('open');
     document.body.classList.add('sidebar-open');
-    if (menuBtn) menuBtn.textContent = '✕';
+    if (menuBtn) menuBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>';
   }
 }
 
@@ -1892,7 +2178,7 @@ function closeMobileMenu() {
   if (sidebar) sidebar.classList.remove('open');
   if (overlay) overlay.classList.remove('open');
   document.body.classList.remove('sidebar-open');
-  if (menuBtn) menuBtn.textContent = '☰';
+  if (menuBtn) menuBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';
 }
 
 // =============================================
@@ -2236,7 +2522,7 @@ function initCatChips() {
   const el = document.getElementById('cat-chips');
   if (!el) return;
   const activeCat = state.selectedCat; // ★ 恢复上次选中的分类
-  el.innerHTML = `<button class="cat-chip${activeCat ? '' : ' active'}" id="chip-all" onclick="setChip(null, this)">✦ 自动匹配</button>` +
+  el.innerHTML = `<button class="cat-chip${activeCat ? '' : ' active'}" id="chip-all" onclick="setChip(null, this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09ZM12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09L12 3Z"/></svg>自动匹配</button>` +
     CATS.map(c => {
       const pid = state.activeProjectByCat[c.id];
       const session = pid ? state.projectSessions[pid] : null;
@@ -2263,7 +2549,7 @@ function setChip(catId, el) {
   if (catId) {
     switchCatSession(catId);
     const cat = CATS.find(c => c.id === catId);
-    if (badge && cat) badge.textContent = `${cat.icon} ${cat.expert} 已就绪`;
+    if (badge && cat) badge.innerHTML = `${cat.icon} ${cat.expert} 已就绪`;
   } else {
     // 自动匹配模式：清空选中，显示欢迎页
     if (state.selectedCat && state.currentProjectId) {
@@ -2320,7 +2606,9 @@ function clearChat() {
     const clearBtn = document.getElementById('clear-chat-btn');
     const hasHistory = state.chatHistory.length > 0;
     if (clearBtn && hasHistory) {
-      clearBtn.textContent = state.showHistory ? '📦 收起' : `📋 历史 (${state.chatHistory.length})`;
+      clearBtn.innerHTML = state.showHistory
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="6 9 12 15 18 9"/></svg>收起'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>历史 (' + state.chatHistory.length + ')';
       clearBtn.style.opacity = '1';
     }
     saveState();
@@ -2490,7 +2778,7 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
           const data = JSON.parse(jsonStr);
 
           if (data.error) {
-            bubble.innerHTML = `<div style="color:var(--accent-orange);">⚠️ ${esc(data.error)}</div>`;
+            bubble.innerHTML = `<div style="color:var(--accent-orange);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> ${esc(data.error)}</div>`;
             break;
           }
 
@@ -2542,9 +2830,9 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
     const actions = document.createElement('div');
     actions.className = 'chat-actions';
     actions.innerHTML = `
-      <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
-      <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 下一章</button>
-      <button class="btn btn-ghost" onclick="copyText(this)" data-text="${esc(fullContent)}">📋 复制</button>
+      <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>续写</button>
+      <button class="btn btn-ghost" onclick="setInput('开始新的一章')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>下一章</button>
+      <button class="btn btn-ghost" onclick="copyText(this)" data-text="${esc(fullContent)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制</button>
     `;
     bubble.appendChild(actions);
     scrollChat();
@@ -2561,7 +2849,7 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
       // 取消提示
       const note = document.createElement('div');
       note.className = 'chat-msg ai';
-      note.innerHTML = `${LOGO_AVATAR}<div class="chat-bubble" style="background:none;border:none;"><span class="cancel-note">⏹ 已停止生成</span></div>`;
+      note.innerHTML = `${LOGO_AVATAR}<div class="chat-bubble" style="background:none;border:none;"><span class="cancel-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px;"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>已停止生成</span></div>`;
       area.appendChild(note);
       // Token 指示器
       const tokenInfo = document.getElementById('token-info');
@@ -2602,7 +2890,7 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
       errDiv.className = 'chat-msg ai';
       errDiv.innerHTML = `${LOGO_AVATAR}
         <div class="chat-bubble" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.06);">
-          <div style="color:#ef4444;font-weight:600;margin-bottom:8px;">❌ AI 创作服务连接失败</div>
+          <div style="color:#ef4444;font-weight:600;margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> AI 创作服务连接失败</div>
           <div style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:8px;">原因：${esc(errHint)}</div>
           <div style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:4px;">详细信息：${esc(errReason)}</div>
           <hr style="border:none;border-top:1px solid var(--border-light);margin:10px 0;">
@@ -2622,13 +2910,13 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
     state.generating = false;
     const errSendBtn = document.getElementById('send-btn');
     const errStopBtn = document.getElementById('stop-btn');
-    if (errSendBtn) { errSendBtn.disabled = false; errSendBtn.textContent = '✦ 开始创作'; errSendBtn.classList.remove('hidden'); }
+    if (errSendBtn) { errSendBtn.disabled = false; errSendBtn.textContent = '开始创作'; errSendBtn.classList.remove('hidden'); }
     if (errStopBtn) { errStopBtn.classList.remove('visible'); }
 
     // 更新 Token 指示器为错误状态
     const tokenRoute = document.getElementById('token-route');
     const tokenInfo = document.getElementById('token-info');
-    if (tokenRoute) tokenRoute.textContent = '❌';
+    if (tokenRoute) tokenRoute.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>';
     if (tokenInfo) { tokenInfo.textContent = '连接失败 · 请检查服务配置'; tokenInfo.style.color = '#ef4444'; }
 
     // 同步 chatHistory 到项目会话（保留用户消息，即使API失败也不丢失）
@@ -2650,7 +2938,7 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
       state.generating = false;
       const fSendBtn = document.getElementById('send-btn');
       const fStopBtn = document.getElementById('stop-btn');
-      if (fSendBtn) { fSendBtn.disabled = false; fSendBtn.textContent = '✦ 开始创作'; fSendBtn.classList.remove('hidden'); }
+      if (fSendBtn) { fSendBtn.disabled = false; fSendBtn.textContent = '开始创作'; fSendBtn.classList.remove('hidden'); }
       if (fStopBtn) { fStopBtn.classList.remove('visible'); }
     }
   }
@@ -2695,7 +2983,7 @@ function editMessage(btn) {
     input.value = text;
     input.focus();
     autoGrow(input);
-    toast('✏️ 已填入输入框，修改后可直接发送');
+    toast('已填入输入框，修改后可直接发送');
   }
 }
 
@@ -2720,7 +3008,7 @@ function appendUserMsg(text) {
   div.innerHTML = `
     <div class="chat-avatar">你</div>
     <div class="chat-bubble">${esc(text)}</div>
-    <button class="chat-msg-edit" title="编辑并重新发送" onclick="editMessage(this)">✏️</button>
+    <button class="chat-msg-edit" title="编辑并重新发送" onclick="editMessage(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
   `;
   area.appendChild(div);
   scrollChat();
@@ -2790,7 +3078,7 @@ function typewriter(rawText, catId, onDone) {
       // 取消提示
       const note = document.createElement('div');
       note.className = 'chat-msg ai';
-      note.innerHTML = `${LOGO_AVATAR}<div class="chat-bubble" style="background:none;border:none;"><span class="cancel-note">⏹ 已停止生成</span></div>`;
+      note.innerHTML = `${LOGO_AVATAR}<div class="chat-bubble" style="background:none;border:none;"><span class="cancel-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px;"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>已停止生成</span></div>`;
       area.appendChild(note);
       scrollChat();
       state.stopTypewriter = false;
@@ -2798,7 +3086,7 @@ function typewriter(rawText, catId, onDone) {
       // 重置按钮
       const fSendBtn = document.getElementById('send-btn');
       const fStopBtn = document.getElementById('stop-btn');
-      if (fSendBtn) { fSendBtn.disabled = false; fSendBtn.textContent = '✦ 开始创作'; fSendBtn.classList.remove('hidden'); }
+      if (fSendBtn) { fSendBtn.disabled = false; fSendBtn.textContent = '开始创作'; fSendBtn.classList.remove('hidden'); }
       if (fStopBtn) { fStopBtn.classList.remove('visible'); }
       return;
     }
@@ -2829,9 +3117,9 @@ function typewriter(rawText, catId, onDone) {
       const actions = document.createElement('div');
       actions.className = 'chat-actions';
       actions.innerHTML = `
-        <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')">✧ 续写</button>
-        <button class="btn btn-ghost" onclick="setInput('开始新的一章')">⊞ 下一章</button>
-        <button class="btn btn-ghost" onclick="copyText(this)" data-text="${esc(rawText)}">📋 复制</button>
+        <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>续写</button>
+        <button class="btn btn-ghost" onclick="setInput('开始新的一章')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>下一章</button>
+        <button class="btn btn-ghost" onclick="copyText(this)" data-text="${esc(rawText)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制</button>
       `;
       bubble.appendChild(actions);
       scrollChat();
@@ -2881,15 +3169,15 @@ function updateTokenIndicator(source, savedTokens) {
   state.totalTokensSaved += (savedTokens || 0);
 
   if (source === 'local') {
-    routeEl.textContent = '🏠';
+    routeEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
     infoEl.textContent = '本地智能响应 · 零 Token 消耗';
     infoEl.style.color = 'var(--accent-green)';
   } else if (source === 'cache') {
-    routeEl.textContent = '💾';
+    routeEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>';
     infoEl.textContent = '缓存命中 · 省 ' + (savedTokens || 0) + ' token';
     infoEl.style.color = 'var(--accent)';
   } else if (source === 'claude') {
-    routeEl.textContent = '🤖';
+    routeEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" x2="12" y1="12" y2="12.01"/></svg>';
     infoEl.textContent = 'Claude API 创作';
     infoEl.style.color = 'var(--text-secondary)';
   }
@@ -2910,7 +3198,7 @@ function renderCatGrid() {
       <div class="cat-card-count">${10 + Math.floor(Math.random()*20)} 项目</div>
       <div class="cat-card-icon">${c.icon}</div>
       <div class="cat-card-name">${c.name}</div>
-      <div class="cat-card-expert">✦ ${c.expert}</div>
+      <div class="cat-card-expert">${c.expert}</div>
       <div class="cat-card-desc">${c.desc}</div>
       <div class="cat-card-bar" style="background:${c.color};"></div>
     </div>
@@ -2948,7 +3236,7 @@ function renderQuickstart() {
     <div class="cat-card" onclick="openCat('${c.id}')">
       <div class="cat-card-icon">${c.icon}</div>
       <div class="cat-card-name">${c.name}</div>
-      <div class="cat-card-expert">✦ ${c.expert}</div>
+      <div class="cat-card-expert">${c.expert}</div>
       <div class="cat-card-desc">${c.desc}</div>
       <div class="cat-card-bar" style="background:${c.color};"></div>
     </div>
@@ -2972,13 +3260,13 @@ function renderRecentProjects() {
   const el = document.getElementById('recent-projects');
   if (!el) return;
   if (state.projects.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">📖 还没有近期项目，点击「AI 创作空间」开始你的第一本书</div>';
+    el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px;opacity:0.4;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>还没有近期项目，点击「AI 创作空间」开始你的第一本书</div>';
     return;
   }
   el.innerHTML = state.projects.slice(-5).reverse().map(p => {
     const cat = CATS.find(c => c.id === p.category);
     return `<div class="material-item" onclick="openProject('${p.id}')" style="cursor:pointer;">
-      <div style="font-size:1.4rem;">${cat ? cat.icon : '📖'}</div>
+      <div style="font-size:1.4rem;">${cat ? cat.icon : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>'}</div>
       <div class="material-info">
         <div class="material-name">${p.title}</div>
         <div class="material-meta">${p.catName} · ${p.words || 0} 字 · ${p.chapters || 1} 章 · ${p.createdAt}</div>
@@ -3013,7 +3301,7 @@ function renderProjectsPage() {
   if (!el) return;
 
   if (state.projects.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);font-size:0.85rem;">📖 还没有项目，点击「AI 创作空间」开始你的第一本书</div>';
+    el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);font-size:0.85rem;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 10px;opacity:0.4;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>还没有项目，点击「AI 创作空间」开始你的第一本书</div>';
     if (sub) sub.textContent = '暂无项目';
     return;
   }
@@ -3022,7 +3310,7 @@ function renderProjectsPage() {
 
   el.innerHTML = state.projects.slice().reverse().map(p => {
     const cat = CATS.find(c => c.id === p.category);
-    const icon = cat ? cat.icon : '📖';
+    const icon = cat ? cat.icon : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>';
     const session = state.projectSessions[p.id];
     const words = p.words || 0;
     const chapters = session ? (session.chapterCount || p.chapters || 1) : (p.chapters || 1);
@@ -3032,15 +3320,15 @@ function renderProjectsPage() {
       <div class="project-card-body">
         <div class="project-card-title">${p.title}</div>
         <div class="project-card-meta">
-          <span>📂 ${p.catName || '未分类'}</span>
-          <span>📝 ${words} 字</span>
-          <span>📑 ${chapters} 章</span>
-          <span>📅 ${p.createdAt}</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>${p.catName || '未分类'}</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>${words} 字</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>${chapters} 章</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${p.createdAt}</span>
         </div>
       </div>
       <div class="project-card-actions">
-        <button class="btn btn-primary btn-sm" onclick="openProject('${p.id}')">✎ 继续创作</button>
-        <button class="btn btn-ghost btn-sm" onclick="deleteProject('${p.id}')" style="color:var(--text-muted);" title="删除项目">✕</button>
+        <button class="btn btn-primary btn-sm" onclick="openProject('${p.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>继续创作</button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteProject('${p.id}')" style="color:var(--text-muted);" title="删除项目"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </div>`;
   }).join('');
@@ -3064,7 +3352,7 @@ function deleteProject(projectId) {
   renderProjectsPage();
   updateStats();
   renderRecentProjects();
-  toast('🗑️ 项目已删除');
+  toast('项目已删除');
 }
 
 // =============================================
@@ -3179,8 +3467,8 @@ async function confirmUpload() {
   try {
     if (state.pendingFiles.length === 0) return;
 
-    if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = '⏳ 上传中...'; }
-    if (statusEl) { statusEl.className = 'upload-status loading'; statusEl.textContent = '⏳ 正在上传并分析文件，请稍候...'; }
+    if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;animation:spin 1s linear infinite;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>上传中...'; }
+    if (statusEl) { statusEl.className = 'upload-status loading'; statusEl.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;animation:spin 1s linear infinite;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>正在上传并分析文件，请稍候...'; }
 
     const catId = document.getElementById('upload-cat')?.value || '';
     const note = document.getElementById('upload-note')?.value || '';
@@ -3210,7 +3498,7 @@ async function confirmUpload() {
         const data = await resp.json();
         if (data.success) {
           successCount++;
-          if (statusEl) statusEl.textContent = `⏳ 已上传 ${successCount}/${files.length} · ${file.name}`;
+          if (statusEl) statusEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;animation:spin 1s linear infinite;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>已上传 ${successCount}/${files.length} · ${file.name}`;
         } else {
           failCount++;
           errors.push(file.name + ': ' + (data.error || '未知错误'));
@@ -3225,7 +3513,7 @@ async function confirmUpload() {
     if (successCount > 0) {
       if (statusEl) {
         statusEl.className = 'upload-status success';
-        statusEl.innerHTML = `✅ 成功上传 ${successCount} 个文件` + (failCount > 0 ? `，${failCount} 个失败` : '') +
+        statusEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>成功上传 ${successCount} 个文件` + (failCount > 0 ? `，${failCount} 个失败` : '') +
           `<br><span style="font-size:0.75rem;">AI 正在后台分析风格，稍后可在素材列表中查看风格标签</span>`;
       }
       state.pendingFiles = [];
@@ -3235,25 +3523,25 @@ async function confirmUpload() {
       renderMatList();
       updateStats();
       updateKBCounts();
-      toast(`✅ 已上传 ${successCount} 个文件到知识库`);
+      toast(`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><polyline points="20 6 9 17 4 12"/></svg>已上传 ${successCount} 个文件到知识库`);
     } else {
       const detail = errors.length > 0 ? errors.join('；') : '未知原因（可能是网络或文件问题）';
       if (statusEl) {
         statusEl.className = 'upload-status error';
-        statusEl.innerHTML = `❌ 上传失败<br><span style="font-size:0.75rem;">${detail}</span>`;
+        statusEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>上传失败<br><span style="font-size:0.75rem;">${detail}</span>`;
       }
-      toast('❌ 上传失败，请检查文件格式或稍后重试');
+      toast('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>上传失败，请检查文件格式或稍后重试');
     }
   } catch (fatalErr) {
     // 兜底：捕获函数体内任何未被捕获的错误
     console.error('[confirmUpload] 未捕获的异常:', fatalErr);
     if (statusEl) {
       statusEl.className = 'upload-status error';
-      statusEl.innerHTML = `❌ 发生异常<br><span style="font-size:0.75rem;">${fatalErr.message || String(fatalErr)}</span>`;
+      statusEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>发生异常<br><span style="font-size:0.75rem;">${fatalErr.message || String(fatalErr)}</span>`;
     }
-    toast('❌ 上传出错：' + (fatalErr.message || '未知异常'));
+    toast('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>上传出错：' + (fatalErr.message || '未知异常'));
   } finally {
-    if (confirmBtn) { confirmBtn.disabled = state.pendingFiles.length === 0; confirmBtn.textContent = '📤 确认上传'; }
+    if (confirmBtn) { confirmBtn.disabled = state.pendingFiles.length === 0; confirmBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>确认上传'; }
   }
 }
 
@@ -3294,7 +3582,7 @@ async function loadKBMaterials() {
 
 function getFileIcon(filename) {
   const ext = filename.split('.').pop().toLowerCase();
-  return { txt:'📄', docx:'📝', pdf:'📕', jpg:'🖼', jpeg:'🖼', png:'🖼' }[ext] || '📁';
+  return { txt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>', docx:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>', pdf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>', jpg:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>', jpeg:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>', png:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>' }[ext] || '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>';
 }
 
 function renderMatList() {
@@ -3303,7 +3591,7 @@ function renderMatList() {
   if (!list) return;
 
   if (state.materials.length === 0) {
-    list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;">📁 还没有上传素材，拖拽或点击上方区域上传文件</div>';
+    list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.85rem;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px;opacity:0.4;"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>还没有上传素材，拖拽或点击上方区域上传文件</div>';
     if (count) count.textContent = '（0 个文件）';
     return;
   }
@@ -3326,16 +3614,16 @@ async function deleteMat(id) {
   try {
     const resp = await fetch('/api/kb/item/' + id, { method: 'DELETE' });
     if (resp.ok) {
-      toast('🗑️ 素材已删除');
+      toast('素材已删除');
       await loadKBMaterials();
       renderMatList();
       updateStats();
       updateKBCounts();
     } else {
-      toast('❌ 删除失败');
+      toast('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>删除失败');
     }
   } catch (err) {
-    toast('❌ 删除失败：' + err.message);
+    toast('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>删除失败：' + err.message);
   }
 }
 
@@ -3346,7 +3634,7 @@ async function refreshMaterials() {
   await loadKBMaterials();
   renderMatList();
   updateStats();
-  toast('🔄 素材列表已刷新');
+  toast('素材列表已刷新');
 }
 
 // =============================================
@@ -3452,10 +3740,239 @@ function toast(msg) {
 }
 
 // =============================================
+// 登录/注册系统（连接后台 http://localhost:3000）
+// =============================================
+const AUTH_API = 'http://localhost:3000/api/auth';
+let loginCountdownId = null;
+
+// 判断是否为开发环境（当前页面域名含 localhost 即视为开发）
+function isDevEnv() {
+  return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+}
+
+// 获取认证 token
+function getAuthToken() {
+  return localStorage.getItem('auth_token');
+}
+
+// 获取登录用户信息
+function getAuthUser() {
+  try {
+    const raw = localStorage.getItem('auth_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+// 保存登录状态
+function saveAuth(token, user) {
+  localStorage.setItem('auth_token', token);
+  localStorage.setItem('auth_user', JSON.stringify(user));
+}
+
+// 清除登录状态
+function clearAuth() {
+  localStorage.removeItem('auth_token');
+  localStorage.removeItem('auth_user');
+}
+
+// 显示/隐藏登录弹窗
+function showLoginPanel() {
+  document.getElementById('login-overlay').classList.add('show');
+  document.getElementById('login-account').focus();
+  resetLoginForm();
+}
+
+function hideLoginPanel() {
+  document.getElementById('login-overlay').classList.remove('show');
+  resetLoginForm();
+}
+
+function resetLoginForm() {
+  document.getElementById('login-account').value = '';
+  document.getElementById('login-code').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('login-dev-banner').classList.remove('show');
+  document.getElementById('login-dev-code').textContent = '';
+}
+
+// 发送验证码
+async function handleSendCode() {
+  const account = document.getElementById('login-account').value.trim();
+  const errorEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-send-btn');
+  const devBanner = document.getElementById('login-dev-banner');
+  const devCodeEl = document.getElementById('login-dev-code');
+
+  errorEl.classList.remove('show');
+  devBanner.classList.remove('show');
+
+  if (!account) {
+    errorEl.textContent = '请输入手机号或邮箱';
+    errorEl.classList.add('show');
+    return;
+  }
+
+  // 判断类型
+  const type = account.includes('@') ? 'email' : 'phone';
+
+  try {
+    btn.disabled = true;
+    btn.textContent = '发送中...';
+
+    const res = await fetch(`${AUTH_API}/send-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, value: account }),
+    });
+    const data = await res.json();
+
+    if (data.code === 0) {
+      // 开发环境：显示验证码
+      if (data.data && data.data.dev_code) {
+        devCodeEl.textContent = `🔧 开发验证码：${data.data.dev_code}`;
+        devBanner.classList.add('show');
+      }
+      // 倒计时
+      let countdown = 60;
+      btn.textContent = `${countdown}s`;
+      loginCountdownId = setInterval(() => {
+        countdown--;
+        if (countdown <= 0) {
+          clearInterval(loginCountdownId);
+          loginCountdownId = null;
+          btn.textContent = '发送验证码';
+          btn.disabled = false;
+        } else {
+          btn.textContent = `${countdown}s`;
+        }
+      }, 1000);
+    } else {
+      errorEl.textContent = data.message || '发送失败，请重试';
+      errorEl.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = '发送验证码';
+    }
+  } catch (err) {
+    errorEl.textContent = '网络错误，请确保后台服务已启动（:3000）';
+    errorEl.classList.add('show');
+    btn.disabled = false;
+    btn.textContent = '发送验证码';
+  }
+}
+
+// 填入开发验证码
+function fillDevCode() {
+  const devCodeEl = document.getElementById('login-dev-code');
+  const match = devCodeEl.textContent.match(/\d{6}/);
+  if (match) {
+    document.getElementById('login-code').value = match[0];
+  }
+}
+
+// 登录
+async function handleLogin() {
+  const account = document.getElementById('login-account').value.trim();
+  const code = document.getElementById('login-code').value.trim();
+  const errorEl = document.getElementById('login-error');
+  const submitBtn = document.getElementById('login-submit-btn');
+
+  errorEl.classList.remove('show');
+
+  if (!account || !code) {
+    errorEl.textContent = '请填写完整信息';
+    errorEl.classList.add('show');
+    return;
+  }
+
+  try {
+    submitBtn.disabled = true;
+    submitBtn.textContent = '登录中...';
+
+    const type = account.includes('@') ? 'email' : 'phone';
+    const res = await fetch(`${AUTH_API}/verify-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, value: account, code }),
+    });
+    const data = await res.json();
+
+    if (data.code === 0 && data.data) {
+      saveAuth(data.data.token, data.data.user);
+      hideLoginPanel();
+      updateAuthUI();
+      toast('✅ 登录成功！欢迎回来');
+    } else {
+      errorEl.textContent = data.message || '验证码错误或已过期';
+      errorEl.classList.add('show');
+    }
+  } catch (err) {
+    errorEl.textContent = '网络错误，请确保后台服务已启动（:3000）';
+    errorEl.classList.add('show');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '登录 / 注册';
+  }
+}
+
+// 退出登录
+function handleLogout() {
+  if (confirm('确定要退出登录吗？')) {
+    clearAuth();
+    updateAuthUI();
+    toast('👋 已退出登录');
+  }
+}
+
+// 刷新用户信息（从服务端拉取最新）
+async function refreshAuthUser() {
+  const token = getAuthToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${AUTH_API}/me`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (data.code === 0 && data.data) {
+      saveAuth(token, data.data);
+    } else {
+      clearAuth();
+    }
+  } catch {
+    // 网络不可达，保持当前状态
+  }
+  updateAuthUI();
+}
+
+// 更新 UI：显示登录状态
+function updateAuthUI() {
+  const user = getAuthUser();
+  const loginBtn = document.getElementById('sidebar-login-btn');
+  const userArea = document.getElementById('sidebar-user');
+
+  if (user) {
+    // 已登录
+    if (loginBtn) loginBtn.style.display = 'none';
+    if (userArea) {
+      userArea.classList.add('show');
+      const initial = (user.nickname || user.email || user.phone || 'U').charAt(0).toUpperCase();
+      document.getElementById('sidebar-user-avatar').textContent = initial;
+      document.getElementById('sidebar-user-name').textContent =
+        user.nickname || user.email || user.phone || '用户';
+    }
+  } else {
+    // 未登录
+    if (loginBtn) loginBtn.style.display = '';
+    if (userArea) userArea.classList.remove('show');
+  }
+}
+
+// =============================================
 // 初始化
 // =============================================
 async function init() {
   loadState();
+  updateAuthUI();          // ★ 恢复登录状态
+  refreshAuthUser();       // ★ 从服务端刷新用户信息
   await loadKBMaterials();
   renderQuickstart();
   renderCatGrid();
@@ -3475,5 +3992,44 @@ async function init() {
 
 document.addEventListener('DOMContentLoaded', init);
 </script>
+<!-- ===== LOGIN MODAL ===== -->
+<div class="login-overlay" id="login-overlay" onclick="event.target === this && hideLoginPanel()">
+  <div class="login-panel">
+    <button class="login-close" onclick="hideLoginPanel()">✕</button>
+    <div class="login-logo">
+      <h2>微爪书</h2>
+      <p>验证码登录，无需密码</p>
+    </div>
+
+    <form id="login-form" onsubmit="event.preventDefault(); handleLogin();" autocomplete="off">
+      <div class="form-group">
+        <label class="form-label">手机号 / 邮箱</label>
+        <input type="text" id="login-account" class="form-input" placeholder="请输入手机号或邮箱" maxlength="50" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">验证码</label>
+        <div class="login-code-row">
+          <input type="text" id="login-code" class="form-input" placeholder="6位验证码" maxlength="6" required>
+          <button type="button" id="login-send-btn" class="btn-send" onclick="handleSendCode()">发送验证码</button>
+        </div>
+      </div>
+
+      <!-- 开发环境验证码提示 -->
+      <div class="login-dev-banner" id="login-dev-banner">
+        <span class="dev-code-text" id="login-dev-code">🔧 验证码：------</span>
+        <button type="button" class="dev-fill-btn" onclick="fillDevCode()">填入</button>
+      </div>
+
+      <!-- 错误提示 -->
+      <div class="login-error" id="login-error"></div>
+
+      <button type="submit" class="btn-login-submit" id="login-submit-btn">登录 / 注册</button>
+
+      <div class="login-tip">首次登录将自动创建账号</div>
+    </form>
+  </div>
+</div>
+
 </body>
 </html>
