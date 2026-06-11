@@ -179,14 +179,15 @@ body {
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border: none;
   font-family: var(--font);
 }
+.btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--accent); color: #0d0d12; }
-.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 16px rgba(240,192,64,0.25); }
 .btn-secondary { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border); }
-.btn-secondary:hover { border-color: var(--border-hover); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
 .btn-ghost { background: none; color: var(--text-secondary); padding: 6px 10px; font-size: 0.8rem; }
 .btn-ghost:hover { color: var(--text-primary); background: var(--bg-hover); }
 .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
@@ -235,15 +236,50 @@ body {
 .section-title { font-size: 1.05rem; font-weight: 600; }
 .section-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
+/* ── 总览页头部 ── */
+.dash-header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.dash-header-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.02em;
+}
+.dash-header-sub {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-weight: 400;
+}
+
 /* ===== STAT CARDS ===== */
 .stat-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px 24px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
-.stat-card:hover { border-color: var(--border-hover); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent-bar, var(--accent));
+  opacity: 0.6;
+  transition: opacity 0.25s;
+}
+.stat-card:hover::before { opacity: 1; }
+.stat-card:hover { border-color: var(--accent); box-shadow: 0 8px 30px rgba(0,0,0,0.3); transform: translateY(-1px); }
+.stat-card:active { transform: translateY(0) scale(0.98); transition: all 0.1s; }
 .stat-card.clickable { cursor: pointer; }
 .stat-card.clickable:active { transform: scale(0.98); }
 .stat-icon {
@@ -268,9 +304,10 @@ body {
   display: flex;
   align-items: center;
   gap: 18px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
 }
-.project-card:hover { border-color: var(--border-hover); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+.project-card:hover { border-color: var(--accent); box-shadow: 0 8px 30px rgba(0,0,0,0.3); transform: translateY(-1px); }
 .project-card-icon {
   font-size: 1.5rem;
   width: 48px; height: 48px;
@@ -291,32 +328,31 @@ body {
   border-radius: var(--radius);
   padding: 20px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
 }
 .cat-card:hover {
-  border-color: var(--border-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.cat-card:active {
+  transform: translateY(0px) scale(0.98);
+  transition: all 0.1s;
 }
 .cat-card-icon {
   width: 44px; height: 44px;
   border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.3rem; margin-bottom: 12px;
+  margin-bottom: 12px;
   background: var(--bg);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.cat-card-name { font-size: 0.92rem; font-weight: 600; margin-bottom: 2px; }
-.cat-card-expert-row {
-  display: flex; align-items: center; gap: 6px;
-  margin-bottom: 8px;
+.cat-card:hover .cat-card-icon {
+  transform: scale(1.08);
 }
-.cat-card-expert {
-  font-size: 0.68rem; color: var(--text-muted);
-  padding: 1px 8px; border-radius: 10px;
-  background: var(--bg); border: 1px solid var(--border);
-}
+.cat-card-name { font-size: 0.92rem; font-weight: 600; margin-bottom: 6px; }
 .cat-card-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
 .cat-card-count {
   position: absolute; top: 14px; right: 14px;
@@ -342,10 +378,13 @@ body {
 .cat-chips {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding-bottom: 14px;
   flex-shrink: 0;
 }
+.cat-chips::-webkit-scrollbar { display: none; }
 
 .cat-chip {
   display: inline-flex;
@@ -361,6 +400,7 @@ body {
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-family: var(--font);
+  flex-shrink: 0;
 }
 .cat-chip:hover { border-color: var(--border-hover); color: var(--text-primary); }
 .cat-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 600; }
@@ -808,6 +848,11 @@ body {
   }
   .section-title { font-size: 0.95rem; }
 
+  /* ---- Dash header ---- */
+  .dash-header { margin-bottom: 20px; padding-bottom: 14px; }
+  .dash-header-title { font-size: 1.3rem; }
+  .dash-header-sub { font-size: 0.8rem; }
+
   /* ---- Stat cards ---- */
   .stat-card { padding: 16px 20px; }
   .stat-value { font-size: 1.5rem; }
@@ -817,7 +862,6 @@ body {
   .cat-card-icon { width: 38px; height: 38px; font-size: 1.1rem; }
   .cat-card-name { font-size: 0.85rem; }
   .cat-card-desc { font-size: 0.73rem; }
-  .cat-card-expert { font-size: 0.65rem; padding: 1px 6px; }
   .cat-card-count { top: 10px; right: 10px; font-size: 0.65rem; padding: 1px 6px; }
 
   /* ---- Category chips ---- */
@@ -1291,6 +1335,436 @@ body {
   .topic-card-title { font-size: 0.8rem; }
   .topic-card-desc { font-size: 0.7rem; }
 }
+
+/* =============================================
+   编辑空间样式
+   ============================================= */
+
+/* 编辑空间容器 */
+.editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* 编辑空间 TopBar */
+.editor-topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.editor-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.15s;
+}
+.editor-back-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+.editor-book-title {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor-topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 翻页控制器 */
+.editor-page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.page-nav-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.page-nav-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.page-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.page-nav-indicator {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.page-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.page-nav-dot.active {
+  background: var(--accent);
+  transform: scale(1.3);
+}
+.page-nav-page-num {
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.page-nav-page-num.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 内容区域 */
+.editor-content-area {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: #0f0f15;
+  display: flex;
+  justify-content: center;
+  padding: 24px 20px;
+}
+
+/* 编辑页面（纸张效果） */
+.editor-page {
+  display: none;
+  width: 100%;
+  max-width: 720px;
+  height: 100%;
+  background: #f5f0e8;
+  border-radius: 4px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  overflow: hidden;
+  flex-direction: column;
+  position: relative;
+}
+.editor-page.active {
+  display: flex;
+  animation: pageIn 0.3s ease;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 封面页 */
+.editor-cover-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 48px 40px;
+  background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
+}
+.editor-cover-image {
+  width: 200px;
+  height: 280px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.editor-cover-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.editor-cover-image .cover-placeholder {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  padding: 20px;
+}
+.editor-cover-image .cover-placeholder svg {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  opacity: 0.3;
+}
+.editor-cover-info {
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+}
+.editor-cover-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+  line-height: 1.4;
+  outline: none;
+  border: none;
+  min-height: 44px;
+}
+.editor-cover-title:focus {
+  border-bottom: 2px solid var(--accent);
+}
+.editor-cover-author {
+  font-size: 1rem;
+  color: #555;
+  margin-bottom: 20px;
+  outline: none;
+}
+.editor-cover-desc {
+  font-size: 0.88rem;
+  color: #777;
+  line-height: 1.6;
+  outline: none;
+  border: 1px dashed transparent;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.editor-cover-desc:focus {
+  border-color: var(--accent);
+  background: rgba(240,192,64,0.05);
+}
+.editor-cover-desc[placeholder]:empty:before {
+  content: attr(placeholder);
+  color: #aaa;
+}
+
+/* 章节页 */
+.editor-chapter-page {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+.editor-chapter-page.active {
+  display: flex;
+}
+.chapter-header {
+  padding: 20px 32px 12px;
+  border-bottom: 1px solid #ddd8ce;
+}
+.chapter-title-input {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  border: none;
+  background: transparent;
+  width: 100%;
+  outline: none;
+  padding: 4px 0;
+}
+.chapter-title-input:focus {
+  border-bottom: 2px solid var(--accent);
+}
+.chapter-content {
+  flex: 1;
+  padding: 20px 32px;
+  overflow-y: auto;
+  outline: none;
+  font-size: 1rem;
+  line-height: 2;
+  color: #2a2a3e;
+  font-family: 'Noto Serif SC', 'SimSun', serif;
+}
+.chapter-content:empty:before {
+  content: '开始写作...';
+  color: #bbb;
+}
+.chapter-word-count {
+  padding: 8px 32px;
+  font-size: 0.75rem;
+  color: #999;
+  border-top: 1px solid #ddd8ce;
+  background: #faf6ee;
+}
+
+/* 底部工具栏 */
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 20px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  transition: all 0.15s;
+}
+.toolbar-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 8px;
+}
+.toolbar-stats {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* 预览模式 */
+.preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(20,20,26,0.95);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.preview-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.preview-close-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.15s;
+}
+.preview-close-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.preview-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+}
+.preview-book {
+  max-width: 680px;
+  width: 100%;
+  background: #f5f0e8;
+  border-radius: 4px;
+  padding: 48px 40px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  min-height: 90vh;
+}
+.preview-chapter {
+  margin-bottom: 40px;
+}
+.preview-chapter-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+.preview-chapter-content {
+  font-size: 1.05rem;
+  line-height: 2.2;
+  color: #2a2a3e;
+  font-family: 'Noto Serif SC', 'SimSun', serif;
+  text-indent: 2em;
+}
+.preview-chapter-content p {
+  margin-bottom: 0.5em;
+}
+
+/* 按钮样式扩展 */
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+.btn-accent {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  font-weight: 600;
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+}
 </style>
 </head>
 <body>
@@ -1326,6 +1800,9 @@ body {
     </button>
     <button class="nav-item" data-page="cover" onclick="nav('cover')">
       <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span> 封面设计
+    </button>
+    <button class="nav-item" data-page="editor" onclick="nav('editor')">
+      <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span> 编辑空间
     </button>
     <button class="nav-item" data-page="publish" onclick="nav('publish')">
       <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></span> 发布中心
@@ -1363,23 +1840,30 @@ body {
 
     <!-- ===== DASHBOARD ===== -->
     <div class="page active" id="page-dashboard">
+      <div class="dash-header">
+        <div class="dash-header-title">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:10px;flex-shrink:0;"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          总览
+        </div>
+        <div class="dash-header-sub">欢迎回到微爪书，开始你的创作之旅</div>
+      </div>
       <div class="grid-4" style="margin-bottom:24px;">
-        <div class="stat-card clickable" onclick="nav('projects')">
+        <div class="stat-card clickable" onclick="nav('projects')" style="--accent-bar:var(--accent);">
           <div class="stat-value" style="color:var(--accent);" id="stat-projects">0</div>
           <div class="stat-label">进行中的项目</div>
           <div class="stat-change">↑ 点击查看所有项目</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card" style="--accent-bar:var(--accent-2);">
           <div class="stat-value" style="color:var(--accent-2);" id="stat-words">0</div>
           <div class="stat-label">累计创作字数</div>
           <div class="stat-change">本次会话</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card" style="--accent-bar:var(--accent-green);">
           <div class="stat-value" style="color:var(--accent-green);" id="stat-materials">0</div>
           <div class="stat-label">已上传素材</div>
           <div class="stat-change">知识库文件</div>
         </div>
-        <div class="stat-card clickable" onclick="nav('categories')">
+        <div class="stat-card clickable" onclick="nav('categories')" style="--accent-bar:var(--accent-orange);">
           <div class="stat-value" style="color:var(--accent-orange);">10</div>
           <div class="stat-label">AI 专家可用</div>
           <div class="stat-change">9 写作 + 1 设计 · 点击查看</div>
@@ -1426,7 +1910,6 @@ body {
 
         <!-- 分类标签 -->
         <div class="cat-chips" id="cat-chips"></div>
-        <div style="font-size:0.72rem;color:var(--text-muted);padding:2px 8px 6px;text-align:center;">每个分类拥有独立创作空间，切换时内容自动保留</div>
 
         <!-- 对话区 -->
         <div class="chat-area" id="chat-area">
@@ -1440,36 +1923,7 @@ body {
             <div class="chat-welcome-desc">
               选择上方分类标签或直接输入需求<br>AI 将自动匹配专家进行创作
             </div>
-            <div class="topic-grid">
-              <div class="topic-card" onclick="setInput('帮我写一个霸总爱上表姐的言情故事，按最流行的套路来写');document.getElementById('user-input').focus();">
-                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
-                <div class="topic-card-body">
-                  <div class="topic-card-title">写一篇都市言情故事</div>
-                  <div class="topic-card-desc">霸总、甜宠、先婚后爱 · 10万字起</div>
-                </div>
-              </div>
-              <div class="topic-card" onclick="setInput('帮我写一个科幻短篇，关于AI觉醒的故事');document.getElementById('user-input').focus();">
-                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
-                <div class="topic-card-body">
-                  <div class="topic-card-title">AI 觉醒科幻短篇</div>
-                  <div class="topic-card-desc">近未来设定 · 科技伦理思考</div>
-                </div>
-              </div>
-              <div class="topic-card" onclick="setInput('帮我构思一个悬疑推理故事的大纲和核心诡计');document.getElementById('user-input').focus();">
-                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
-                <div class="topic-card-body">
-                  <div class="topic-card-title">悬疑推理大纲设计</div>
-                  <div class="topic-card-desc">密室、连环犯罪 · 本格推理</div>
-                </div>
-              </div>
-              <div class="topic-card" onclick="setInput('帮我写一篇武侠小说的开篇，要有精彩的江湖对决');document.getElementById('user-input').focus();">
-                <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/></svg></div>
-                <div class="topic-card-body">
-                  <div class="topic-card-title">武侠开篇 · 江湖对决</div>
-                  <div class="topic-card-desc">仙侠修真 · 儿女情长江湖路</div>
-                </div>
-              </div>
-            </div>
+            <div class="topic-grid" id="topic-grid-static"></div>
           </div>
         </div>
 
@@ -1502,6 +1956,7 @@ body {
             <button class="btn btn-ghost" onclick="setInput('帮我继续写下一段')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>续写</button>
             <button class="btn btn-ghost" onclick="setInput('帮我润色上面这段文字')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M14.6 14.6 12 21l-2.6-6.4L3 12l6.4-2.6"/></svg>润色</button>
             <button class="btn btn-ghost" onclick="setInput('开始新的一章')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>新章节</button>
+            <button class="btn btn-accent" id="import-editor-btn" onclick="importToEditor()" title="将当前对话内容导入编辑空间"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>导入编辑空间</button>
             <span style="flex:1;"></span>
             <button class="btn btn-ghost" id="new-project-btn" onclick="handleNewProject()" title="在同分类下创建独立创作空间，新书互不干扰"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" x2="12" y1="11" y2="17"/><line x1="9" x2="15" y1="14" y2="14"/></svg>新建项目</button>
             <button class="btn btn-ghost" style="margin-left:auto;" onclick="clearChat()" id="clear-chat-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="6 9 12 15 18 9"/></svg>收起</button>
@@ -1659,103 +2114,414 @@ body {
       </div>
     </div>
 
+    <!-- ===== EDITOR ===== -->
+    <div class="page" id="page-editor">
+      <div class="editor-container">
+        <!-- 编辑空间 TopBar -->
+        <div class="editor-topbar">
+          <button class="editor-back-btn" onclick="nav('create')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            返回创作
+          </button>
+          <div class="editor-book-title" id="editor-book-title">未命名书籍</div>
+          <div class="editor-topbar-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openPreviewMode()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              预览
+            </button>
+            <button class="btn btn-accent btn-sm" onclick="nav('publish')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              发布
+            </button>
+          </div>
+        </div>
+
+        <!-- 翻页控制器 -->
+        <div class="editor-page-nav" id="editor-page-nav">
+          <button class="page-nav-btn" id="page-prev-btn" onclick="navigateChapter(-1)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="page-nav-indicator" id="page-nav-indicator">
+            <!-- 动态生成页码指示器 -->
+          </div>
+          <button class="page-nav-btn" id="page-next-btn" onclick="navigateChapter(1)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- 内容区域（翻页视图） -->
+        <div class="editor-content-area" id="editor-content-area">
+          <!-- 封面页 -->
+          <div class="editor-page active" id="editor-page-cover">
+            <div class="editor-cover-page">
+              <div class="editor-cover-image" id="editor-cover-image">
+                <!-- 封面图片或占位符 -->
+              </div>
+              <div class="editor-cover-info">
+                <div class="editor-cover-title" id="editor-cover-title" contenteditable="true" onblur="updateBookMeta('title', this.innerText)"></div>
+                <div class="editor-cover-author" id="editor-cover-author" contenteditable="true" onblur="updateBookMeta('author', this.innerText)">佚名</div>
+                <div class="editor-cover-desc" id="editor-cover-desc" contenteditable="true" onblur="updateBookMeta('description', this.innerText)" placeholder="输入简介..."></div>
+              </div>
+            </div>
+          </div>
+          <!-- 章节页（动态生成） -->
+          <div class="editor-pages-container" id="editor-pages-container">
+            <!-- 章节内容通过 JS 动态插入 -->
+          </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <div class="editor-toolbar">
+          <button class="toolbar-btn" onclick="addChapter()" title="新增章节">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            加章
+          </button>
+          <button class="toolbar-btn" onclick="deleteCurrentChapter()" title="删除当前章节">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            删章
+          </button>
+          <button class="toolbar-btn" onclick="moveChapter(-1)" title="上移章节">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+            上移
+          </button>
+          <button class="toolbar-btn" onclick="moveChapter(1)" title="下移章节">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="18" x2="12" y2="6"/></svg>
+            下移
+          </button>
+          <div class="toolbar-separator"></div>
+          <div class="toolbar-stats" id="editor-stats">
+            <!-- 字数统计 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== PUBLISH ===== -->
     <div class="page" id="page-publish">
       <div class="section-header">
         <div>
           <div class="section-title">发布中心</div>
-          <div class="section-sub">导出作品为各种格式</div>
+          <div class="section-sub">导出与发布作品</div>
         </div>
       </div>
+
+      <!-- 选择书籍 -->
       <div class="card" style="margin-bottom:20px;">
         <div class="form-group">
-          <div class="form-label">选择要发布的项目</div>
-          <select class="form-select" id="pub-project">
-            <option>-- 请先在创作空间创作内容 --</option>
+          <div class="form-label">选择要发布的书籍</div>
+          <select class="form-select" id="pub-book-select" onchange="onPublishBookChange()">
+            <option value="">-- 请先在编辑空间完成书籍编辑 --</option>
           </select>
         </div>
-        <div class="form-group">
-          <div class="form-label">作者名</div>
-          <input class="form-input" id="pub-author" placeholder="输入作者名...">
+        <div id="pub-book-info" style="display:none;margin-top:12px;">
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div style="flex:1;">
+              <div style="font-size:0.88rem;color:var(--text-primary);font-weight:600;" id="pub-book-title"></div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;" id="pub-book-stats"></div>
+            </div>
+            <div id="pub-book-status"></div>
+          </div>
         </div>
       </div>
-      <div class="publish-format-grid">
-        <div class="publish-format-card" onclick="exportFmt('docx')">
-          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <div class="publish-format-name">DOCX 文档</div>
-          <div class="publish-format-desc">Microsoft Word 格式，可继续编辑</div>
+
+      <!-- 章节付费设置 -->
+      <div class="card" id="pub-chapters-card" style="margin-bottom:20px;display:none;">
+        <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          章节付费设置
         </div>
-        <div class="publish-format-card" onclick="exportFmt('pdf')">
-          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg></div>
-          <div class="publish-format-name">PDF 文件</div>
-          <div class="publish-format-desc">打印/分享专用，格式固定</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:16px;">设置哪些章节免费阅读，哪些需要付费</div>
+        <div id="pub-chapters-list">
+          <!-- 章节列表动态生成 -->
         </div>
-        <div class="publish-format-card" onclick="exportFmt('epub')">
-          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
-          <div class="publish-format-name">EPUB 电子书</div>
-          <div class="publish-format-desc">Kindle / 阅读器标准格式</div>
+      </div>
+
+      <!-- 分享链接 -->
+      <div class="card" id="pub-share-card" style="margin-bottom:20px;display:none;">
+        <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          分享链接
         </div>
-        <div class="publish-format-card" onclick="exportFmt('txt')">
-          <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <div class="publish-format-name">TXT 纯文本</div>
-          <div class="publish-format-desc">纯文字，兼容所有设备</div>
+        <div id="pub-share-content">
+          <button class="btn btn-accent" onclick="publishBook()" style="width:100%;margin-bottom:12px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            发布并生成分享链接
+          </button>
+        </div>
+        <div id="pub-share-link" style="display:none;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" id="pub-share-url" readonly style="flex:1;font-size:0.82rem;">
+            <button class="btn btn-ghost" onclick="copyShareLink()">复制</button>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-ghost" onclick="generateSharePoster()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              生成海报
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 导出格式 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          导出格式
+        </div>
+        <div class="publish-format-grid">
+          <div class="publish-format-card" onclick="exportFmt('docx')">
+            <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="publish-format-name">DOCX 文档</div>
+            <div class="publish-format-desc">Microsoft Word 格式，可继续编辑</div>
+          </div>
+          <div class="publish-format-card" onclick="exportFmt('pdf')">
+            <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg></div>
+            <div class="publish-format-name">PDF 文件</div>
+            <div class="publish-format-desc">打印/分享专用，格式固定</div>
+          </div>
+          <div class="publish-format-card" onclick="exportFmt('epub')">
+            <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
+            <div class="publish-format-name">EPUB 电子书</div>
+            <div class="publish-format-desc">Kindle / 阅读器标准格式</div>
+          </div>
+          <div class="publish-format-card" onclick="exportFmt('txt')">
+            <div class="publish-format-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="publish-format-name">TXT 纯文本</div>
+            <div class="publish-format-desc">纯文字，兼容所有设备</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 海报预览区域 -->
+      <div id="pub-poster-preview" style="display:none;margin-bottom:20px;">
+        <div class="card">
+          <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;">分享海报</div>
+          <canvas id="pub-poster-canvas" style="width:100%;max-width:400px;border-radius:8px;"></canvas>
+          <button class="btn btn-accent" style="margin-top:12px;" onclick="downloadPoster()">下载海报</button>
         </div>
       </div>
     </div>
 
     <!-- ===== SETTINGS ===== -->
     <div class="page" id="page-settings">
-      <div class="card">
-        <div class="section-title" style="margin-bottom:16px;">系统设置</div>
-
-        <!-- AI 模型配置 -->
-        <div style="background:var(--bg);border-radius:var(--radius);padding:16px;margin-bottom:20px;border:1px solid var(--border);">
-          <div style="font-weight:600;font-size:0.95rem;margin-bottom:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" x2="12" y1="12" y2="12.01"/></svg>AI 模型配置</div>
-          <div class="form-group">
-            <div class="form-label">后端服务地址</div>
-            <input class="form-input" id="s-api-base" value="" placeholder="留空使用当前域名" onchange="state.apiBase=this.value">
+      <div style="max-width:800px;">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:1.25rem;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+            系统设置
           </div>
-          <div class="form-group">
-            <div class="form-label">API Key 配置</div>
-            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">
-              请在 server/.env 文件中设置 ANTHROPIC_API_KEY
+          <div style="font-size:0.82rem;color:var(--text-muted);">管理你的账号和应用偏好</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <!-- 账号设置 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              账号设置
             </div>
-            <button class="btn btn-secondary" onclick="checkAPIHealth()" style="font-size:0.85rem;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>检测 API 连接状态
-            </button>
-            <div id="api-status" style="margin-top:8px;font-size:0.85rem;"></div>
+            <div style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">手机号</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">138****6789</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">修改</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">邮箱</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">user@example.com</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">修改</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+                <span style="font-size:0.88rem;color:var(--text-primary);">密码</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">已设置</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">修改</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <div class="form-label">创作引擎</div>
-            <select class="form-select" id="s-engine" onchange="state.useAI=(this.value==='claude')">
-              <option value="claude">Claude API（真实AI创作）</option>
-              <option value="local">本地模板（离线模式）</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="form-group">
-          <div class="form-label">出版品牌名称</div>
-          <input class="form-input" value="微爪书" id="s-brand">
+          <!-- AI 创作设置 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" x2="12" y1="12" y2="12.01"/></svg>
+              AI 创作设置
+            </div>
+            <div style="background:var(--bg);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px;">
+              <div class="form-group">
+                <div class="form-label">后端服务地址</div>
+                <input class="form-input" id="s-api-base" value="" placeholder="留空使用当前域名" onchange="state.apiBase=this.value">
+              </div>
+              <div class="form-group">
+                <div class="form-label">API Key 配置</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">
+                  请在 server/.env 文件中设置 ANTHROPIC_API_KEY
+                </div>
+                <button class="btn btn-secondary" onclick="checkAPIHealth()" style="font-size:0.85rem;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>检测 API 连接状态
+                </button>
+                <div id="api-status" style="margin-top:8px;font-size:0.85rem;"></div>
+              </div>
+              <div class="form-group">
+                <div class="form-label">创作引擎</div>
+                <select class="form-select" id="s-engine" onchange="state.useAI=(this.value==='claude')">
+                  <option value="claude">Claude API（真实AI创作）</option>
+                  <option value="local">本地模板（离线模式）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 通知设置 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              通知设置
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">创作提醒</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">已开启</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">关闭</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">系统通知</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">已开启</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">关闭</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+                <span style="font-size:0.88rem;color:var(--text-primary);">邮件通知</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">已关闭</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">开启</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 外观设置 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><circle cx="13.5" cy="6.5" r="2.5"/><path d="M17.633 13.5A7.5 7.5 0 1 0 6.367 13.5H17.633z"/></svg>
+              外观设置
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">主题</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">深色模式</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">切换</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">字体大小</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">默认</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">调整</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+                <span style="font-size:0.88rem;color:var(--text-primary);">编辑器样式</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">经典</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">切换</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 安全与隐私 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              安全与隐私
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">两步验证</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">未开启</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">开启</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">登录记录</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">查看</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">查看</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+                <span style="font-size:0.88rem;color:var(--text-primary);">数据导出</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">-</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">导出</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 语言与地区 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              语言与地区
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.88rem;color:var(--text-primary);">语言</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">简体中文</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">切换</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+                <span style="font-size:0.88rem;color:var(--text-primary);">时区</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:0.88rem;color:var(--text-muted);">UTC+8</span>
+                  <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;">切换</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 出版品牌设置 -->
+          <div class="card" style="padding:20px 24px;">
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;">出版品牌设置</div>
+            <div class="form-group">
+              <div class="form-label">出版品牌名称</div>
+              <input class="form-input" value="微爪书" id="s-brand">
+            </div>
+            <div class="form-group">
+              <div class="form-label">默认创作语言</div>
+              <select class="form-select">
+                <option>简体中文</option>
+                <option>繁體中文</option>
+                <option>English</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="form-label">默认每章字数</div>
+              <select class="form-select">
+                <option>2000 字</option>
+                <option>3000 字</option>
+                <option>5000 字</option>
+                <option>10000 字</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="toast('设置已保存')">保存设置</button>
+          </div>
+
         </div>
-        <div class="form-group">
-          <div class="form-label">默认创作语言</div>
-          <select class="form-select">
-            <option>简体中文</option>
-            <option>繁體中文</option>
-            <option>English</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <div class="form-label">默认每章字数</div>
-          <select class="form-select">
-            <option>2000 字</option>
-            <option>3000 字</option>
-            <option>5000 字</option>
-            <option>10000 字</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" onclick="toast('设置已保存')">保存设置</button>
       </div>
     </div>
 
@@ -1780,6 +2546,78 @@ const CATS = [
   { id:'nonfiction', name:'非虚构/经管', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/><line x1="2" x2="22" y1="20" y2="20"/></svg>', color:'#f5c518', expert:'非虚构写作专家', desc:'商业·管理·纪实文学' },
   { id:'politics',   name:'时政/社科',   icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>', color:'#f5c518', expert:'时政评论专家',   desc:'时政·社科·政策分析' },
 ];
+
+// 话题建议（每个分类对应3-4个专属话题，点击时自动切换分类）
+const TOPIC_SUGGESTIONS = {
+  romance: [
+    { title: '写一篇都市言情故事', desc: '霸总、甜宠、先婚后爱 · 10万字起', prompt: '帮我写一个霸总爱上表姐的言情故事，按最流行的套路来写' },
+    { title: '古言宫斗权谋', desc: '后宫争斗·步步为营 · 20万字起', prompt: '帮我写一部古言宫斗小说，女主从入宫到步步为营上位的故事' },
+    { title: '甜宠日常小甜文', desc: '治愈系·1v1·日常撒糖 · 5万字起', prompt: '帮我写一篇小甜文，主角日常互动很甜很治愈的那种' },
+  ],
+  scifi: [
+    { title: 'AI 觉醒科幻短篇', desc: '近未来设定 · 科技伦理思考', prompt: '帮我写一个科幻短篇，关于AI觉醒的故事' },
+    { title: '赛博朋克都市', desc: '义体改造·黑客·公司战争 · 15万字起', prompt: '帮我写一个赛博朋克风格的科幻故事，关于义体改造和公司战争' },
+    { title: '太空歌剧·星际远航', desc: '飞船·文明碰撞·宇宙探索 · 20万字起', prompt: '帮我写一个太空歌剧风格的故事，关于星际远航和文明碰撞' },
+  ],
+  mystery: [
+    { title: '悬疑推理大纲设计', desc: '密室、连环犯罪 · 本格推理', prompt: '帮我构思一个悬疑推理故事的大纲和核心诡计' },
+    { title: '社会派推理长篇', desc: '人性深度·社会议题 · 15万字起', prompt: '帮我写一部社会派推理小说，要深入挖掘人性和社会问题' },
+    { title: '心理惊悚短篇', desc: '内心黑暗·反转结局 · 3万字起', prompt: '帮我写一篇心理惊悚短篇，要有意想不到的反转结局' },
+  ],
+  wuxia: [
+    { title: '武侠开篇·江湖对决', desc: '仙侠修真·儿女情长江湖路', prompt: '帮我写一篇武侠小说的开篇，要有精彩的江湖对决' },
+    { title: '仙侠修真·飞升之路', desc: '炼气·筑基·飞升 · 50万字起', prompt: '帮我写一部仙侠修真小说，主角从凡人一步步飞升成仙' },
+    { title: '东方玄幻·异世大陆', desc: '血脉觉醒·种族之战 · 30万字起', prompt: '帮我写一部东方玄幻小说，设定在异世大陆，主角血脉觉醒' },
+  ],
+  history: [
+    { title: '穿越历史改写命运', desc: '穿越·改写历史 · 20万字起', prompt: '帮我写一部穿越历史小说，主角穿越回古代改写历史' },
+    { title: '历史传记·人物传奇', desc: '真实历史·人物重塑 · 10万字起', prompt: '帮我写一部历史传记小说，重塑一位历史人物的一生' },
+    { title: '断代史·王朝兴衰', desc: '帝国崛起·王朝更替 · 30万字起', prompt: '帮我写一部断代史小说，讲述一个王朝的兴衰过程' },
+  ],
+  literary: [
+    { title: '纯文学·城市边缘人', desc: '现实主义·城市生存 · 8万字起', prompt: '帮我写一部纯文学小说，关注城市边缘人的生存状态' },
+    { title: '实验叙事·意识流', desc: '意识流·非线性叙事 · 5万字起', prompt: '帮我写一部实验性文学小说，采用意识流和非线性叙事' },
+    { title: '乡土文学·故土记忆', desc: '故乡·变迁·时代印记 · 10万字起', prompt: '帮我写一部乡土文学，关于故土记忆和时代变迁' },
+  ],
+  children: [
+    { title: '奇幻童话冒险', desc: '魔法世界·友情冒险 · 3万字起', prompt: '帮我写一个奇幻童话故事，关于孩子们在魔法世界的冒险' },
+    { title: '成长故事·少年日记', desc: '校园·成长·友情 · 5万字起', prompt: '帮我写一部儿童成长小说，记录少年的校园和成长故事' },
+    { title: '绘本故事·睡前故事', desc: '温馨治愈·亲子共读 · 5000字起', prompt: '帮我写一个温馨的绘本故事，适合亲子共读的睡前故事' },
+  ],
+  nonfiction: [
+    { title: '商业案例深度解析', desc: '商业模式·成功案例 · 8万字起', prompt: '帮我写一部商业案例分析书籍，深度解析成功企业的商业模式' },
+    { title: '管理思维方法论', desc: '领导力·决策·组织 · 6万字起', prompt: '帮我写一本管理学书籍，分享实用的管理思维和决策方法论' },
+    { title: '纪实文学·时代记录', desc: '真实事件·深度调查 · 10万字起', prompt: '帮我写一部纪实文学作品，记录一个真实的时代事件' },
+  ],
+  politics: [
+    { title: '时政评论深度分析', desc: '政策解读·时事评论 · 3万字起', prompt: '帮我写一篇时政评论，深度分析当前的重要政策变化' },
+    { title: '社科研究·社会观察', desc: '社会问题·调查研究 · 8万字起', prompt: '帮我写一部社科研究著作，深度观察和分析社会问题' },
+    { title: '国际关系·地缘政治', desc: '大国博弈·战略分析 · 5万字起', prompt: '帮我写一部国际关系分析书籍，解读大国博弈和地缘政治' },
+  ],
+};
+
+// 自动匹配模式下展示的精选话题（各分类各取1个）
+const DEFAULT_TOPIC_CATS = ['romance', 'scifi', 'mystery', 'wuxia'];
+
+// 渲染话题卡片 HTML
+function renderTopicCards(catId) {
+  let topics;
+  if (catId && TOPIC_SUGGESTIONS[catId]) {
+    topics = TOPIC_SUGGESTIONS[catId].map(t => ({ ...t, catId }));
+  } else {
+    topics = DEFAULT_TOPIC_CATS.map(id => ({ ...TOPIC_SUGGESTIONS[id][0], catId: id }));
+  }
+  return topics.map(t => {
+    const cat = CATS.find(c => c.id === t.catId);
+    const iconSvg = cat ? cat.icon.replace(/width="18"/g, 'width="16"').replace(/height="18"/g, 'height="16"') : '';
+    const switchCat = (!catId || t.catId !== catId) ? `setChip('${t.catId}');` : '';
+    const escapedPrompt = t.prompt.replace(/'/g, "\\'");
+    return `<div class="topic-card" onclick="${switchCat}setInput('${escapedPrompt}');document.getElementById('user-input').focus();">
+      <div class="topic-card-icon">${iconSvg}</div>
+      <div class="topic-card-body"><div class="topic-card-title">${t.title}</div><div class="topic-card-desc">${t.desc}</div></div>
+    </div>`;
+  }).join('');
+}
 
 // =============================================
 // 状态
@@ -1810,14 +2648,40 @@ const state = {
   stopTypewriter: false,   // 标记是否中断 typewriter
   enableKB: true,           // ★ 知识库风格参考开关（默认开启）
   pendingFiles: [],         // ★ 待上传文件列表
+  // ★ 编辑空间
+  activeBookId: null,          // 当前正在编辑的书籍 ID
+  books: {},                   // { [bookId]: Book }
+  currentCover: null,          // 当前封面设计结果（供编辑空间引用）
+  editorViewMode: 'page',      // 'page'(翻页) | 'scroll'(瀑布流)
+  editorCurrentChapterIndex: 0, // 编辑空间当前显示的章节索引
 };
 
 // =============================================
-// localStorage 持久化
+// localStorage 持久化（按用户隔离）
 // =============================================
+
+// ★ 获取用户隔离的 localStorage key
+function getStateKey() {
+  const user = getAuthUser();
+  const uid = user ? (user.id || user.phone || user.email || 'anon') : 'anon';
+  return 'weizhua-state-' + uid;
+}
+
+// ★ 获取当前用户的 localStorage key
+function getUserStateKey() {
+  return localStorage.getItem('weizhua-state-active-key');
+}
+
+// ★ 切换用户时，将状态 key 记录下来
+function setUserStateKey(key) {
+  localStorage.setItem('weizhua-state-active-key', key);
+}
+
 function saveState() {
   try {
-    localStorage.setItem('weizhua-state', JSON.stringify({
+    const key = getStateKey();
+    setUserStateKey(key);
+    localStorage.setItem(key, JSON.stringify({
       projects: state.projects,
       materials: state.materials,
       totalWords: state.totalWords,
@@ -1828,6 +2692,12 @@ function saveState() {
       activeProjectByCat: state.activeProjectByCat,
       totalTokensSaved: state.totalTokensSaved,
       enableKB: state.enableKB,
+      // ★ 编辑空间
+      activeBookId: state.activeBookId,
+      books: state.books,
+      currentCover: state.currentCover,
+      editorViewMode: state.editorViewMode,
+      editorCurrentChapterIndex: state.editorCurrentChapterIndex,
     }));
   } catch(e) {
     // localStorage 可能不可用，静默处理
@@ -1836,7 +2706,20 @@ function saveState() {
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem('weizhua-state'));
+    const key = getStateKey();
+    setUserStateKey(key);
+    let saved = JSON.parse(localStorage.getItem(key));
+
+    // ★ 自动迁移：如果用户专属 key 不存在，但旧全局 key 存在，则迁移
+    if (!saved && key !== 'weizhua-state-anon') {
+      const oldData = JSON.parse(localStorage.getItem('weizhua-state'));
+      if (oldData) {
+        localStorage.setItem(key, JSON.stringify(oldData));
+        saved = oldData;
+        console.log('[Migrate] 已自动迁移旧数据到用户隔离存储');
+      }
+    }
+
     if (!saved) return;
 
     if (saved.projects) state.projects = saved.projects;
@@ -1846,6 +2729,13 @@ function loadState() {
     if (saved.totalTokensSaved) state.totalTokensSaved = saved.totalTokensSaved;
     if (saved.enableKB !== undefined) state.enableKB = saved.enableKB;
     if (saved.selectedCat) state.selectedCat = saved.selectedCat;    // ★ 恢复选中的分类
+
+    // ★ 加载编辑空间数据
+    if (saved.activeBookId !== undefined) state.activeBookId = saved.activeBookId;
+    if (saved.books) state.books = saved.books;
+    if (saved.currentCover !== undefined) state.currentCover = saved.currentCover;
+    if (saved.editorViewMode) state.editorViewMode = saved.editorViewMode;
+    if (saved.editorCurrentChapterIndex !== undefined) state.editorCurrentChapterIndex = saved.editorCurrentChapterIndex;
 
     // 新格式优先
     if (saved.projectSessions && saved.activeProjectByCat) {
@@ -2009,24 +2899,7 @@ function renderChatFromHistory() {
       <div class="chat-welcome-desc">
         ${catExpert ? `${catExpert} 专属创作空间，内容独立保存` : '选择上方分类标签，进入专属创作空间'}
       </div>
-      <div class="topic-grid">
-        <div class="topic-card" onclick="setInput('帮我写一个霸总爱上表姐的言情故事，按最流行的套路来写');document.getElementById('user-input').focus();">
-          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
-          <div class="topic-card-body"><div class="topic-card-title">写一篇都市言情故事</div><div class="topic-card-desc">霸总、甜宠、先婚后爱 · 10万字起</div></div>
-        </div>
-        <div class="topic-card" onclick="setInput('帮我写一个科幻短篇，关于AI觉醒的故事');document.getElementById('user-input').focus();">
-          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
-          <div class="topic-card-body"><div class="topic-card-title">AI 觉醒科幻短篇</div><div class="topic-card-desc">近未来设定 · 科技伦理思考</div></div>
-        </div>
-        <div class="topic-card" onclick="setInput('帮我构思一个悬疑推理故事的大纲和核心诡计');document.getElementById('user-input').focus();">
-          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
-          <div class="topic-card-body"><div class="topic-card-title">悬疑推理大纲设计</div><div class="topic-card-desc">密室、连环犯罪 · 本格推理</div></div>
-        </div>
-        <div class="topic-card" onclick="setInput('帮我写一篇武侠小说的开篇，要有精彩的江湖对决');document.getElementById('user-input').focus();">
-          <div class="topic-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/></svg></div>
-          <div class="topic-card-body"><div class="topic-card-title">武侠开篇 · 江湖对决</div><div class="topic-card-desc">仙侠修真 · 儿女情长江湖路</div></div>
-        </div>
-      </div>`;
+      <div class="topic-grid">${renderTopicCards(state.selectedCat)}</div>`;
     // 插入到 toggle bar 之后
     if (toggleBar && toggleBar.parentNode === area) {
       toggleBar.after(div);
@@ -2110,6 +2983,7 @@ function nav(page) {
     projects: ['项目管理', '查看和管理所有创作项目'],
     kb: ['知识库', '各分类知识积累'],
     cover: ['封面设计', 'AI 封面设计师'],
+    editor: ['编辑空间', '书籍编辑与章节管理'],
     publish: ['发布中心', '导出与发布作品'],
     settings: ['系统设置', '系统配置'],
   };
@@ -2138,12 +3012,16 @@ function nav(page) {
     renderProjectsPage();
   }
   // 切换到素材工坊或知识库时刷新数据
-  if (page === 'materials' || page === 'kb') {
+    if (page === 'materials' || page === 'kb') {
     loadKBMaterials().then(() => {
       if (page === 'materials') renderMatList();
       if (page === 'kb') renderKB();
       updateStats();
     });
+  }
+  // 切换到编辑空间时渲染页面
+  if (page === 'editor') {
+    renderEditorPage();
   }
 
   // ★ 移动端：导航后关闭侧边栏
@@ -2340,8 +3218,20 @@ function handleNewProject() {
 
   createNewProject(state.selectedCat, title.trim());
 
-  // 刷新分类标签指示点
-  initCatChips();
+  // 刷新分类标签指示点（不让 initCatChips 的历史恢复逻辑覆盖新建状态）
+  const el = document.getElementById('cat-chips');
+  if (el) {
+    const activeCat = state.selectedCat;
+    el.innerHTML = `<button class="cat-chip${activeCat ? '' : ' active'}" id="chip-all" onclick="setChip(null, this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px;"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09ZM12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09L12 3Z"/></svg>自动匹配</button>` +
+      CATS.map(c => {
+        const pid = state.activeProjectByCat[c.id];
+        const session = pid ? state.projectSessions[pid] : null;
+        const dot = (session && session.history && session.history.length > 0) ? ' <span style="color:var(--accent);font-size:0.7em;">●</span>' : '';
+        const isActive = (c.id === activeCat) ? ' active' : '';
+        return `<button class="cat-chip${isActive}" id="chip-${c.id}" onclick="setChip('${c.id}', this)">${c.icon} ${c.name}${dot}</button>`;
+      }).join('');
+    // ★ 注意：不在此处重新赋值 chatHistory，保留 createNewProject 设置的空状态
+  }
   // 刷新项目管理页面
   renderProjectsPage();
 }
@@ -2530,8 +3420,8 @@ function initCatChips() {
       const isActive = (c.id === activeCat) ? ' active' : '';
       return `<button class="cat-chip${isActive}" id="chip-${c.id}" onclick="setChip('${c.id}', this)">${c.icon} ${c.name}${dot}</button>`;
     }).join('');
-  // ★ 如果恢复的分类有历史项目，恢复会话
-  if (activeCat && state.activeProjectByCat[activeCat]) {
+  // ★ 如果恢复的分类有历史项目，且当前 chatHistory 为空时才恢复（防止覆盖新建状态）
+  if (activeCat && state.activeProjectByCat[activeCat] && state.chatHistory.length === 0) {
     state.currentProjectId = state.activeProjectByCat[activeCat];
     const session = state.projectSessions[state.currentProjectId];
     if (session) {
@@ -2544,6 +3434,7 @@ function initCatChips() {
 function setChip(catId, el) {
   if (state.generating) return; // 创作中不允许切换
   document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  if (!el && catId) el = document.getElementById('chip-' + catId);
   if (el) el.classList.add('active');
   const badge = document.getElementById('topbar-expert');
   if (catId) {
@@ -2725,7 +3616,8 @@ async function callClaudeAPI(messages, catId, intent, thinkId, sendBtn) {
         intent: intent,
         maxTokens: 4096,
         requestId: requestId,
-        enableKB: state.enableKB   // ★ 知识库开关
+        enableKB: state.enableKB,   // ★ 知识库开关
+        userId: (getAuthUser()?.id || getAuthUser()?.phone || ''),  // ★ 用户隔离
       }),
       signal: state.abortController.signal
     });
@@ -3196,9 +4088,8 @@ function renderCatGrid() {
   grid.innerHTML = CATS.map(c => `
     <div class="cat-card" onclick="openCat('${c.id}')">
       <div class="cat-card-count">${10 + Math.floor(Math.random()*20)} 项目</div>
-      <div class="cat-card-icon">${c.icon}</div>
+      <div class="cat-card-icon" style="background:${c.color}22;color:${c.color};"><span style="color:${c.color}">${c.icon}</span></div>
       <div class="cat-card-name">${c.name}</div>
-      <div class="cat-card-expert">${c.expert}</div>
       <div class="cat-card-desc">${c.desc}</div>
       <div class="cat-card-bar" style="background:${c.color};"></div>
     </div>
@@ -3234,9 +4125,8 @@ function renderQuickstart() {
   const show = CATS.slice(0, 6);
   grid.innerHTML = show.map(c => `
     <div class="cat-card" onclick="openCat('${c.id}')">
-      <div class="cat-card-icon">${c.icon}</div>
+      <div class="cat-card-icon" style="background:${c.color}22;color:${c.color};"><span style="color:${c.color}">${c.icon}</span></div>
       <div class="cat-card-name">${c.name}</div>
-      <div class="cat-card-expert">${c.expert}</div>
       <div class="cat-card-desc">${c.desc}</div>
       <div class="cat-card-bar" style="background:${c.color};"></div>
     </div>
@@ -3277,16 +4167,37 @@ function renderRecentProjects() {
 }
 
 function openProject(projectId) {
-  state.currentProjectId = projectId;
   const proj = state.projects.find(p => p.id === projectId);
   if (proj) {
+    // ★ 先把当前项目的 chatHistory 保存回其 session，防止污染目标项目
+    if (state.selectedCat && state.currentProjectId && state.currentProjectId !== projectId) {
+      const cur = state.projectSessions[state.currentProjectId];
+      if (cur) {
+        cur.history = [...state.chatHistory];
+        cur.chapterCount = state.chapterCount;
+      }
+    }
+    // ★ 切换到目标项目：先加载目标项目的 session，再更新 active 映射
+    const targetSession = state.projectSessions[projectId];
+    state.chatHistory = targetSession ? [...(targetSession.history || [])] : [];
+    state.chapterCount = targetSession ? (targetSession.chapterCount || 0) : 0;
+    state.currentProjectId = projectId;
+    state.selectedCat = proj.category;
     // 设置该项目为当前分类的激活项目
     state.activeProjectByCat[proj.category] = projectId;
-    // 切换到创作空间并设置分类
+    state.showHistory = false;
+    // 切换到创作空间
     nav('create');
     setTimeout(() => {
+      // 只更新 chip 高亮 + topbar，不触发 switchCatSession 的 save 逻辑
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
       const chip = document.getElementById('chip-' + proj.category);
-      if (chip) setChip(proj.category, chip);
+      if (chip) chip.classList.add('active');
+      const badge = document.getElementById('topbar-expert');
+      const cat = CATS.find(c => c.id === proj.category);
+      if (badge && cat) badge.innerHTML = `${cat.icon} ${cat.expert} 已就绪`;
+      // 重新渲染聊天区（已正确加载目标项目 history）
+      renderChatFromHistory();
     }, 50);
   }
   saveState();
@@ -3359,11 +4270,226 @@ function deleteProject(projectId) {
 // 发布中心 — 项目连接
 // =============================================
 function updatePublishProjects() {
-  const sel = document.getElementById('pub-project');
+  const sel = document.getElementById('pub-book-select');
   if (!sel) return;
-  sel.innerHTML = state.projects.length === 0
-    ? '<option>-- 请先在创作空间创作内容 --</option>'
-    : state.projects.map(p => `<option value="${p.id}">${p.title} (${p.catName})</option>`).join('');
+
+  const books = Object.values(state.books || {});
+  if (books.length === 0) {
+    sel.innerHTML = '<option value="">-- 请先在编辑空间完成书籍编辑 --</option>';
+  } else {
+    sel.innerHTML = '<option value="">-- 选择要发布的书籍 --</option>' +
+      books.map(b => `<option value="${b.id}">${b.title || '未命名书籍'}（${(b.chapters || []).length} 章 · ${(b.chapters || []).reduce((s, c) => s + (c.wordCount || 0), 0)} 字）${b.published ? ' ✅ 已发布' : ''}</option>`).join('');
+  }
+
+  // 如果当前有 activeBookId，自动选中
+  if (state.activeBookId && state.books[state.activeBookId]) {
+    sel.value = state.activeBookId;
+    onPublishBookChange();
+  }
+}
+
+/** 发布中心 - 选择书籍后更新显示 */
+function onPublishBookChange() {
+  const sel = document.getElementById('pub-book-select');
+  const bookId = sel ? sel.value : '';
+  const book = state.books[bookId];
+
+  const infoEl = document.getElementById('pub-book-info');
+  const chaptersCard = document.getElementById('pub-chapters-card');
+  const shareCard = document.getElementById('pub-share-card');
+
+  if (!book) {
+    if (infoEl) infoEl.style.display = 'none';
+    if (chaptersCard) chaptersCard.style.display = 'none';
+    if (shareCard) shareCard.style.display = 'none';
+    return;
+  }
+
+  // 显示书籍信息
+  if (infoEl) {
+    infoEl.style.display = 'block';
+    const titleEl = document.getElementById('pub-book-title');
+    const statsEl = document.getElementById('pub-book-stats');
+    const statusEl = document.getElementById('pub-book-status');
+
+    if (titleEl) titleEl.textContent = book.title || '未命名书籍';
+    const totalWords = (book.chapters || []).reduce((s, c) => s + (c.wordCount || 0), 0);
+    if (statsEl) statsEl.textContent = `${(book.chapters || []).length} 章 · ${totalWords} 字 · ${book.author || '佚名'}`;
+    if (statusEl) statusEl.innerHTML = book.published
+      ? '<span style="color:var(--accent-green);font-size:0.82rem;">已发布</span>'
+      : '<span style="color:var(--accent-orange);font-size:0.82rem;">未发布</span>';
+  }
+
+  // 显示章节列表
+  if (chaptersCard) {
+    chaptersCard.style.display = 'block';
+    const listEl = document.getElementById('pub-chapters-list');
+    if (listEl) {
+      listEl.innerHTML = (book.chapters || []).map((ch, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.85rem;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ch.title || '第' + (idx + 1) + '章'}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${ch.wordCount || 0} 字</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;color:var(--text-secondary);">
+            <input type="checkbox" ${ch.isFree !== false ? 'checked' : ''} onchange="toggleChapterFree('${bookId}', ${idx}, this.checked)">
+            免费
+          </label>
+        </div>
+      `).join('');
+    }
+  }
+
+  // 显示分享卡
+  if (shareCard) {
+    shareCard.style.display = 'block';
+
+    if (book.published) {
+      document.getElementById('pub-share-content').style.display = 'none';
+      document.getElementById('pub-share-link').style.display = 'block';
+      const urlInput = document.getElementById('pub-share-url');
+      if (urlInput) urlInput.value = window.location.origin + (book.shareUrl || '/read/' + bookId);
+    } else {
+      document.getElementById('pub-share-content').style.display = 'block';
+      document.getElementById('pub-share-link').style.display = 'none';
+    }
+  }
+}
+
+/** 切换章节免费/付费 */
+function toggleChapterFree(bookId, chapterIdx, isFree) {
+  const book = state.books[bookId];
+  if (!book || !book.chapters[chapterIdx]) return;
+
+  book.chapters[chapterIdx].isFree = isFree;
+  book.updateTime = Date.now();
+  saveState();
+}
+
+/** 发布书籍 */
+function publishBook() {
+  const sel = document.getElementById('pub-book-select');
+  const bookId = sel ? sel.value : '';
+  const book = state.books[bookId];
+
+  if (!book) {
+    toast('请先选择要发布的书籍');
+    return;
+  }
+
+  if (!book.chapters || book.chapters.length === 0) {
+    toast('书籍没有章节内容，无法发布');
+    return;
+  }
+
+  // 生成分享链接
+  const userId = getAuthUser()?.id || 'anon';
+  book.published = true;
+  book.publishTime = Date.now();
+  book.shareUrl = '/read/' + bookId + '?uid=' + userId;
+  book.updateTime = Date.now();
+  saveState();
+
+  // 更新 UI
+  onPublishBookChange();
+  toast('发布成功！分享链接已生成');
+}
+
+/** 复制分享链接 */
+function copyShareLink() {
+  const urlInput = document.getElementById('pub-share-url');
+  if (!urlInput) return;
+
+  urlInput.select();
+  try {
+    document.execCommand('copy');
+    toast('链接已复制到剪贴板');
+  } catch (e) {
+    toast('复制失败，请手动复制');
+  }
+}
+
+/** 生成分享海报 */
+function generateSharePoster() {
+  const sel = document.getElementById('pub-book-select');
+  const bookId = sel ? sel.value : '';
+  const book = state.books[bookId];
+  if (!book) return;
+
+  const canvas = document.getElementById('pub-poster-canvas');
+  if (!canvas) return;
+
+  // 设置 Canvas 尺寸
+  const width = 600;
+  const height = 800;
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+
+  // 背景
+  const bg = book.coverImage || 'linear-gradient(160deg, #1a1a1a, #0a0a0a, #f5c518)';
+  if (bg.startsWith('linear-gradient') || bg.startsWith('radial-gradient')) {
+    // 简化渐变背景：使用纯色
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, '#1a1a1a');
+    gradient.addColorStop(0.6, '#0a0a0a');
+    gradient.addColorStop(1, '#f5c518');
+    ctx.fillStyle = gradient;
+  } else {
+    ctx.fillStyle = '#1a1a1a';
+  }
+  ctx.fillRect(0, 0, width, height);
+
+  // 标题
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 36px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(book.title || '未命名书籍', width / 2, 300);
+
+  // 作者
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '20px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(book.author || '佚名', width / 2, 350);
+
+  // 分割线
+  ctx.fillStyle = '#f5c518';
+  ctx.fillRect(width / 2 - 30, 370, 60, 2);
+
+  // 章节数和字数
+  const totalWords = (book.chapters || []).reduce((s, c) => s + (c.wordCount || 0), 0);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(`${(book.chapters || []).length} 章 · ${totalWords} 字`, width / 2, 410);
+
+  // 底部标识
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.font = '14px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText('微爪书 · AI智能出版平台', width / 2, 720);
+
+  // 分享链接
+  if (book.shareUrl) {
+    ctx.fillStyle = '#f5c518';
+    ctx.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('扫码阅读', width / 2, 760);
+  }
+
+  // 显示预览区域
+  const preview = document.getElementById('pub-poster-preview');
+  if (preview) preview.style.display = 'block';
+
+  toast('海报已生成');
+}
+
+/** 下载海报 */
+function downloadPoster() {
+  const canvas = document.getElementById('pub-poster-canvas');
+  if (!canvas) return;
+
+  const link = document.createElement('a');
+  link.download = 'share-poster.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
 }
 
 // =============================================
@@ -3489,6 +4615,7 @@ async function confirmUpload() {
       formData.append('file', file, file.name);
       formData.append('category', catId);
       formData.append('note', note);
+      formData.append('userId', getAuthUser()?.id || getAuthUser()?.phone || '');  // ★ 用户隔离
 
       try {
         const resp = await fetch('/api/kb/upload', {
@@ -3554,7 +4681,8 @@ function formatSize(b) {
 // 从服务器加载知识库素材列表
 async function loadKBMaterials() {
   try {
-    const resp = await fetch('/api/kb/list');
+    const userId = getAuthUser()?.id || getAuthUser()?.phone || '';
+    const resp = await fetch(`/api/kb/list?userId=${encodeURIComponent(userId)}`);
     const data = await resp.json();
     state.kbItems = data.items || [];
     state.materials = data.items.map(i => {
@@ -3612,7 +4740,8 @@ function renderMatList() {
 
 async function deleteMat(id) {
   try {
-    const resp = await fetch('/api/kb/item/' + id, { method: 'DELETE' });
+    const userId = getAuthUser()?.id || getAuthUser()?.phone || '';
+    const resp = await fetch(`/api/kb/item/${id}?userId=${encodeURIComponent(userId)}`, { method: 'DELETE' });
     if (resp.ok) {
       toast('素材已删除');
       await loadKBMaterials();
@@ -3698,10 +4827,13 @@ function genCover() {
     `linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #e0b015 100%)`,
   ];
 
+  // ★ 存储封面方案供选择
+  const coverDesigns = coverBgs.map((bg, i) => ({ ...meta, bg, title, style, desc, index: i }));
+
   grid.innerHTML = designs.map((d, i) => {
     const cat = CATS.find(c => c.id === catId);
     return `
-      <div class="cover-card" onclick="toast('方案 ${i+1} 已选中')">
+      <div class="cover-card" onclick="selectCoverDesign(${i})">
         <div class="cover-generated" style="background: ${coverBgs[i]};">
           <div style="position:absolute;top:10px;right:10px;"><img src="logo.jpg" style="width:24px;height:24px;border-radius:50%;border:1px solid rgba(245,197,24,0.5);" /></div>
           <div style="font-size:0.7rem;color:rgba(255,255,255,0.5);margin-bottom:8px;letter-spacing:0.1em;">${cat ? cat.name.toUpperCase() : ''}</div>
@@ -3714,7 +4846,29 @@ function genCover() {
     `;
   }).join('');
 
+  // ★ 保存到全局供 selectCoverDesign 引用
+  window._coverDesigns = coverDesigns;
+
   toast('已生成 3 套封面方案，点击选择');
+}
+
+/** T11 - 选择封面设计方案 */
+function selectCoverDesign(index) {
+  const designs = window._coverDesigns;
+  if (!designs || !designs[index]) return;
+
+  const selected = designs[index];
+  state.currentCover = selected;
+  saveState();
+
+  // 如果当前有活跃的书籍，也更新其封面
+  if (state.activeBookId && state.books[state.activeBookId]) {
+    state.books[state.activeBookId].coverImage = selected.bg;
+    state.books[state.activeBookId].updateTime = Date.now();
+    saveState();
+  }
+
+  toast('封面方案已选中');
 }
 
 // =============================================
@@ -3724,6 +4878,661 @@ function exportFmt(fmt) {
   const fmtNames = { docx:'Word文档', pdf:'PDF', epub:'电子书', txt:'纯文本' };
   toast(`正在导出 ${fmtNames[fmt] || fmt}...`);
   setTimeout(() => toast(`${fmtNames[fmt]} 导出完成`), 1500);
+}
+
+// =============================================
+// 编辑空间核心功能
+// =============================================
+
+/**
+ * T06 - 导入对话内容到编辑空间
+ * 收集 history → POST /api/filter-content → 创建 Book 对象 → 进入编辑空间
+ */
+async function importToEditor(projectId) {
+  const pid = projectId || state.currentProjectId;
+  if (!pid) {
+    toast('请先选择或创建一个项目');
+    return;
+  }
+
+  const session = state.projectSessions[pid];
+  if (!session || !session.history || session.history.length === 0) {
+    toast('当前项目没有对话内容，请先在创作空间与 AI 对话');
+    return;
+  }
+
+  // 过滤出有意义的对话（排除空消息）
+  const validHistory = session.history.filter(m => m.content && m.content.trim());
+  if (validHistory.length === 0) {
+    toast('对话内容为空，无法导入');
+    return;
+  }
+
+  // 显示加载状态
+  const btn = document.getElementById('import-editor-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 正在分析...';
+  }
+  toast('正在分析对话内容，请稍候...');
+
+  try {
+    const userId = getAuthUser()?.id || 'anon';
+    const resp = await fetch('/api/filter-content', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        projectId: pid,
+        userId: userId,
+        history: validHistory,
+      }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || `服务器错误 ${resp.status}`);
+    }
+
+    const result = await resp.json();
+    if (!result.success) {
+      throw new Error('内容分析失败');
+    }
+
+    // 创建 Book 对象
+    const project = state.projects.find(p => p.id === pid) || {};
+    const bookId = 'book_' + Date.now();
+    const book = {
+      id: bookId,
+      title: result.bookMeta?.suggestedTitle || project.title || '未命名书籍',
+      author: getAuthUser()?.nickname || getAuthUser()?.phone || '佚名',
+      description: result.bookMeta?.suggestedDescription || '',
+      coverImage: state.currentCover || null,
+      createTime: Date.now(),
+      updateTime: Date.now(),
+      chapters: (result.chapters || []).map((ch, idx) => ({
+        id: ch.id || ('ch_' + Date.now() + '_' + idx),
+        order: idx,
+        title: ch.title || `第${idx + 1}章`,
+        content: ch.content || '',
+        wordCount: ch.wordCount || (ch.content || '').replace(/\s/g, '').length,
+        type: 'novel',
+        isFree: true,
+        createTime: Date.now(),
+        updateTime: Date.now(),
+      })),
+      sourceProjectId: pid,
+      sourceCategory: session.category || null,
+      published: false,
+      publishTime: null,
+      shareUrl: null,
+    };
+
+    // 存入 state
+    state.books[bookId] = book;
+    state.activeBookId = bookId;
+    saveState();
+
+    toast(`导入成功！共提取 ${book.chapters.length} 个章节，共 ${result.stats?.totalNovelWords || 0} 字`);
+
+    // 进入编辑空间
+    nav('editor');
+  } catch (err) {
+    console.error('[importToEditor] 错误:', err);
+    toast('导入失败：' + err.message);
+  } finally {
+    // 恢复按钮状态
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>导入编辑空间';
+    }
+  }
+}
+
+// =============================================
+// 编辑空间渲染逻辑
+// =============================================
+
+/** 渲染编辑空间主页面 */
+function renderEditorPage() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) {
+    const titleEl = document.getElementById('editor-book-title');
+    if (titleEl) titleEl.textContent = '未选择书籍';
+
+    // 显示空状态提示
+    const container = document.getElementById('editor-pages-container');
+    if (container) {
+      container.innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:0.88rem;">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.2;margin-bottom:16px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <div>暂无书籍</div>
+          <div style="margin-top:8px;font-size:0.78rem;">在创作空间点击「导入编辑空间」开始</div>
+          <button class="btn btn-ghost" style="margin-top:16px;" onclick="nav('create')">前往创作空间</button>
+        </div>`;
+    }
+    // 隐藏封面页
+    const coverPage = document.getElementById('editor-page-cover');
+    if (coverPage) coverPage.classList.remove('active');
+
+    // 清空字数统计
+    const statsEl = document.getElementById('editor-stats');
+    if (statsEl) statsEl.textContent = '';
+
+    return;
+  }
+
+  const book = state.books[bookId];
+
+  // 更新顶部标题
+  const titleEl = document.getElementById('editor-book-title');
+  if (titleEl) titleEl.textContent = book.title || '未命名书籍';
+
+  // 渲染封面页
+  renderCoverPage(book);
+
+  // 渲染章节页
+  renderChapterPages(book);
+
+  // 更新翻页导航
+  updatePageNav();
+
+  // 更新字数统计
+  updateEditorStats(book);
+
+  // 显示当前章节
+  showChapterPage(state.editorCurrentChapterIndex);
+}
+
+/** 更新编辑空间字数统计 */
+function updateEditorStats(book) {
+  const statsEl = document.getElementById('editor-stats');
+  if (!statsEl) return;
+
+  if (!book) {
+    const bookId = state.activeBookId;
+    if (!bookId || !state.books[bookId]) return;
+    book = state.books[bookId];
+  }
+
+  const totalWords = (book.chapters || []).reduce((s, c) => s + (c.wordCount || 0), 0);
+  const chapterCount = (book.chapters || []).length;
+  statsEl.textContent = `共 ${chapterCount} 章 · ${totalWords} 字`;
+}
+
+/** 渲染封面页 */
+function renderCoverPage(book) {
+  const coverImageEl = document.getElementById('editor-cover-image');
+  if (!coverImageEl) return;
+
+  if (book.coverImage) {
+    // 判断是 CSS 渐变还是图片 URL
+    if (book.coverImage.startsWith('linear-gradient') || book.coverImage.startsWith('radial-gradient')) {
+      // CSS 渐变背景
+      const cover = state.currentCover || {};
+      const cat = cover.style || '';
+      coverImageEl.innerHTML = `
+        <div style="width:100%;height:100%;background:${book.coverImage};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;">
+          <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:6px;letter-spacing:0.1em;">${cat.toUpperCase()}</div>
+          <div style="font-size:1.2rem;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.5);text-align:center;line-height:1.4;">${book.title || '未命名书籍'}</div>
+          <div style="width:40px;height:2px;background:var(--accent);margin:10px auto;"></div>
+          <div style="font-size:0.75rem;color:rgba(255,255,255,0.6);">${book.author || '佚名'}</div>
+        </div>`;
+    } else {
+      // 图片 URL
+      coverImageEl.innerHTML = `<img src="${book.coverImage}" alt="封面">`;
+    }
+  } else {
+    coverImageEl.innerHTML = `
+      <div class="cover-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <div style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);">暂无封面</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px;" onclick="nav('cover')">去设计封面</button>
+      </div>`;
+  }
+
+  // 填充元信息
+  const titleEl = document.getElementById('editor-cover-title');
+  const authorEl = document.getElementById('editor-cover-author');
+  const descEl = document.getElementById('editor-cover-desc');
+
+  if (titleEl) titleEl.textContent = book.title || '未命名书籍';
+  if (authorEl) authorEl.textContent = book.author || '佚名';
+  if (descEl) descEl.textContent = book.description || '';
+}
+
+/** HTML 转义 */
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+/** 渲染所有章节页 */
+function renderChapterPages(book) {
+  const container = document.getElementById('editor-pages-container');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  (book.chapters || []).forEach((ch, idx) => {
+    const page = document.createElement('div');
+    page.className = 'editor-chapter-page' + (idx === state.editorCurrentChapterIndex ? ' active' : '');
+    page.dataset.chapterId = ch.id;
+    page.dataset.chapterIdx = idx;
+
+    const escapedTitle = (ch.title || `第${idx + 1}章`).replace(/"/g, '&quot;');
+    const escapedContent = (ch.content || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    page.innerHTML = `
+      <div class="chapter-header">
+        <input class="chapter-title-input" value="${escapedTitle}" onchange="updateChapterTitle(${idx}, this.value)" placeholder="章节标题">
+      </div>
+      <div class="chapter-content" contenteditable="true" oninput="onChapterContentChange(${idx}, this)" data-chapter-idx="${idx}">${escapedContent}</div>
+      <div class="chapter-word-count">字数：${ch.wordCount || 0} 字</div>
+    `;
+
+    container.appendChild(page);
+  });
+}
+
+/** 更新翻页导航指示器 */
+function updatePageNav() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  const totalPages = 1 + (book.chapters || []).length;
+  const currentIdx = state.editorCurrentChapterIndex;
+
+  const indicator = document.getElementById('page-nav-indicator');
+  if (!indicator) return;
+
+  let html = '';
+  // 封面页
+  html += `<span class="page-nav-page-num ${currentIdx === -1 ? 'active' : ''}" onclick="showChapterPage(-1)">封面</span>`;
+
+  // 章节页
+  (book.chapters || []).forEach((ch, idx) => {
+    html += `<span class="page-nav-page-num ${currentIdx === idx ? 'active' : ''}" onclick="showChapterPage(${idx})">${idx + 1}</span>`;
+  });
+
+  indicator.innerHTML = html;
+
+  // 更新按钮状态
+  const prevBtn = document.getElementById('page-prev-btn');
+  const nextBtn = document.getElementById('page-next-btn');
+  if (prevBtn) prevBtn.disabled = (currentIdx <= -1);
+  if (nextBtn) nextBtn.disabled = (currentIdx >= (book.chapters || []).length - 1);
+}
+
+/** 显示指定章节页面 */
+function showChapterPage(idx) {
+  state.editorCurrentChapterIndex = idx;
+  saveState();
+
+  // 隐藏所有页面
+  document.querySelectorAll('.editor-page, .editor-chapter-page').forEach(el => el.classList.remove('active'));
+
+  if (idx === -1) {
+    // 显示封面页
+    const coverPage = document.getElementById('editor-page-cover');
+    if (coverPage) coverPage.classList.add('active');
+  } else {
+    // 显示对应章节页
+    const pages = document.querySelectorAll('.editor-chapter-page');
+    if (pages[idx]) pages[idx].classList.add('active');
+  }
+
+  updatePageNav();
+}
+
+/** 翻页导航 */
+function navigateChapter(dir) {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  const totalChapters = (book.chapters || []).length;
+  let newIdx = state.editorCurrentChapterIndex + dir;
+
+  // 允许导航到封面页（idx = -1）
+  if (newIdx < -1) newIdx = -1;
+  if (newIdx >= totalChapters) newIdx = totalChapters - 1;
+  if (newIdx < -1) return; // 没有章节时不能导航
+
+  showChapterPage(newIdx);
+}
+
+/** 更新章节标题 */
+function updateChapterTitle(idx, title) {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  if (book.chapters[idx]) {
+    book.chapters[idx].title = title;
+    book.chapters[idx].updateTime = Date.now();
+    book.updateTime = Date.now();
+    saveState();
+  }
+}
+
+/** 章节内容变化处理 */
+function onChapterContentChange(idx, el) {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  if (book.chapters[idx]) {
+    const content = el.innerText || el.textContent || '';
+    book.chapters[idx].content = content;
+    book.chapters[idx].wordCount = content.replace(/\s/g, '').length;
+    book.chapters[idx].updateTime = Date.now();
+    book.updateTime = Date.now();
+
+    // 更新字数显示
+    const wordCountEl = el.parentElement.querySelector('.chapter-word-count');
+    if (wordCountEl) {
+      wordCountEl.textContent = `字数：${book.chapters[idx].wordCount} 字`;
+    }
+
+    // 自动保存（防抖）
+    autoSaveEditor();
+  }
+}
+
+/** 更新书籍元信息 */
+function updateBookMeta(field, value) {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  if (field === 'title') {
+    book.title = value;
+    const titleEl = document.getElementById('editor-book-title');
+    if (titleEl) titleEl.textContent = value;
+  } else if (field === 'author') {
+    book.author = value;
+  } else if (field === 'description') {
+    book.description = value;
+  }
+  book.updateTime = Date.now();
+  saveState();
+}
+
+// =============================================
+// 章节 CRUD 操作
+// =============================================
+
+/** 添加新章节 */
+function addChapter() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) {
+    toast('请先导入或创建书籍');
+    return;
+  }
+
+  const book = state.books[bookId];
+  const newIdx = (book.chapters || []).length;
+
+  book.chapters.push({
+    id: 'ch_' + Date.now(),
+    order: newIdx,
+    title: `第${newIdx + 1}章`,
+    content: '',
+    wordCount: 0,
+    type: 'novel',
+    isFree: true,
+    createTime: Date.now(),
+    updateTime: Date.now(),
+  });
+
+  book.updateTime = Date.now();
+  saveState();
+
+  // 重新渲染
+  renderChapterPages(book);
+  updatePageNav();
+  showChapterPage(newIdx);
+
+  toast('已添加新章节');
+}
+
+/** 删除当前章节 */
+function deleteCurrentChapter() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  const idx = state.editorCurrentChapterIndex;
+
+  if (idx < 0 || idx >= (book.chapters || []).length) {
+    toast('当前不在章节页面');
+    return;
+  }
+
+  if (!confirm(`确定要删除章节「${book.chapters[idx].title}」吗？`)) return;
+
+  book.chapters.splice(idx, 1);
+
+  // 更新 order
+  book.chapters.forEach((ch, i) => { ch.order = i; });
+
+  book.updateTime = Date.now();
+  saveState();
+
+  // 调整当前索引
+  if (state.editorCurrentChapterIndex >= (book.chapters || []).length) {
+    state.editorCurrentChapterIndex = Math.max(-1, (book.chapters || []).length - 1);
+  }
+
+  // 重新渲染
+  renderEditorPage();
+
+  toast('章节已删除');
+}
+
+/** 移动章节（上移 dir=-1，下移 dir=1）*/
+function moveChapter(dir) {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  const idx = state.editorCurrentChapterIndex;
+
+  if (idx < 0 || idx >= (book.chapters || []).length) return;
+
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= (book.chapters || []).length) {
+    toast(dir < 0 ? '已经是第一章' : '已经是最后一章');
+    return;
+  }
+
+  // 交换章节
+  const temp = book.chapters[idx];
+  book.chapters[idx] = book.chapters[newIdx];
+  book.chapters[newIdx] = temp;
+
+  // 更新 order
+  book.chapters.forEach((ch, i) => { ch.order = i; });
+
+  state.editorCurrentChapterIndex = newIdx;
+  book.updateTime = Date.now();
+  saveState();
+
+  // 重新渲染
+  renderEditorPage();
+
+  toast(dir < 0 ? '章节已上移' : '章节已下移');
+}
+
+/** 合并章节（将当前章节与下一章合并）*/
+function mergeChapters() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  const idx = state.editorCurrentChapterIndex;
+
+  if (idx < 0 || idx >= (book.chapters || []).length - 1) {
+    toast('只能合并有下一章的章节');
+    return;
+  }
+
+  if (!confirm(`确定要将「${book.chapters[idx].title}」与下一章合并吗？`)) return;
+
+  // 合并内容
+  book.chapters[idx].content += '\n\n' + book.chapters[idx + 1].content;
+  book.chapters[idx].wordCount = book.chapters[idx].content.replace(/\s/g, '').length;
+  book.chapters[idx].title = book.chapters[idx].title.replace(/第\d+章.*/, `第${idx + 1}章（合并）`);
+  book.chapters[idx].updateTime = Date.now();
+
+  // 删除下一章
+  book.chapters.splice(idx + 1, 1);
+
+  // 更新 order
+  book.chapters.forEach((ch, i) => { ch.order = i; });
+
+  book.updateTime = Date.now();
+  saveState();
+
+  // 重新渲染
+  renderEditorPage();
+
+  toast('章节已合并');
+}
+
+/** 拆分章节（在当前光标位置拆分为两章）*/
+function splitChapter() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) return;
+
+  const book = state.books[bookId];
+  const idx = state.editorCurrentChapterIndex;
+
+  if (idx < 0 || idx >= (book.chapters || []).length) return;
+
+  const ch = book.chapters[idx];
+  const content = ch.content || '';
+
+  if (content.length < 100) {
+    toast('章节内容太短，无法拆分');
+    return;
+  }
+
+  // 在中间位置拆分
+  const splitPos = Math.floor(content.length / 2);
+  const part1 = content.slice(0, splitPos).trim();
+  const part2 = content.slice(splitPos).trim();
+
+  // 更新当前章节
+  ch.content = part1;
+  ch.wordCount = part1.replace(/\s/g, '').length;
+  ch.updateTime = Date.now();
+
+  // 插入新章节
+  const newCh = {
+    id: 'ch_' + Date.now(),
+    order: idx + 1,
+    title: `第${idx + 2}章`,
+    content: part2,
+    wordCount: part2.replace(/\s/g, '').length,
+    type: 'novel',
+    isFree: true,
+    createTime: Date.now(),
+    updateTime: Date.now(),
+  };
+
+  book.chapters.splice(idx + 1, 0, newCh);
+
+  // 更新 order
+  book.chapters.forEach((c, i) => { c.order = i; });
+
+  book.updateTime = Date.now();
+  saveState();
+
+  // 重新渲染
+  renderEditorPage();
+
+  toast('章节已拆分');
+}
+
+// =============================================
+// 自动保存（防抖）
+// =============================================
+
+let autoSaveTimer = null;
+function autoSaveEditor() {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    saveState();
+    console.log('[Editor] 自动保存完成');
+  }, 800); // 800ms 防抖
+}
+
+// =============================================
+// 预览模式
+// =============================================
+
+let previewOpen = false;
+
+function openPreviewMode() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) {
+    toast('请先选择书籍');
+    return;
+  }
+
+  const book = state.books[bookId];
+  if (!book.chapters || book.chapters.length === 0) {
+    toast('当前书籍没有章节内容');
+    return;
+  }
+
+  previewOpen = true;
+
+  // 创建预览遮罩
+  const overlay = document.createElement('div');
+  overlay.className = 'preview-overlay';
+  overlay.id = 'preview-overlay';
+
+  let chaptersHtml = '';
+  (book.chapters || []).forEach((ch, idx) => {
+    const chTitle = escapeHtml(ch.title || ('第' + (idx + 1) + '章'));
+    const chContent = (ch.content || '').replace(/\n/g, '<br>');
+    chaptersHtml += `
+      <div class="preview-chapter">
+        <div class="preview-chapter-title">${chTitle}</div>
+        <div class="preview-chapter-content">${chContent}</div>
+      </div>
+    `;
+  });
+
+  overlay.innerHTML = `
+    <div class="preview-header">
+      <div class="preview-title">${escapeHtml(book.title || '未命名书籍')} — 预览</div>
+      <button class="preview-close-btn" onclick="closePreviewMode()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        关闭预览
+      </button>
+    </div>
+    <div class="preview-content">
+      <div class="preview-book">
+        ${chaptersHtml}
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+}
+
+function closePreviewMode() {
+  previewOpen = false;
+  const overlay = document.getElementById('preview-overlay');
+  if (overlay) overlay.remove();
 }
 
 // =============================================
@@ -3829,7 +5638,7 @@ async function handleSendCode() {
     if (data.code === 0) {
       // 开发环境：显示验证码
       if (data.data && data.data.dev_code) {
-        devCodeEl.textContent = `🔧 开发验证码：${data.data.dev_code}`;
+        devCodeEl.textContent = `开发验证码：${data.data.dev_code}`;
         devBanner.classList.add('show');
       }
       // 倒计时
@@ -3858,6 +5667,61 @@ async function handleSendCode() {
     btn.disabled = false;
     btn.textContent = '发送验证码';
   }
+}
+
+// ★ 清除当前用户的所有数据（localStorage 层面）
+function clearUserState() {
+  try {
+    const oldKey = getUserStateKey();
+    if (oldKey) localStorage.removeItem(oldKey);
+    localStorage.removeItem('weizhua-state-active-key');
+  } catch(e) {}
+}
+
+// ★ 重新加载当前用户的状态
+async function reloadStateForUser() {
+  // 重置 state 到默认值
+  resetState();
+  // 加载该用户的持久化数据
+  loadState();
+  // 重新加载素材列表
+  await loadKBMaterials();
+  // 刷新全部 UI
+  renderQuickstart();
+  renderCatGrid();
+  initCatChips();
+  const topicGridStatic = document.getElementById('topic-grid-static');
+  if (topicGridStatic) topicGridStatic.innerHTML = renderTopicCards(state.selectedCat);
+  renderKB();
+  updateStats();
+  renderRecentProjects();
+  renderMatList();
+  updatePublishProjects();
+  // 重置聊天区
+  renderChatFromHistory();
+  // 重置项目相关
+  document.getElementById('view-dashboard').classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const dashPage = document.getElementById('page-dashboard');
+  if (dashPage) dashPage.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const dashNav = document.querySelector('.nav-item[onclick*="dashboard"]');
+  if (dashNav) dashNav.classList.add('active');
+}
+
+function resetState() {
+  state.projects = [];
+  state.materials = [];
+  state.totalWords = 0;
+  state.currentProjectId = null;
+  state.selectedCat = '';
+  state.catSessions = {};
+  state.projectSessions = {};
+  state.activeProjectByCat = {};
+  state.chatHistory = [];
+  state.totalTokensSaved = 0;
+  state.enableKB = true;
+  state.pendingFiles = [];
 }
 
 // 填入开发验证码
@@ -3897,9 +5761,14 @@ async function handleLogin() {
     const data = await res.json();
 
     if (data.code === 0 && data.data) {
+      // ★ 先清除旧用户的 state
+      clearUserState();
+      // 保存新用户的认证信息
       saveAuth(data.data.token, data.data.user);
       hideLoginPanel();
       updateAuthUI();
+      // ★ 加载新用户的隔离数据
+      reloadStateForUser();
       toast('✅ 登录成功！欢迎回来');
     } else {
       errorEl.textContent = data.message || '验证码错误或已过期';
@@ -3917,9 +5786,13 @@ async function handleLogin() {
 // 退出登录
 function handleLogout() {
   if (confirm('确定要退出登录吗？')) {
+    // ★ 清除当前用户的持久化状态
+    clearUserState();
     clearAuth();
     updateAuthUI();
-    toast('👋 已退出登录');
+    // ★ 重置页面到匿名状态
+    reloadStateForUser();
+    toast('已退出登录，本地数据已清除');
   }
 }
 
@@ -3977,6 +5850,9 @@ async function init() {
   renderQuickstart();
   renderCatGrid();
   initCatChips();
+  // 初始化静态话题卡片
+  const topicGridStatic = document.getElementById('topic-grid-static');
+  if (topicGridStatic) topicGridStatic.innerHTML = renderTopicCards(state.selectedCat);
   renderKB();
   updateStats();
   renderRecentProjects();
@@ -4017,7 +5893,7 @@ document.addEventListener('DOMContentLoaded', init);
 
       <!-- 开发环境验证码提示 -->
       <div class="login-dev-banner" id="login-dev-banner">
-        <span class="dev-code-text" id="login-dev-code">🔧 验证码：------</span>
+        <span class="dev-code-text" id="login-dev-code">验证码：------</span>
         <button type="button" class="dev-fill-btn" onclick="fillDevCode()">填入</button>
       </div>
 

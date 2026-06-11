@@ -79,10 +79,11 @@ const cacheStore = new Map();
 // 活跃请求追踪（用于取消生成）
 const activeRequests = new Map(); // requestId -> { abort: false, res }
 
-function cacheKey(category, intent, content, enableKB) {
+function cacheKey(category, intent, content, enableKB, userId) {
   const hash = crypto.createHash('md5').update(String(content).slice(0, 200)).digest('hex');
   const kbFlag = enableKB !== false ? '1' : '0';
-  return `${category || 'default'}:${intent || 'none'}:kb${kbFlag}:${hash}`;
+  const uid = userId || 'anon';
+  return `${uid}:${category || 'default'}:${intent || 'none'}:kb${kbFlag}:${hash}`;
 }
 
 function cacheGet(key) {
@@ -430,10 +431,14 @@ async function generateKBSummary(text, filename, category) {
  * - 新旧数据兼容：无 styleProfile 的旧素材降级处理
  * - 最多注入 3 条风格画像
  */
-function getSmartKBContext(category, userQuery, enableKB) {
+function getSmartKBContext(category, userQuery, enableKB, userId) {
   if (!enableKB || !category) return '';
 
-  const index = readKBIndex();
+  let index = readKBIndex();
+  // ★ 按用户隔离
+  if (userId && userId !== 'anon') {
+    index = index.filter(i => !i.userId || i.userId === userId || i.userId === 'anon');
+  }
   const items = index.filter(i => i.category === category);
   if (items.length === 0) return '';
 
@@ -504,7 +509,20 @@ function getSmartKBContext(category, userQuery, enableKB) {
 
 // 旧版兼容（保持向后兼容，供未升级的调用方使用）
 function getKBContext(category) {
-  return getSmartKBContext(category, '', true);
+  return getSmartKBContext(category, '', true, 'anon');
+}
+
+// ==================== 用户隔离辅助 ====================
+
+/**
+ * 从请求中提取 userId
+ * 优先级：body.userId > query.userId > header x-user-id > 'anon'
+ */
+function getUserId(req) {
+  if (req.body && req.body.userId) return String(req.body.userId);
+  if (req.query && req.query.userId) return String(req.query.userId);
+  if (req.headers && req.headers['x-user-id']) return String(req.headers['x-user-id']);
+  return 'anon';
 }
 
 // ==================== 工具函数 ====================
@@ -535,19 +553,25 @@ function wrapStyleLockInUserMessage(messages, category) {
   const catName = catNames[category];
   if (!catName) return messages;
 
-  // 找到最后一条 user message 并包裹（极简短格式，避免被 Claude 忽略）
+  // 找到最后一条 user message，包裹 Genre 标签；仅在含有跨类型关键词时追加翻译提示
+  const crossKeywords = ['霸总', '总裁', '办公室', '公司', '职场', '现代职业', '西装', '都市恋情'];
   const modified = messages.map(m => ({ ...m }));
   for (let i = modified.length - 1; i >= 0; i--) {
     if (modified[i].role === 'user') {
       const original = modified[i].content;
-      modified[i].content = `[Genre: ${catName}] ${original}\n(Note: my prompt keywords like "霸总/总裁/办公室" describe character dynamics, not literal setting. Translate to ${catName} world.)`;
+      const hasCrossKeyword = crossKeywords.some(kw => original.includes(kw));
+      if (hasCrossKeyword) {
+        modified[i].content = `[Genre: ${catName}] ${original}\n(Note: my prompt keywords like "霸总/总裁/办公室" describe character dynamics, not literal setting. Translate to ${catName} world.)`;
+      } else {
+        modified[i].content = `[Genre: ${catName}] ${original}`;
+      }
       break;
     }
   }
   return modified;
 }
 
-function buildSystemPrompt(category, intent) {
+function buildSystemPrompt(category, intent, messages) {
   let systemPrompt = '你是一位经验丰富的图书创作助手，擅长各类文学创作。请根据用户的需求，创作高质量的文字内容。';
 
   const expert = getPrompt(category);
@@ -558,7 +582,7 @@ function buildSystemPrompt(category, intent) {
     // ★★★ 风格锁定：用最短、最强制格式注入到 system prompt 最前面 ★★★
     const styleRules = {
       wuxia:    'FORBIDDEN: 办公室, 总裁, 公司, 都市, 西装, 手机, 现代职业. MUST: 江湖, 门派, 武功, 古代. EMOTIONAL CORE ONLY: keep relationship dynamics, discard modern setting.',
-      romance:  'FORBIDDEN: 纯动作, 无情感描写的战斗. MUST: 以感情线为核心, 侧重人物心理和情感发展.',
+      romance:  'FORBIDDEN: 纯动作, 无情感描写的战斗, 强行改变用户设定的世界观. MUST: 保留用户指定的世界背景(仙侠/古代/现代等), 以感情线为核心, 侧重人物心理和情感发展. 言情是一种叙事风格, 不是一种世界观 —— 仙侠世界的言情依然是仙侠背景, 只是以爱情为主线.',
       scifi:    'FORBIDDEN: 修仙, 魔法, 内力, 传统武功. MUST: 科技, 未来, 科幻设定.',
       history:  'FORBIDDEN: 手机, 电脑, 现代物品. MUST: 中国古代历史背景.',
       mystery:  'FORBIDDEN: 无推理结构的故事. MUST: 悬疑结构和推理元素.',
@@ -569,7 +593,17 @@ function buildSystemPrompt(category, intent) {
     };
     const rule = styleRules[category] || '';
     const catName = expert.name;
-    const styleLock = `<CRITICAL_OVERRIDE> YOU ARE A ${catName.toUpperCase()}. ${rule} User prompt keywords like "霸总/总裁/办公室/公司" are NOT literal - they describe character dynamics (powerful, dominant) and relationships. You MUST translate them into ${catName} equivalents. </CRITICAL_OVERRIDE>\n\n`;
+
+    // ★ 仅在用户消息中确实包含跨类型关键词时，才追加翻译提示
+    const lastUserMsg = getLastUserMessage(messages);
+    const crossKeywords = new Set(['霸总', '总裁', '办公室', '公司', '职场', '现代职业', '西装', '都市恋情']);
+    const hasCrossKeyword = lastUserMsg && crossKeywords.has(lastUserMsg) ? false : 
+      Array.from(crossKeywords).some(kw => lastUserMsg && lastUserMsg.includes(kw));
+
+    let styleLock = `<CRITICAL_OVERRIDE> YOU ARE A ${catName.toUpperCase()}. ${rule} </CRITICAL_OVERRIDE>\n\n`;
+    if (hasCrossKeyword) {
+      styleLock = `<CRITICAL_OVERRIDE> YOU ARE A ${catName.toUpperCase()}. ${rule} The user's prompt contains keywords like "霸总/总裁/办公室/公司" — these describe character dynamics (powerful, dominant) and relationships, NOT literal modern office settings. You MUST translate them into ${catName} world equivalents while preserving the emotional core. </CRITICAL_OVERRIDE>\n\n`;
+    }
 
     systemPrompt = styleLock + systemPrompt;
   } else if (category) {
@@ -752,7 +786,8 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // ============ 路径 2：缓存检查 ============
-    const cKey = cacheKey(category, intent, lastUserMsg, enableKB);
+    const userId = getUserId(req);
+    const cKey = cacheKey(category, intent, lastUserMsg, enableKB, userId);
     const cached = cacheGet(cKey);
 
     if (cached) {
@@ -780,9 +815,9 @@ app.post('/api/chat', async (req, res) => {
     // ============ 路径 3：调用 Claude API（非流式，手动分块输出） ============
     console.log(`[Router] 🤖 路由到 Claude API — category=${category || 'default'}, intent=${intent || 'none'}`);
 
-    let systemPrompt = buildSystemPrompt(category || null, intent || null);
+    let systemPrompt = buildSystemPrompt(category || null, intent || null, rawMessages);
     // 🆕 智能知识库注入（用 enableKB 开关控制，默认开启）
-    const kbContext = getSmartKBContext(category, lastUserMsg, enableKB !== false);
+    const kbContext = getSmartKBContext(category, lastUserMsg, enableKB !== false, userId);
     if (kbContext) {
       systemPrompt += kbContext;
       console.log(`[KB] ✅ 智能注入: ${category}, ${kbContext.length} 字符`);
@@ -950,7 +985,8 @@ app.post('/api/generate', async (req, res) => {
     }
 
     // ============ 路径 2：缓存 ============
-    const cKey = cacheKey(category, intent, lastUserMsg, enableKB);
+    const userId = getUserId(req);
+    const cKey = cacheKey(category, intent, lastUserMsg, enableKB, userId);
     const cached = cacheGet(cKey);
 
     if (cached) {
@@ -964,9 +1000,9 @@ app.post('/api/generate', async (req, res) => {
     }
 
     // ============ 路径 3：Claude API ============
-    let systemPrompt = buildSystemPrompt(category || null, intent || null);
+    let systemPrompt = buildSystemPrompt(category || null, intent || null, rawMessages);
     // 🆕 智能知识库注入（用 enableKB 开关控制，默认开启）
-    const kbContext = getSmartKBContext(category, lastUserMsg, enableKB !== false);
+    const kbContext = getSmartKBContext(category, lastUserMsg, enableKB !== false, userId);
     if (kbContext) {
       systemPrompt += kbContext;
       console.log(`[KB] ✅ 智能注入: ${category}, ${kbContext.length} 字符`);
@@ -1067,11 +1103,13 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
 
     // 更新索引
     const index = readKBIndex();
+    const userId = getUserId(req);
     const item = {
       id,
       filename: originalname,
       category: category || '',
       note: note || '',
+      userId: userId || 'anon',              // ★ 用户隔离
       fileSize: req.file.size,
       textLength: textContent.length,
       styleProfile: styleProfile || null,   // ★ 新增：风格元数据
@@ -1097,7 +1135,12 @@ app.post('/api/kb/upload', upload.single('file'), async (req, res) => {
 app.get('/api/kb/list', (req, res) => {
   try {
     const { category } = req.query;
+    const userId = getUserId(req);
     let index = readKBIndex();
+    // ★ 按用户隔离
+    if (userId && userId !== 'anon') {
+      index = index.filter(i => !i.userId || i.userId === userId || i.userId === 'anon');
+    }
     if (category) {
       index = index.filter(i => i.category === category);
     }
@@ -1112,10 +1155,15 @@ app.get('/api/kb/list', (req, res) => {
  */
 app.get('/api/kb/item/:id', (req, res) => {
   try {
+    const userId = getUserId(req);
     const index = readKBIndex();
     const item = index.find(i => i.id === req.params.id);
     if (!item) {
       return res.status(404).json({ error: '素材不存在' });
+    }
+    // ★ 用户隔离：只有素材所有者可以查看详情
+    if (item.userId && item.userId !== 'anon' && userId !== 'anon' && item.userId !== userId) {
+      return res.status(403).json({ error: '无权访问此素材' });
     }
 
     const textPath = path.join(KB_DIR, `${item.id}.txt`);
@@ -1135,6 +1183,7 @@ app.get('/api/kb/item/:id', (req, res) => {
  */
 app.delete('/api/kb/item/:id', (req, res) => {
   try {
+    const userId = getUserId(req);
     const index = readKBIndex();
     const idx = index.findIndex(i => i.id === req.params.id);
     if (idx === -1) {
@@ -1142,6 +1191,10 @@ app.delete('/api/kb/item/:id', (req, res) => {
     }
 
     const item = index[idx];
+    // ★ 用户隔离：只有素材所有者可以删除
+    if (item.userId && item.userId !== 'anon' && userId !== 'anon' && item.userId !== userId) {
+      return res.status(403).json({ error: '无权删除此素材' });
+    }
 
     // 删除原始文件和提取文本
     const textPath = path.join(KB_DIR, `${item.id}.txt`);
@@ -1175,7 +1228,12 @@ app.post('/api/kb/relevance', async (req, res) => {
       return res.json({ success: true, scores: [] });
     }
 
-    const index = readKBIndex();
+    const userId = getUserId(req);
+    let index = readKBIndex();
+    // ★ 按用户隔离
+    if (userId && userId !== 'anon') {
+      index = index.filter(i => !i.userId || i.userId === userId || i.userId === 'anon');
+    }
     const items = index.filter(i => i.category === category && i.styleProfile);
     if (items.length === 0) {
       return res.json({ success: true, scores: [] });
@@ -1211,7 +1269,12 @@ app.post('/api/kb/relevance', async (req, res) => {
  */
 app.get('/api/kb/stats', (req, res) => {
   try {
-    const index = readKBIndex();
+    const userId = getUserId(req);
+    let index = readKBIndex();
+    // ★ 按用户隔离
+    if (userId && userId !== 'anon') {
+      index = index.filter(i => !i.userId || i.userId === userId || i.userId === 'anon');
+    }
     const styled = index.filter(i => i.styleProfile);
     const byCategory = {};
     index.forEach(i => {
@@ -1269,6 +1332,153 @@ app.post('/api/cancel', (req, res) => {
   } catch (err) {
     console.error('[Cancel] 错误:', err.message);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// ==================== 内容筛选 API ====================
+
+/**
+ * POST /api/filter-content - 分析对话内容，提取小说章节
+ *
+ * 请求体：{ projectId, userId, history: [{role, content}] }
+ * 响应：{ success, chapters: [{id, order, title, content, type, wordCount}], stats, bookMeta }
+ */
+app.post('/api/filter-content', async (req, res) => {
+  try {
+    const { projectId, userId, history } = req.body;
+
+    if (!projectId || !history || !Array.isArray(history)) {
+      return res.status(400).json({ error: '缺少必要参数：projectId 和 history 数组' });
+    }
+
+    if (history.length === 0) {
+      return res.json({
+        success: true,
+        chapters: [],
+        stats: { totalMessages: 0, novelChapters: 0, totalNovelWords: 0, filteredMessages: 0, removedMessages: 0 },
+        bookMeta: { suggestedTitle: '', suggestedDescription: '' }
+      });
+    }
+
+    console.log(`[Filter] 开始分析项目 ${projectId}，共 ${history.length} 条消息`);
+
+    // 构建对话文本供 Claude 分析
+    const conversationText = history.map(msg =>
+      `${msg.role === 'user' ? '用户' : 'AI'}：${msg.content}`
+    ).join('\n\n---\n\n');
+
+    // 构建 System Prompt
+    const systemPrompt = `你是一个专业的小说内容提取助手。你的任务是分析用户与 AI 的对话记录，提取其中的小说正文内容，并按合理方式拆分为章节。
+
+## 标注规则
+1. novel（小说正文）：AI 生成的小说故事内容、情节、描写、对话等
+2. chat（调教对话）：用户对 AI 的指令、要求、调整建议等
+3. junk（无关内容）：闲聊、错误输出、重复内容等
+
+## 章节拆分优先级
+1. 【最高优先级】识别明确的章节标记（如"第X章"、"第X回"、"Chapter X"等），严格按标记拆分
+2. 【中等优先级】在故事情节的自然转折处拆分（换场、时间跳跃、POV 切换等）
+3. 【兜底】按 2000-4000 字/章均分，尽量在段落边界处切分
+
+## 输出要求
+你必须严格按照以下 JSON 格式输出，不要输出任何其他内容：
+
+\`\`\`json
+{
+  "chapters": [
+    {
+      "title": "第1章 · 章节标题（格式：第N章 · 两句话概括）",
+      "content": "章节正文内容（纯文本，保留原格式）",
+      "type": "novel",
+      "wordCount": 0
+    }
+  ],
+  "stats": {
+    "totalMessages": 0,
+    "novelChapters": 0,
+    "totalNovelWords": 0,
+    "filteredMessages": 0,
+    "removedMessages": 0
+  },
+  "bookMeta": {
+    "suggestedTitle": "建议书名",
+    "suggestedDescription": "建议简介（50-100字）"
+  }
+}
+\`\`\`
+
+## 重要提示
+- content 字段必须包含完整的正文内容，不要删减
+- wordCount 是章节正文的字数（中文字数）
+- 如果原文没有明确章节标记，由你根据内容智能拆分并生成章节标题
+- 非小说内容（指令、调教、闲聊）不要单独成章，直接忽略即可
+- 确保输出的 JSON 格式合法，可以被 JSON.parse() 解析`;
+
+    const client = getAnthropicClient();
+
+    console.log(`[Filter] 调用 Claude 分析内容...`);
+
+    const msg = await client.messages.create({
+      model: CLAUDE_MODEL,
+      max_tokens: 8192,
+      system: systemPrompt,
+      messages: [
+        { role: 'user', content: `请分析以下对话记录，提取小说正文并拆分为章节：\n\n${conversationText}` }
+      ],
+    });
+
+    const responseText = msg.content
+      .filter(c => c.type === 'text')
+      .map(c => c.text)
+      .join('');
+
+    console.log(`[Filter] Claude 返回内容长度: ${responseText.length}`);
+
+    // 解析 JSON 响应
+    let result;
+    try {
+      const jsonMatch = responseText.match(/```json\n?([\s\S]*?)\n?```/) || responseText.match(/(\{[\s\S]*\})/);
+      const jsonStr = jsonMatch ? (jsonMatch[1] || jsonMatch[1]) : responseText;
+      result = JSON.parse(jsonStr.trim());
+    } catch (e) {
+      console.error('[Filter] 解析 Claude 响应失败:', e.message);
+      console.error('[Filter] 原始响应:', responseText.slice(0, 500));
+      return res.status(500).json({ error: 'AI 分析结果解析失败，请重试' });
+    }
+
+    // 格式化章节数据
+    const chapters = (result.chapters || []).map((ch, idx) => ({
+      id: 'ch_' + Date.now() + '_' + idx,
+      order: idx,
+      title: ch.title || `第${idx + 1}章`,
+      content: ch.content || '',
+      type: 'novel',
+      wordCount: (ch.content || '').replace(/\s/g, '').length,
+    }));
+
+    const response = {
+      success: true,
+      chapters,
+      stats: result.stats || {
+        totalMessages: history.length,
+        novelChapters: chapters.length,
+        totalNovelWords: chapters.reduce((sum, ch) => sum + ch.wordCount, 0),
+        filteredMessages: 0,
+        removedMessages: 0,
+      },
+      bookMeta: result.bookMeta || {
+        suggestedTitle: '',
+        suggestedDescription: '',
+      },
+    };
+
+    console.log(`[Filter] 分析完成：提取 ${chapters.length} 个章节，共 ${response.stats.totalNovelWords} 字`);
+
+    res.json(response);
+
+  } catch (err) {
+    console.error('[Filter] 错误:', err.message);
+    res.status(500).json({ error: err.message || '内容分析失败' });
   }
 });
 
