@@ -16,20 +16,33 @@
 require('dotenv').config({ path: __dirname + '/.env' });
 
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
 const Anthropic = require('@anthropic-ai/sdk');
 const { getPrompt, listCategories, getIntentInstruction } = require('./prompts');
 
+// 🔧 BUGFIX 2026-06-13: 合并认证系统到主服务器（原认证服务在端口3000，跨域被安全组拦截）
+const jwt = require('jsonwebtoken');
+const Database = require('better-sqlite3');
+
 // ==================== 配置 ====================
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-20250514';
 const DEFAULT_MAX_TOKENS = 4096;
-const MAX_TOKENS_LIMIT = 8192;
+const MAX_TOKENS_LIMIT = 16384;
 const CACHE_TTL_MS = (parseInt(process.env.CACHE_TTL_MINUTES || '30', 10)) * 60 * 1000;
 const LOCAL_THRESHOLD = parseInt(process.env.LOCAL_THRESHOLD_CHARS || '30', 10);
+
+// 🔧 BUGFIX 2026-06-13: 认证系统配置（原端口3000的认证服务合并到3001）
+const AUTH_JWT_SECRET = process.env.JWT_USER_SECRET || 'dev-user-secret-weizhuashu';
+const AUTH_JWT_EXPIRES = '7d';
+const AUTH_CODE_TTL = 5 * 60 * 1000;    // 验证码 5 分钟过期
+const AUTH_CODE_COOLDOWN = 60 * 1000;    // 60 秒冷却
+const AUTH_CODE_LENGTH = 6;              // 6 位验证码
+const AUTH_DB_PATH = process.env.AUTH_DB_PATH || path.join(__dirname, 'data', 'auth.db');
 
 // ==================== 初始化 ====================
 
@@ -40,6 +53,195 @@ app.use(express.json({ limit: '2mb' }));
 
 // 静态文件服务 — 支持通过 http://localhost:3001 直接访问前端页面
 app.use(express.static(path.join(__dirname, '..')));
+// 🔧 管理后台静态文件 — 支持 /admin/login.html 等路径直接访问
+app.use('/admin', express.static(path.join(__dirname, '..', 'public', 'admin')));
+app.use('/css', express.static(path.join(__dirname, '..', 'public', 'css')));
+app.use('/js', express.static(path.join(__dirname, '..', 'public', 'js')));
+
+// ==================== 🔧 BUGFIX 2026-06-13: 认证系统初始化 ====================
+// 初始化认证 SQLite 数据库
+const authDbDir = path.dirname(AUTH_DB_PATH);
+if (!fs.existsSync(authDbDir)) {
+  fs.mkdirSync(authDbDir, { recursive: true });
+}
+const authDb = new Database(AUTH_DB_PATH);
+authDb.pragma('journal_mode = WAL');
+authDb.pragma('foreign_keys = ON');
+authDb.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    phone         TEXT UNIQUE,
+    email         TEXT UNIQUE,
+    status        TEXT NOT NULL DEFAULT 'active',
+    created_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    updated_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    CHECK (phone IS NOT NULL OR email IS NOT NULL)
+  );
+  CREATE TABLE IF NOT EXISTS login_logs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id       INTEGER NOT NULL,
+    login_type    TEXT NOT NULL,
+    login_value   TEXT NOT NULL,
+    ip_address    TEXT,
+    user_agent    TEXT,
+    created_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+  CREATE TABLE IF NOT EXISTS admins (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'admin',
+    created_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    updated_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+
+  -- 🔧 QUOTA 2026-06-13: 系统设置表（用于配额管理）
+  CREATE TABLE IF NOT EXISTS system_settings (
+    key         TEXT PRIMARY KEY,
+    value       TEXT NOT NULL,
+    updated_at  TEXT DEFAULT (datetime('now', 'localtime'))
+  );
+`);
+console.log(`[Auth] 认证数据库已初始化: ${AUTH_DB_PATH}`);
+
+// 🔧 QUOTA 2026-06-13: users 表新增 generation_count 字段（兼容已存在的列）
+try {
+  authDb.exec(`ALTER TABLE users ADD COLUMN generation_count INTEGER DEFAULT 0`);
+  console.log(`[Auth] users 表已新增 generation_count 字段`);
+} catch (e) {
+  // 列已存在会报错，忽略
+  if (!e.message.includes('duplicate column name')) {
+    console.log(`[Auth] generation_count 字段已存在或无需添加`);
+  }
+}
+
+// 🔧 QUOTA 2026-06-13: 初始化系统设置默认值
+const defaultSettings = [
+  { key: 'quota_enabled', value: 'true' },
+  { key: 'quota_limit', value: '3' },
+];
+for (const setting of defaultSettings) {
+  const existing = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get(setting.key);
+  if (!existing) {
+    authDb.prepare('INSERT INTO system_settings (key, value) VALUES (?, ?)').run(setting.key, setting.value);
+    console.log(`[Quota] 初始化系统设置: ${setting.key} = ${setting.value}`);
+  }
+}
+
+// 🔧 管理员种子数据
+const bcrypt = require('bcryptjs');
+const adminRow = authDb.prepare('SELECT id FROM admins WHERE username = ?').get('admin');
+if (!adminRow) {
+  authDb.prepare('INSERT INTO admins (username, password_hash, role) VALUES (?, ?, ?)').run('admin', bcrypt.hashSync('admin123', 10), 'admin');
+  console.log('[Auth] 默认管理员已创建: admin / admin123');
+}
+const superRow = authDb.prepare('SELECT id FROM admins WHERE username = ?').get('huyuzhiboy');
+if (!superRow) {
+  authDb.prepare('INSERT INTO admins (username, password_hash, role) VALUES (?, ?, ?)').run('huyuzhiboy', bcrypt.hashSync('Hu820402703', 10), 'superadmin');
+  console.log('[Auth] 超级管理员已创建: huyuzhiboy / Hu820402703');
+}
+
+// 验证码内存存储：key = "phone:138xxx" 或 "email:a@b.com"
+const codeStore = new Map();
+// 每分钟清理过期验证码
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, val] of codeStore) {
+    if (now - val.createdAt > AUTH_CODE_TTL) {
+      codeStore.delete(key);
+    }
+  }
+}, 60 * 1000);
+
+/**
+ * 生成6位数字验证码
+ * @returns {string}
+ */
+function generateAuthCode() {
+  let code = '';
+  for (let i = 0; i < AUTH_CODE_LENGTH; i++) {
+    code += Math.floor(Math.random() * 10).toString();
+  }
+  return code;
+}
+
+/**
+ * 创建验证码（含冷却和每日上限检查）
+ * @param {string} type - "phone" | "email"
+ * @param {string} value - 手机号或邮箱
+ * @returns {{code: string|null, error: number|null, message: string|null}}
+ */
+function createAuthCode(type, value) {
+  const key = `${type}:${value}`;
+  const now = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  const existing = codeStore.get(key);
+
+  // 检查冷却
+  if (existing && now - existing.createdAt < AUTH_CODE_COOLDOWN) {
+    const remainSec = Math.ceil((AUTH_CODE_COOLDOWN - (now - existing.createdAt)) / 1000);
+    return { code: null, error: 42901, message: `验证码冷却中，请${remainSec}秒后再试` };
+  }
+
+  // 检查每日上限
+  let dailyCount = 0;
+  if (existing && existing.dailyDate === today) {
+    dailyCount = existing.dailyCount;
+  }
+  if (dailyCount >= 10) {
+    return { code: null, error: 42902, message: '今日发送次数达上限' };
+  }
+
+  // 生成新验证码
+  const code = generateAuthCode();
+  codeStore.set(key, {
+    code,
+    createdAt: now,
+    verifyCount: 0,
+    dailyCount: dailyCount + 1,
+    dailyDate: today,
+  });
+
+  return { code, error: null, message: null };
+}
+
+/**
+ * 校验验证码
+ * @param {string} type
+ * @param {string} value
+ * @param {string} inputCode
+ * @returns {{valid: boolean, error: number|null, message: string|null}}
+ */
+function verifyAuthCode(type, value, inputCode) {
+  const key = `${type}:${value}`;
+  const now = Date.now();
+  const record = codeStore.get(key);
+
+  if (!record) {
+    return { valid: false, error: 40001, message: '验证码错误' };
+  }
+
+  if (now - record.createdAt > AUTH_CODE_TTL) {
+    codeStore.delete(key);
+    return { valid: false, error: 40002, message: '验证码已过期' };
+  }
+
+  if (record.verifyCount >= 5) {
+    codeStore.delete(key);
+    return { valid: false, error: 40001, message: '验证码错误' };
+  }
+
+  record.verifyCount += 1;
+
+  if (record.code !== inputCode) {
+    return { valid: false, error: 40001, message: '验证码错误' };
+  }
+
+  // 校验成功，删除验证码
+  codeStore.delete(key);
+  return { valid: true, error: null, message: null };
+}
 
 // ==================== Anthropic 客户端 ====================
 
@@ -61,6 +263,12 @@ function getAnthropicClient() {
       clientOpts.baseURL = baseURL;
       console.log(`[Claude] Base URL: ${baseURL}`);
     }
+
+    // Cloudflare WAF 会拦截 Anthropic SDK 默认 User-Agent
+    // 使用常见浏览器 UA 绕过
+    clientOpts.defaultHeaders = {
+      'User-Agent': 'Mozilla/5.0 (compatible; weizhuashu/1.0)'
+    };
 
     anthropic = new Anthropic(clientOpts);
     console.log(`[Claude] 客户端初始化完成，模型: ${CLAUDE_MODEL}`);
@@ -281,7 +489,7 @@ app.use((req, res, next) => {
 const KB_DIR = path.join(__dirname, 'knowledge-base');
 const KB_INDEX = path.join(KB_DIR, 'index.json');
 const multer = require('multer');
-const fs = require('fs');
+// fs 已在文件顶部引入
 
 // 确保知识库目录存在
 if (!fs.existsSync(KB_DIR)) {
@@ -527,6 +735,80 @@ function getUserId(req) {
 
 // ==================== 工具函数 ====================
 
+/**
+ * 🔧 QUOTA 2026-06-13: 配额检查函数
+ * 从 JWT 中提取用户身份，检查是否超过生成限额
+ * @param {object} req - Express 请求对象
+ * @returns {{passed: boolean, error?: string, used?: number, limit?: number, enabled?: boolean}}
+ */
+function checkQuota(req) {
+  // 读取系统设置
+  const quotaEnabled = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get('quota_enabled');
+  const quotaLimit = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get('quota_limit');
+  
+  const enabled = quotaEnabled ? quotaEnabled.value === 'true' : true;
+  const limit = quotaLimit ? parseInt(quotaLimit.value, 10) : 3;
+  
+  // 如果配额未启用，直接放行
+  if (!enabled) {
+    return { passed: true, enabled: false, limit };
+  }
+  
+  // 提取 JWT token
+  const authHeader = req.headers['authorization'] || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  
+  // 如果没有 token，说明用户未登录（前端会拦截，但后端也需处理）
+  if (!token) {
+    // 未登录用户不放行（前端应已拦截，但保险起见返回 false）
+    return { passed: false, error: '未登录', enabled: true, limit };
+  }
+  
+  let decoded = null;
+  try {
+    decoded = jwt.verify(token, AUTH_JWT_SECRET);
+  } catch (err) {
+    return { passed: false, error: 'Token无效或已过期', enabled: true, limit };
+  }
+  
+  // 检查是否为管理员（管理员不受限额）
+  if (decoded.type === 'admin') {
+    return { passed: true, enabled: true, limit };
+  }
+  
+  // 普通用户：检查 generation_count
+  const userId = decoded.user_id;
+  const user = authDb.prepare('SELECT generation_count FROM users WHERE id = ?').get(userId);
+  
+  if (!user) {
+    return { passed: false, error: '用户不存在', enabled: true, limit };
+  }
+  
+  const used = user.generation_count || 0;
+  
+  if (used >= limit) {
+    return { 
+      passed: false, 
+      error: `您的体验额度已用完，如需继续使用请联系管理员 微信：Markyu93`, 
+      used, 
+      limit, 
+      enabled: true 
+    };
+  }
+  
+  return { passed: true, used, limit, enabled: true };
+}
+
+/**
+ * 🔧 QUOTA 2026-06-13: 递增用户的生成计数
+ * @param {number} userId - 用户ID
+ */
+function incrementQuotaCount(userId) {
+  authDb.prepare('UPDATE users SET generation_count = COALESCE(generation_count, 0) + 1 WHERE id = ?').run(userId);
+  const user = authDb.prepare('SELECT generation_count FROM users WHERE id = ?').get(userId);
+  console.log(`[Quota] 用户 ${userId} 生成计数 +1，当前: ${user.generation_count}`);
+}
+
 function buildMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) {
     throw new Error('messages 必须是非空数组');
@@ -641,6 +923,463 @@ function getLastUserMessage(messages) {
 }
 
 // ==================== 路由 ====================
+
+// ==================== 🔧 BUGFIX 2026-06-13: 认证 API 路由 ====================
+// 原认证服务在端口3000，跨域被安全组拦截；现在合并到3001主服务器
+
+/**
+ * POST /api/auth/send-code - 发送验证码
+ * 🔧 BUGFIX 2026-06-13: 生产环境也返回 dev_code（尚未接入真实短信服务）
+ */
+app.post('/api/auth/send-code', (req, res) => {
+  try {
+    const { type, value } = req.body || {};
+
+    // 参数校验
+    if (!type || !['phone', 'email'].includes(type)) {
+      return res.status(400).json({ code: 40001, data: null, message: 'type 必须为 phone 或 email' });
+    }
+    if (!value) {
+      return res.status(400).json({ code: 40001, data: null, message: 'value 不能为空' });
+    }
+
+    // 格式校验
+    if (type === 'phone' && !/^1[3-9]\d{9}$/.test(value)) {
+      return res.status(400).json({ code: 40001, data: null, message: '手机号格式不正确' });
+    }
+    if (type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return res.status(400).json({ code: 40001, data: null, message: '邮箱格式不正确' });
+    }
+
+    // 创建验证码
+    const result = createAuthCode(type, value);
+    if (result.error) {
+      return res.status(429).json({ code: result.error, data: null, message: result.message });
+    }
+
+    // 🔧 BUGFIX 2026-06-13: 生产模式也返回 dev_code（尚未接入真实短信/邮件服务）
+    console.log(`[Auth] 验证码已生成: ${type}=${value}, code=${result.code}`);
+    res.json({
+      code: 0,
+      data: { dev_code: result.code },
+      message: '验证码已发送',
+    });
+  } catch (err) {
+    console.error('[Auth] send-code 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '验证码发送失败' });
+  }
+});
+
+/**
+ * POST /api/auth/verify-code - 验证码校验 → 登录/注册
+ */
+app.post('/api/auth/verify-code', (req, res) => {
+  try {
+    const { type, value, code } = req.body || {};
+
+    // 参数校验
+    if (!type || !['phone', 'email'].includes(type)) {
+      return res.status(400).json({ code: 40001, data: null, message: 'type 必须为 phone 或 email' });
+    }
+    if (!value) {
+      return res.status(400).json({ code: 40001, data: null, message: 'value 不能为空' });
+    }
+    if (!code || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ code: 40001, data: null, message: '验证码为6位数字' });
+    }
+
+    // 校验验证码
+    const verifyResult = verifyAuthCode(type, value, code);
+    if (!verifyResult.valid) {
+      return res.status(400).json({ code: verifyResult.error, data: null, message: verifyResult.message });
+    }
+
+    // 查找或创建用户
+    let user = null;
+    let isNewUser = false;
+
+    if (type === 'phone') {
+      user = authDb.prepare('SELECT * FROM users WHERE phone = ?').get(value);
+    } else {
+      user = authDb.prepare('SELECT * FROM users WHERE email = ?').get(value);
+    }
+
+    if (!user) {
+      // 自动注册
+      const insertStmt = authDb.prepare('INSERT INTO users (phone, email) VALUES (?, ?)');
+      const info = insertStmt.run(type === 'phone' ? value : null, type === 'email' ? value : null);
+      user = authDb.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+      isNewUser = true;
+      console.log(`[Auth] 新用户注册: ${type}=${value}, id=${user.id}`);
+    }
+
+    // 检查状态
+    if (user.status === 'disabled') {
+      return res.status(403).json({ code: 40301, data: null, message: '账号已被禁用' });
+    }
+
+    // 记录登录日志
+    authDb.prepare(
+      'INSERT INTO login_logs (user_id, login_type, login_value, ip_address, user_agent) VALUES (?, ?, ?, ?, ?)'
+    ).run(user.id, type, value, req.ip || null, req.headers['user-agent'] || null);
+
+    // 生成 JWT
+    const token = jwt.sign(
+      { user_id: user.id, type: 'user' },
+      AUTH_JWT_SECRET,
+      { expiresIn: AUTH_JWT_EXPIRES }
+    );
+
+    console.log(`[Auth] 用户登录成功: id=${user.id}, ${type}=${value}, new=${isNewUser}`);
+    res.json({
+      code: 0,
+      data: {
+        token,
+        user: {
+          id: user.id,
+          phone: user.phone,
+          email: user.email,
+          status: user.status,
+        },
+        is_new_user: isNewUser,
+      },
+      message: '登录成功',
+    });
+  } catch (err) {
+    console.error('[Auth] verify-code 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '登录失败' });
+  }
+});
+
+/**
+ * GET /api/auth/me - 获取当前用户信息（需 JWT 认证）
+ */
+app.get('/api/auth/me', (req, res) => {
+  try {
+    const authHeader = req.headers['authorization'] || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+
+    if (!token) {
+      return res.status(401).json({ code: 40101, data: null, message: '未登录' });
+    }
+
+    let decoded = null;
+    try {
+      decoded = jwt.verify(token, AUTH_JWT_SECRET);
+    } catch (err) {
+      return res.status(401).json({ code: 40101, data: null, message: '登录已过期，请重新登录' });
+    }
+
+    const user = authDb.prepare('SELECT * FROM users WHERE id = ?').get(decoded.user_id);
+    if (!user) {
+      return res.status(404).json({ code: 40401, data: null, message: '用户不存在' });
+    }
+    if (user.status === 'disabled') {
+      return res.status(403).json({ code: 40301, data: null, message: '账号已被禁用' });
+    }
+
+    res.json({
+      code: 0,
+      data: {
+        id: user.id,
+        phone: user.phone,
+        email: user.email,
+        status: user.status,
+        created_at: user.created_at,
+      },
+      message: 'ok',
+    });
+  } catch (err) {
+    console.error('[Auth] /me 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '服务器内部错误' });
+  }
+});
+
+/**
+ * 🔧 QUOTA 2026-06-13: 获取用户配额信息
+ * GET /api/auth/quota - 需 JWT 认证
+ */
+app.get('/api/auth/quota', (req, res) => {
+  try {
+    const authHeader = req.headers['authorization'] || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+
+    if (!token) {
+      return res.status(401).json({ code: 40101, data: null, message: '未登录' });
+    }
+
+    let decoded = null;
+    try {
+      decoded = jwt.verify(token, AUTH_JWT_SECRET);
+    } catch (err) {
+      return res.status(401).json({ code: 40102, data: null, message: 'Token无效或已过期' });
+    }
+
+    // 读取系统设置
+    const quotaEnabled = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get('quota_enabled');
+    const quotaLimit = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get('quota_limit');
+    
+    const enabled = quotaEnabled ? quotaEnabled.value === 'true' : true;
+    const limit = quotaLimit ? parseInt(quotaLimit.value, 10) : 3;
+
+    // 如果是管理员，不受限额
+    if (decoded.type === 'admin') {
+      return res.json({
+        code: 0,
+        data: {
+          used: 0,
+          limit: limit,
+          enabled: enabled,
+          isAdmin: true,
+        },
+        message: 'ok',
+      });
+    }
+
+    // 普通用户：读取 generation_count
+    const user = authDb.prepare('SELECT generation_count FROM users WHERE id = ?').get(decoded.user_id);
+    const used = user ? (user.generation_count || 0) : 0;
+
+    res.json({
+      code: 0,
+      data: {
+        used: used,
+        limit: limit,
+        enabled: enabled,
+        isAdmin: false,
+      },
+      message: 'ok',
+    });
+  } catch (err) {
+    console.error('[Auth] /quota 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '服务器内部错误' });
+  }
+});
+
+// ==================== 🔧 管理后台 API 路由 ====================
+
+const ADMIN_JWT_SECRET = process.env.JWT_ADMIN_SECRET || 'dev-admin-secret-weizhuashu';
+const ADMIN_JWT_EXPIRES = '24h';
+
+// 管理员 JWT 校验中间件
+function adminAuthMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) return res.status(401).json({ code: 40101, data: null, message: '未提供Token' });
+  try {
+    const decoded = jwt.verify(token, ADMIN_JWT_SECRET);
+    if (decoded.type !== 'admin') return res.status(401).json({ code: 40102, data: null, message: 'Token无效' });
+    req.admin = { admin_id: decoded.admin_id };
+    next();
+  } catch (err) {
+    return res.status(401).json({ code: 40102, data: null, message: 'Token无效或已过期' });
+  }
+}
+
+// 手机号脱敏
+function maskPhone(phone) {
+  if (!phone || phone.length < 7) return phone;
+  return phone.slice(0, 3) + '****' + phone.slice(-4);
+}
+// 邮箱脱敏
+function maskEmail(email) {
+  if (!email) return email;
+  const [local, domain] = email.split('@');
+  if (!domain) return email;
+  return local.charAt(0) + '***@' + domain;
+}
+
+/**
+ * POST /api/admin/login - 管理员登录
+ */
+app.post('/api/admin/login', (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    if (!username || !password) {
+      return res.status(400).json({ code: 40001, data: null, message: '用户名和密码不能为空' });
+    }
+    const admin = authDb.prepare('SELECT id, username, password_hash, role FROM admins WHERE username = ?').get(username);
+    if (!admin || !bcrypt.compareSync(password, admin.password_hash)) {
+      return res.status(401).json({ code: 40102, data: null, message: '用户名或密码错误' });
+    }
+    const token = jwt.sign({ admin_id: admin.id, type: 'admin', role: admin.role }, ADMIN_JWT_SECRET, { expiresIn: ADMIN_JWT_EXPIRES });
+    console.log(`[Admin] 管理员登录: ${username}`);
+    res.json({ code: 0, data: { token, admin: { id: admin.id, username: admin.username, role: admin.role } }, message: '登录成功' });
+  } catch (err) {
+    console.error('[Admin] login 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '登录失败' });
+  }
+});
+
+// 以下管理路由需 JWT 校验
+app.use('/api/admin', adminAuthMiddleware);
+
+/**
+ * GET /api/admin/users - 用户列表
+ */
+app.get('/api/admin/users', (req, res) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize, 10) || 20));
+    const offset = (page - 1) * pageSize;
+    const { keyword, status } = req.query;
+
+    let where = 'WHERE 1=1';
+    const params = [];
+    if (keyword) { where += ' AND (phone LIKE ? OR email LIKE ?)'; params.push(`%${keyword}%`, `%${keyword}%`); }
+    if (status) { where += ' AND status = ?'; params.push(status); }
+
+    const total = authDb.prepare(`SELECT COUNT(*) as count FROM users ${where}`).get(...params).count;
+    const list = authDb.prepare(`SELECT * FROM users ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`).all(...params, pageSize, offset);
+    list.forEach(u => { if (u.phone) u.phone = maskPhone(u.phone); if (u.email) u.email = maskEmail(u.email); });
+
+    res.json({ code: 0, data: { list, total, page, pageSize }, message: 'ok' });
+  } catch (err) {
+    console.error('[Admin] users 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '查询失败' });
+  }
+});
+
+/**
+ * GET /api/admin/users/:id - 用户详情
+ */
+app.get('/api/admin/users/:id', (req, res) => {
+  try {
+    const user = authDb.prepare('SELECT * FROM users WHERE id = ?').get(parseInt(req.params.id, 10));
+    if (!user) return res.status(404).json({ code: 40401, data: null, message: '用户不存在' });
+    if (user.phone) user.phone = maskPhone(user.phone);
+    if (user.email) user.email = maskEmail(user.email);
+    res.json({ code: 0, data: user, message: 'ok' });
+  } catch (err) {
+    console.error('[Admin] user detail 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '查询失败' });
+  }
+});
+
+/**
+ * PUT /api/admin/users/:id/status - 变更用户状态
+ */
+app.put('/api/admin/users/:id/status', (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const { status } = req.body || {};
+    if (!['active', 'disabled'].includes(status)) {
+      return res.status(400).json({ code: 40001, data: null, message: 'status 必须为 active 或 disabled' });
+    }
+    const user = authDb.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    if (!user) return res.status(404).json({ code: 40401, data: null, message: '用户不存在' });
+    authDb.prepare("UPDATE users SET status = ?, updated_at = datetime('now', 'localtime') WHERE id = ?").run(status, userId);
+    const updated = authDb.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    if (updated.phone) updated.phone = maskPhone(updated.phone);
+    if (updated.email) updated.email = maskEmail(updated.email);
+    res.json({ code: 0, data: updated, message: '状态更新成功' });
+  } catch (err) {
+    console.error('[Admin] update status 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '操作失败' });
+  }
+});
+
+/**
+ * GET /api/admin/users/:id/logs - 用户登录日志
+ */
+app.get('/api/admin/users/:id/logs', (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize, 10) || 20));
+    const offset = (page - 1) * pageSize;
+    const total = authDb.prepare('SELECT COUNT(*) as count FROM login_logs WHERE user_id = ?').get(userId).count;
+    const list = authDb.prepare('SELECT * FROM login_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?').all(userId, pageSize, offset);
+    list.forEach(log => { if (log.login_type === 'phone') log.login_value = maskPhone(log.login_value); else if (log.login_type === 'email') log.login_value = maskEmail(log.login_value); });
+    res.json({ code: 0, data: { list, total }, message: 'ok' });
+  } catch (err) {
+    console.error('[Admin] user logs 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '查询失败' });
+  }
+});
+
+/**
+ * 🔧 QUOTA 2026-06-13: 获取配额设置
+ * GET /api/admin/quota-settings
+ */
+app.get('/api/admin/quota-settings', (req, res) => {
+  try {
+    const quotaEnabled = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get('quota_enabled');
+    const quotaLimit = authDb.prepare('SELECT value FROM system_settings WHERE key = ?').get('quota_limit');
+    
+    res.json({
+      code: 0,
+      data: {
+        enabled: quotaEnabled ? quotaEnabled.value === 'true' : true,
+        limit: quotaLimit ? parseInt(quotaLimit.value, 10) : 3,
+      },
+      message: 'ok',
+    });
+  } catch (err) {
+    console.error('[Admin] quota-settings GET 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '查询失败' });
+  }
+});
+
+/**
+ * 🔧 QUOTA 2026-06-13: 更新配额设置
+ * PUT /api/admin/quota-settings
+ */
+app.put('/api/admin/quota-settings', (req, res) => {
+  try {
+    const { enabled, limit } = req.body || {};
+    
+    if (enabled !== undefined) {
+      const enabledStr = enabled === true ? 'true' : 'false';
+      // 先检查是否存在，然后决定 INSERT 或 UPDATE
+      const existing = authDb.prepare('SELECT key FROM system_settings WHERE key = ?').get('quota_enabled');
+      if (existing) {
+        authDb.prepare("UPDATE system_settings SET value = ?, updated_at = datetime('now', 'localtime') WHERE key = ?").run(enabledStr, 'quota_enabled');
+      } else {
+        authDb.prepare("INSERT INTO system_settings (key, value, updated_at) VALUES (?, ?, datetime('now', 'localtime'))").run('quota_enabled', enabledStr);
+      }
+    }
+    
+    if (limit !== undefined) {
+      const limitNum = Math.max(1, parseInt(limit, 10) || 3);
+      const existing = authDb.prepare('SELECT key FROM system_settings WHERE key = ?').get('quota_limit');
+      if (existing) {
+        authDb.prepare("UPDATE system_settings SET value = ?, updated_at = datetime('now', 'localtime') WHERE key = ?").run(String(limitNum), 'quota_limit');
+      } else {
+        authDb.prepare("INSERT INTO system_settings (key, value, updated_at) VALUES (?, ?, datetime('now', 'localtime'))").run('quota_limit', String(limitNum));
+      }
+    }
+    
+    console.log(`[Admin] 配额设置已更新: enabled=${enabled}, limit=${limit}`);
+    res.json({ code: 0, data: null, message: '配额设置已更新' });
+  } catch (err) {
+    console.error('[Admin] quota-settings PUT 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '更新失败' });
+  }
+});
+
+/**
+ * 🔧 QUOTA 2026-06-13: 重置用户配额
+ * PUT /api/admin/users/:id/quota-reset
+ */
+app.put('/api/admin/users/:id/quota-reset', (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const user = authDb.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    
+    if (!user) {
+      return res.status(404).json({ code: 40401, data: null, message: '用户不存在' });
+    }
+    
+    authDb.prepare("UPDATE users SET generation_count = 0, updated_at = datetime('now', 'localtime') WHERE id = ?").run(userId);
+    
+    console.log(`[Admin] 用户 ${userId} 配额已重置`);
+    res.json({ code: 0, data: null, message: '配额已重置' });
+  } catch (err) {
+    console.error('[Admin] quota-reset 错误:', err.message);
+    res.status(500).json({ code: 50001, data: null, message: '操作失败' });
+  }
+});
 
 /**
  * GET /api/health - 健康检查（含用量统计）
@@ -812,7 +1551,22 @@ app.post('/api/chat', async (req, res) => {
       return;
     }
 
-    // ============ 路径 3：调用 Claude API（非流式，手动分块输出） ============
+    // ============ 🔧 QUOTA 2026-06-13: 配额检查（仅在路径 3 之前检查） ============
+    const quotaResult = checkQuota(req);
+    if (!quotaResult.passed) {
+      console.log(`[Quota] 用户配额超额，拒绝请求: ${quotaResult.error}`);
+      // 发送 SSE 错误事件
+      res.write(`data: ${JSON.stringify({ 
+        error: 'quota_exceeded', 
+        message: quotaResult.error,
+        used: quotaResult.used,
+        limit: quotaResult.limit
+      })}\n\n`);
+      res.end();
+      return;
+    }
+
+    // ============ 路径 3：调用 Claude API（流式输出） ============
     console.log(`[Router] 🤖 路由到 Claude API — category=${category || 'default'}, intent=${intent || 'none'}`);
 
     let systemPrompt = buildSystemPrompt(category || null, intent || null, rawMessages);
@@ -826,7 +1580,7 @@ app.post('/api/chat', async (req, res) => {
 
     const client = getAnthropicClient();
 
-    console.log(`[Chat] 调用 Claude: model=${CLAUDE_MODEL}, maxTokens=${safeMaxTokens}`);
+    console.log(`[Chat] 调用 Claude (流式): model=${CLAUDE_MODEL}, maxTokens=${safeMaxTokens}`);
 
     // 注册活跃请求（用于取消）
     if (requestId) {
@@ -846,24 +1600,104 @@ app.post('/api/chat', async (req, res) => {
     });
 
     (async () => {
+      let keepAliveTimer = null;
       try {
         // ★ 用户消息层风格锁定（user 层权重高于 system 层）
         const lockedMessages = wrapStyleLockInUserMessage(formattedMessages, category);
 
-        const msg = await client.messages.create({
-          model: CLAUDE_MODEL,
-          max_tokens: safeMaxTokens,
-          system: systemPrompt,
-          messages: lockedMessages,
-        });
+        let fullContent = '';
+        let inputTokens = 0;
+        let outputTokens = 0;
+        let stream = null;
+        let lastError = null;
 
-        const fullContent = msg.content
-          .filter(c => c.type === 'text')
-          .map(c => c.text)
-          .join('');
+        // ★ SSE 保活心跳：防止浏览器判定连接超时
+        keepAliveTimer = setInterval(() => {
+          if (!res.writableEnded) res.write(': heartbeat\n\n');
+        }, 3000);
 
-        const inputTokens = msg.usage?.input_tokens || 0;
-        const outputTokens = msg.usage?.output_tokens || 0;
+        // ★ 自动重试：unity2.ai 间歇性 502，最多重试 2 次
+        const MAX_RETRIES = 2;
+        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+          if (attempt > 0) {
+            const delay = 2000 * attempt; // 递增等待：2s, 4s
+            console.log(`[Chat] 重试第 ${attempt} 次，等待 ${delay/1000}s...`);
+            // 发送重试状态给前端
+            if (!res.writableEnded) {
+              res.write(`: 正在重试连接 (${attempt}/${MAX_RETRIES})...\n\n`);
+            }
+            await new Promise(r => setTimeout(r, delay));
+          }
+
+          try {
+            // ★ SDK 级超时保护
+            const STREAM_TIMEOUT_MS = 180000;
+            const abortController = new AbortController();
+            const streamTimeout = setTimeout(() => {
+              console.warn(`[Chat] 流式调用超时（${STREAM_TIMEOUT_MS/1000}s），强制中止`);
+              abortController.abort();
+            }, STREAM_TIMEOUT_MS);
+
+            console.log(`[Chat] 调用 Claude 流式 API... (尝试 ${attempt + 1}/${MAX_RETRIES + 1})`);
+            stream = await client.messages.create({
+              model: CLAUDE_MODEL,
+              max_tokens: safeMaxTokens,
+              system: systemPrompt,
+              messages: lockedMessages,
+              stream: true,
+              signal: abortController.signal,
+            });
+
+            clearTimeout(streamTimeout);
+            lastError = null;
+            break; // 成功，退出重试循环
+          } catch (createErr) {
+            lastError = createErr;
+            const isRetryable = 
+              createErr.status === 502 || createErr.status === 503 || createErr.status === 529 ||
+              (createErr.error && createErr.error.retryable) ||
+              /overloaded|bad gateway|cloudflare|retry/i.test(JSON.stringify(createErr));
+
+            if (isRetryable && attempt < MAX_RETRIES) {
+              console.warn(`[Chat] 可重试错误 (${createErr.status})，准备重试...`);
+              continue;
+            }
+            throw createErr; // 不可重试或重试耗尽，抛出
+          }
+        }
+
+        // 所有重试都失败
+        if (!stream) {
+          throw lastError || new Error('Claude API 连接失败（已重试 ' + MAX_RETRIES + ' 次）');
+        }
+
+        // 连接建立后清除保活心跳
+        clearInterval(keepAliveTimer);
+        keepAliveTimer = null;
+        console.log(`[Chat] Claude 流已建立，开始接收内容...`);
+
+        for await (const event of stream) {
+          // 检查是否已被取消
+          if (requestId && activeRequests.get(requestId)?.abort) {
+            console.log(`[Cancel] 请求已被取消，停止流式接收: ${requestId}`);
+            if (!res.writableEnded) res.end();
+            return;
+          }
+
+          if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta' && event.delta.text) {
+            const text = event.delta.text;
+            fullContent += text;
+            // 实时输出到客户端
+            res.write(`data: ${JSON.stringify({ content: text, done: false, source: 'claude' })}\n\n`);
+          } else if (event.type === 'message_delta' && event.usage) {
+            outputTokens = event.usage.output_tokens || 0;
+          } else if (event.type === 'message_start' && event.message?.usage) {
+            inputTokens = event.message.usage.input_tokens || 0;
+          }
+        }
+
+        // 如果无 usage 数据则估算
+        if (!outputTokens) outputTokens = Math.ceil(fullContent.length / 2);
 
         console.log(`[Chat] 完成: input=${inputTokens}, output=${outputTokens}, 内容长度=${fullContent.length}`);
 
@@ -877,29 +1711,33 @@ app.post('/api/chat', async (req, res) => {
         // 追踪用量
         trackUsage('claude', { category: category || 'unknown', inputTokens, outputTokens });
 
-        // 检查是否已被取消
-        if (requestId && activeRequests.get(requestId)?.abort) {
-          console.log(`[Cancel] 请求已被取消，跳过 SSE 输出: ${requestId}`);
-          if (!res.writableEnded) res.end();
-          return;
+        // 🔧 QUOTA 2026-06-13: 递增用户生成计数（仅在 Claude API 成功调用后）
+        try {
+          const authHeader = req.headers['authorization'] || '';
+          const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+          if (token) {
+            const decoded = jwt.verify(token, AUTH_JWT_SECRET);
+            if (decoded.user_id && decoded.type !== 'admin') {
+              incrementQuotaCount(decoded.user_id);
+            }
+          }
+        } catch (quotaErr) {
+          console.log(`[Quota] 递增计数失败（非致命）: ${quotaErr.message}`);
         }
 
-        // 手动分块输出 SSE
-        const chunkSize = 5;
-        for (let i = 0; i < fullContent.length; i += chunkSize) {
-          const chunk = fullContent.slice(i, i + chunkSize);
-          res.write(`data: ${JSON.stringify({ content: chunk, done: false, source: 'claude' })}\n\n`);
-        }
-
+        // 发送结束标记
         const endChunk = JSON.stringify({
           content: '',
           done: true,
           source: 'claude',
           usage: { estimatedInputTokens: inputTokens, estimatedOutputTokens: outputTokens },
         });
-        res.write(`data: ${endChunk}\n\n`);
-        res.end();
+        if (!res.writableEnded) {
+          res.write(`data: ${endChunk}\n\n`);
+          res.end();
+        }
       } catch (err) {
+        clearInterval(keepAliveTimer);
         console.error('[Chat] Claude API 调用错误:', err.message);
 
         // 提供更友好的错误信息
@@ -910,16 +1748,19 @@ app.post('/api/chat', async (req, res) => {
           friendlyMsg = 'API Key 认证失败，请检查 ANTHROPIC_API_KEY 是否正确';
         } else if (/429|rate/i.test(friendlyMsg)) {
           friendlyMsg = 'API 调用频率超限，请稍后重试';
+        } else if (/502|bad.?gateway|cloudflare|retryable/i.test(friendlyMsg)) {
+          friendlyMsg = 'AI 服务商网络波动（502），已自动重试。如持续失败请稍后再试';
         } else if (/529|overloaded/i.test(friendlyMsg)) {
           friendlyMsg = 'API 服务暂时过载，请稍后重试';
         } else if (/ECONNREFUSED|ENOTFOUND|fetch failed/i.test(friendlyMsg)) {
           friendlyMsg = '无法连接到 API 服务器，请检查网络和 ANTHROPIC_BASE_URL 配置';
         }
 
-        if (res.writableEnded) return;
-        const errorChunk = JSON.stringify({ error: friendlyMsg, done: true });
-        res.write(`data: ${errorChunk}\n\n`);
-        res.end();
+        if (!res.writableEnded) {
+          const errorChunk = JSON.stringify({ error: friendlyMsg, done: true });
+          res.write(`data: ${errorChunk}\n\n`);
+          res.end();
+        }
       } finally {
         // 清理活跃请求追踪
         if (requestId) {
@@ -999,6 +1840,18 @@ app.post('/api/generate', async (req, res) => {
       });
     }
 
+    // ============ 🔧 QUOTA 2026-06-13: 配额检查（仅在路径 3 之前检查） ============
+    const quotaResultGen = checkQuota(req);
+    if (!quotaResultGen.passed) {
+      console.log(`[Quota] 用户配额超额（/api/generate），拒绝请求: ${quotaResultGen.error}`);
+      return res.status(429).json({
+        code: 42901,
+        error: quotaResultGen.error,
+        used: quotaResultGen.used,
+        limit: quotaResultGen.limit,
+      });
+    }
+
     // ============ 路径 3：Claude API ============
     let systemPrompt = buildSystemPrompt(category || null, intent || null, rawMessages);
     // 🆕 智能知识库注入（用 enableKB 开关控制，默认开启）
@@ -1037,6 +1890,20 @@ app.post('/api/generate', async (req, res) => {
       inputTokens: response.usage?.input_tokens || 0,
       outputTokens: response.usage?.output_tokens || 0,
     });
+
+    // 🔧 QUOTA 2026-06-13: 递增用户生成计数（仅在 Claude API 成功调用后）
+    try {
+      const authHeader = req.headers['authorization'] || '';
+      const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+      if (token) {
+        const decoded = jwt.verify(token, AUTH_JWT_SECRET);
+        if (decoded.user_id && decoded.type !== 'admin') {
+          incrementQuotaCount(decoded.user_id);
+        }
+      }
+    } catch (quotaErr) {
+      console.log(`[Quota] 递增计数失败（非致命）: ${quotaErr.message}`);
+    }
 
     console.log(`[Generate] 完成, 输出 ${textContent.length} 字符, input=${response.usage?.input_tokens} output=${response.usage?.output_tokens}`);
 
@@ -1367,65 +2234,50 @@ app.post('/api/filter-content', async (req, res) => {
       `${msg.role === 'user' ? '用户' : 'AI'}：${msg.content}`
     ).join('\n\n---\n\n');
 
-    // 构建 System Prompt
-    const systemPrompt = `你是一个专业的小说内容提取助手。你的任务是分析用户与 AI 的对话记录，提取其中的小说正文内容，并按合理方式拆分为章节。
+    // 构建 System Prompt：使用纯文本格式代替 JSON，避免双引号转义问题
+    const systemPrompt = `你是小说章节拆分助手。从对话记录中识别章节边界，只输出标记信息。
 
-## 标注规则
-1. novel（小说正文）：AI 生成的小说故事内容、情节、描写、对话等
-2. chat（调教对话）：用户对 AI 的指令、要求、调整建议等
-3. junk（无关内容）：闲聊、错误输出、重复内容等
+拆分规则：优先识别"第X章"等标记，否则在情节转折处拆分。
 
-## 章节拆分优先级
-1. 【最高优先级】识别明确的章节标记（如"第X章"、"第X回"、"Chapter X"等），严格按标记拆分
-2. 【中等优先级】在故事情节的自然转折处拆分（换场、时间跳跃、POV 切换等）
-3. 【兜底】按 2000-4000 字/章均分，尽量在段落边界处切分
+严格按以下**纯文本格式**输出（不是JSON！不要用花括号和大括号）：
 
-## 输出要求
-你必须严格按照以下 JSON 格式输出，不要输出任何其他内容：
+---CHAPTER---
+title: 第N章 · 简短概括
+start: 精确复制该章节开头第一句话（最多30字，一字不差）
+---CHAPTER---
+title: 第N章 · 简短概括
+start: 精确复制该章节开头第一句话（最多30字，一字不差）
+---META---
+title: 建议书名
+desc: 50-100字简介
 
-\`\`\`json
-{
-  "chapters": [
-    {
-      "title": "第1章 · 章节标题（格式：第N章 · 两句话概括）",
-      "content": "章节正文内容（纯文本，保留原格式）",
-      "type": "novel",
-      "wordCount": 0
-    }
-  ],
-  "stats": {
-    "totalMessages": 0,
-    "novelChapters": 0,
-    "totalNovelWords": 0,
-    "filteredMessages": 0,
-    "removedMessages": 0
-  },
-  "bookMeta": {
-    "suggestedTitle": "建议书名",
-    "suggestedDescription": "建议简介（50-100字）"
-  }
-}
-\`\`\`
-
-## 重要提示
-- content 字段必须包含完整的正文内容，不要删减
-- wordCount 是章节正文的字数（中文字数）
-- 如果原文没有明确章节标记，由你根据内容智能拆分并生成章节标题
-- 非小说内容（指令、调教、闲聊）不要单独成章，直接忽略即可
-- 确保输出的 JSON 格式合法，可以被 JSON.parse() 解析`;
+关键规则：
+1. 每个章节用 ---CHAPTER--- 分隔
+2. start 的值必须一字不差复制原文，引号、标点符号原样保留（无需转义）
+3. 章节按原文顺序排列
+4. 结尾用 ---META--- 输出书籍元信息`;
 
     const client = getAnthropicClient();
 
     console.log(`[Filter] 调用 Claude 分析内容...`);
 
-    const msg = await client.messages.create({
-      model: CLAUDE_MODEL,
-      max_tokens: 8192,
-      system: systemPrompt,
-      messages: [
-        { role: 'user', content: `请分析以下对话记录，提取小说正文并拆分为章节：\n\n${conversationText}` }
-      ],
-    });
+    // 超时保护：最多等待 120 秒（🔧 BUGFIX 2026-06-13: Bug 1 — 缩短超时避免用户长时间等待）
+    const TIMEOUT_MS = 120000;
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`内容分析超时（${TIMEOUT_MS / 1000}秒），对话内容过长，建议先精简后再导入`)), TIMEOUT_MS)
+    );
+
+    const msg = await Promise.race([
+      client.messages.create({
+        model: CLAUDE_MODEL,
+        max_tokens: 4096,  // 只输出章节标记，4K 绰绰有余
+        system: systemPrompt,
+        messages: [
+          { role: 'user', content: `请分析以下对话记录，提取小说正文并拆分为章节：\n\n${conversationText}` }
+        ],
+      }),
+      timeoutPromise,
+    ]);
 
     const responseText = msg.content
       .filter(c => c.type === 'text')
@@ -1434,35 +2286,138 @@ app.post('/api/filter-content', async (req, res) => {
 
     console.log(`[Filter] Claude 返回内容长度: ${responseText.length}`);
 
-    // 解析 JSON 响应
-    let result;
-    try {
-      const jsonMatch = responseText.match(/```json\n?([\s\S]*?)\n?```/) || responseText.match(/(\{[\s\S]*\})/);
-      const jsonStr = jsonMatch ? (jsonMatch[1] || jsonMatch[1]) : responseText;
-      result = JSON.parse(jsonStr.trim());
-    } catch (e) {
-      console.error('[Filter] 解析 Claude 响应失败:', e.message);
-      console.error('[Filter] 原始响应:', responseText.slice(0, 500));
-      return res.status(500).json({ error: 'AI 分析结果解析失败，请重试' });
+    // ★ 纯文本格式解析（无 JSON，无转义问题）
+    const chapters = [];
+    let bookMeta = { suggestedTitle: '未命名作品', suggestedDescription: '' };
+
+    // 先分离 META 部分和 CHAPTER 部分
+    let metaPart = '';
+    let chaptersPart = responseText;
+    const metaSplitIdx = responseText.indexOf('---META---');
+    if (metaSplitIdx > -1) {
+      chaptersPart = responseText.slice(0, metaSplitIdx);
+      metaPart = responseText.slice(metaSplitIdx).replace(/---META---\s*/, '');
+      const titleMatch = metaPart.match(/^title:\s*(.+)$/m);
+      const descMatch = metaPart.match(/^desc:\s*(.+)$/m);
+      if (titleMatch) bookMeta.suggestedTitle = titleMatch[1].trim();
+      if (descMatch) bookMeta.suggestedDescription = descMatch[1].trim();
     }
 
-    // 格式化章节数据
-    const chapters = (result.chapters || []).map((ch, idx) => ({
-      id: 'ch_' + Date.now() + '_' + idx,
-      order: idx,
-      title: ch.title || `第${idx + 1}章`,
-      content: ch.content || '',
-      type: 'novel',
-      wordCount: (ch.content || '').replace(/\s/g, '').length,
-    }));
+    // 按 ---CHAPTER--- 分割章节
+    const chapterBlocks = chaptersPart.split(/---CHAPTER---\s*/).filter(b => b.trim());
+
+    for (const block of chapterBlocks) {
+      const titleMatch = block.match(/^title:\s*(.+)$/m);
+      const startMatch = block.match(/^start:\s*(.+)$/m);
+
+      if (titleMatch && startMatch) {
+        chapters.push({
+          title: titleMatch[1].trim(),
+          startMarker: startMatch[1].trim()
+        });
+      }
+    }
+
+    console.log(`[Filter] 纯文本解析: ${chapters.length} 章节, 书名: ${bookMeta.suggestedTitle}`);
+
+    if (chapters.length === 0) {
+      return res.status(500).json({
+        error: '内容分析结果解析失败。未能从 AI 输出中提取到任何章节标记。',
+        detail: '章节数为0'
+      });
+    }
+
+    const result = { chapters, bookMeta };
+
+    // ====== 根据 startMarker 从原始文本切片提取章节内容 ======
+    // 1. 清理 conversationText：去掉 "AI：" 前缀和分隔符，还原纯小说正文
+    const cleanText = conversationText
+      .replace(/^AI：/gm, '')
+      .replace(/^用户：/gm, '')
+      .replace(/\n*---\n*/g, '\n\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+
+    console.log(`[Filter] 清理后文本长度: ${cleanText.length} 字`);
+
+    // 2. 辅助函数：在文本中查找标记位置（先精确匹配，再模糊匹配）
+    function findMarkerPos(text, marker, startFrom = 0) {
+      if (!marker) return -1;
+      const m = marker.trim();
+      // 精确匹配
+      let pos = text.indexOf(m, startFrom);
+      if (pos !== -1) return pos;
+      // 模糊匹配：尝试前 15 字
+      const short = m.slice(0, 15);
+      pos = text.indexOf(short, startFrom);
+      if (pos !== -1) return pos;
+      // 尝试前 10 字
+      const shorter = m.slice(0, 10);
+      pos = text.indexOf(shorter, startFrom);
+      return pos;
+    }
+
+    // 3. 根据标记切片
+    const slicedChapters = [];
+    const markers = result.chapters || [];
+
+    for (let i = 0; i < markers.length; i++) {
+      const ch = markers[i];
+      const marker = ch.startMarker || '';
+      const nextMarker = (markers[i + 1] || {}).startMarker || '';
+
+      const startPos = findMarkerPos(cleanText, marker);
+      if (startPos === -1) {
+        console.warn(`[Filter] 第${i+1}章标记未找到: "${marker.slice(0,30)}..."，跳过`);
+        continue;
+      }
+
+      let content;
+      if (nextMarker) {
+        const endPos = findMarkerPos(cleanText, nextMarker, startPos + Math.max(marker.length, 10));
+        if (endPos !== -1 && endPos > startPos) {
+          content = cleanText.slice(startPos, endPos);
+        } else {
+          // 找不到下一个标记，从当前位置取到末尾
+          content = cleanText.slice(startPos);
+        }
+      } else {
+        content = cleanText.slice(startPos);
+      }
+
+      content = content.trim();
+      if (!content) continue;
+
+      slicedChapters.push({
+        id: 'ch_' + Date.now() + '_' + i,
+        order: slicedChapters.length,
+        title: ch.title || `第${slicedChapters.length + 1}章`,
+        content: content,
+        type: 'novel',
+        wordCount: content.replace(/\s/g, '').length,
+      });
+    }
+
+    // 4. 如果标记切片失败（0章），回退：整篇作为单章
+    if (slicedChapters.length === 0) {
+      console.warn('[Filter] 标记切片提取0章，回退为整篇单章');
+      slicedChapters.push({
+        id: 'ch_' + Date.now() + '_fallback',
+        order: 0,
+        title: result.bookMeta?.suggestedTitle || '第1章',
+        content: cleanText,
+        type: 'novel',
+        wordCount: cleanText.replace(/\s/g, '').length,
+      });
+    }
 
     const response = {
       success: true,
-      chapters,
-      stats: result.stats || {
+      chapters: slicedChapters,
+      stats: {
         totalMessages: history.length,
-        novelChapters: chapters.length,
-        totalNovelWords: chapters.reduce((sum, ch) => sum + ch.wordCount, 0),
+        novelChapters: slicedChapters.length,
+        totalNovelWords: slicedChapters.reduce((sum, ch) => sum + ch.wordCount, 0),
         filteredMessages: 0,
         removedMessages: 0,
       },
@@ -1472,13 +2427,33 @@ app.post('/api/filter-content', async (req, res) => {
       },
     };
 
-    console.log(`[Filter] 分析完成：提取 ${chapters.length} 个章节，共 ${response.stats.totalNovelWords} 字`);
+    console.log(`[Filter] 切片完成：${slicedChapters.length} 章节，共 ${response.stats.totalNovelWords} 字（输出 Token 仅 ~${responseText.length} 字符）`);
 
     res.json(response);
 
   } catch (err) {
     console.error('[Filter] 错误:', err.message);
-    res.status(500).json({ error: err.message || '内容分析失败' });
+    let errorMsg = '内容分析失败';
+    let statusCode = 500;
+
+    // 检测常见 API 错误类型，返回友好提示
+    const errStr = (err.message || '') + ' ' + JSON.stringify(err).toLowerCase();
+    if (err.status === 403 || errStr.includes('insufficient') || errStr.includes('balance') || errStr.includes('billing')) {
+      errorMsg = 'API 额度不足，请充值后重试';
+      statusCode = 402; // Payment Required
+    } else if (err.status === 429 || errStr.includes('rate')) {
+      errorMsg = '请求过于频繁，请稍后重试';
+      statusCode = 429;
+    } else if (err.status === 401 || errStr.includes('unauthorized') || errStr.includes('invalid.*key')) {
+      errorMsg = 'API Key 无效或已过期，请检查配置';
+      statusCode = 401;
+    } else if (err.message && err.message.includes('超时')) {
+      errorMsg = err.message;
+    } else {
+      errorMsg = err.message || '内容分析失败';
+    }
+
+    res.status(statusCode).json({ error: errorMsg });
   }
 });
 

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>微爪书 - 管理后台</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- 侧边栏 -->
+    <div class="admin-sidebar" style="position:relative;">
+      <div class="sidebar-header">
+        <h2>📖 微爪书</h2>
+        <p>管理后台</p>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="active" data-page="users">用户管理</li>
+      </ul>
+      <div class="sidebar-footer">
+        <button class="btn-logout" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="admin-main">
+      <div class="admin-header">
+        <h3 id="pageTitle">用户管理</h3>
+        <span id="adminName" style="font-size:14px;color:#999;"></span>
+      </div>
+
+        <div class="admin-content">
+          <!-- 筛选区 -->
+          <div class="filter-bar">
+            <input
+              type="text"
+              id="searchInput"
+              class="input"
+              placeholder="搜索手机号或邮箱"
+            >
+            <select id="statusFilter">
+              <option value="">全部状态</option>
+              <option value="active">正常</option>
+              <option value="disabled">已禁用</option>
+            </select>
+            <button class="btn btn-primary" id="searchBtn">搜索</button>
+          </div>
+
+          <!-- 🔧 QUOTA 2026-06-13: 配额管理区块 -->
+          <div class="quota-management" style="background:#fff;border-radius:8px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <h4 style="margin:0 0 16px 0;font-size:16px;color:#333;">⚙️ 配额管理</h4>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label style="font-size:14px;color:#666;">启用配额限制：</label>
+                <label class="switch">
+                  <input type="checkbox" id="quotaEnabled">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label style="font-size:14px;color:#666;">每用户限额（次）：</label>
+                <input type="number" id="quotaLimit" class="input" style="width:80px;" min="1" max="100" value="3">
+              </div>
+              <button class="btn btn-primary" id="saveQuotaBtn">保存设置</button>
+            </div>
+            <p style="margin:12px 0 0 0;font-size:12px;color:#999;">开启后，每个用户只能使用指定次数的 AI 生成功能（管理员不受限制）</p>
+          </div>
+
+          <!-- 数据表格 -->
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>手机号</th>
+                <th>邮箱</th>
+                <th>已用/限额</th>
+                <th>状态</th>
+                <th>注册时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr>
+                <td colspan="7" style="text-align:center;color:#999;padding:40px;">加载中...</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <div class="page-info" id="pageInfo">共 0 条</div>
+            <div class="page-btns">
+              <button id="prevBtn" disabled>上一页</button>
+              <span id="currentPage" style="padding:6px 12px;font-size:13px;">1</span>
+              <button id="nextBtn" disabled>下一页</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户详情弹窗 -->
+  <div class="user-detail-overlay" id="detailOverlay" style="display:none;">
+    <div class="user-detail-panel">
+      <div class="panel-header">
+        <h3>用户详情</h3>
+        <button class="btn-close" id="closeDetailBtn">&times;</button>
+      </div>
+      <div class="panel-body" id="detailBody">
+        <!-- 动态填充 -->
+      </div>
+      <div class="panel-footer">
+        <button class="btn" id="toggleStatusBtn" style="margin-right:8px;">禁用</button>
+        <button class="btn" id="viewLogsBtn" style="margin-right:8px;">查看日志</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 登录日志弹窗 -->
+  <div class="user-detail-overlay" id="logsOverlay" style="display:none;">
+    <div class="user-detail-panel">
+      <div class="panel-header">
+        <h3>登录日志</h3>
+        <button class="btn-close" id="closeLogsBtn">&times;</button>
+      </div>
+      <div class="panel-body">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>登录方式</th>
+              <th>登录账号</th>
+              <th>IP地址</th>
+              <th>时间</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody">
+            <tr>
+              <td colspan="4" style="text-align:center;color:#999;padding:20px;">加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

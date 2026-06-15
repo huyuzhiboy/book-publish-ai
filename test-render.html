@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>导入编辑空间 - 渲染测试</title>
+<style>
+body { margin: 0; font-family: sans-serif; background: #f5f5f5; }
+.test-container { max-width: 800px; margin: 20px auto; padding: 20px; }
+.test-box { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+.test-box h3 { margin-top: 0; }
+
+/* 复制自 index.html 的编辑空间 CSS */
+.editor-pages-viewport {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  background: #faf8f3;
+  border-radius: 8px;
+}
+.book-slide-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.editor-page {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  flex-direction: column;
+  background: #faf8f3;
+}
+.editor-page.active { display: flex; }
+.editor-chapter-page {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  flex-direction: column;
+  background: #faf8f3;
+}
+.editor-chapter-page.active { display: flex; }
+.chapter-header { padding: 16px 32px 10px; flex-shrink: 0; }
+.chapter-title-input {
+  font-size: 1.35rem; font-weight: 700; color: #1a1a1a;
+  border: none; background: transparent; width: 100%; outline: none; padding: 4px 0;
+}
+.chapter-content {
+  flex: 1; padding: 0 32px 40px; overflow-y: auto; outline: none;
+  font-size: 18px; line-height: 1.8; color: #2c2c2c;
+  word-break: break-word;
+}
+.chapter-content p { margin: 0 0 0.6em 0; text-indent: 2em; }
+.chapter-content p:first-child { text-indent: 0; }
+.chapter-word-count { padding: 8px 32px; color: #999; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="test-container">
+  <h1>🧪 导入编辑空间 - 浏览器渲染测试</h1>
+  <div id="status">正在初始化...</div>
+
+  <div class="test-box">
+    <h3>📝 模拟编辑空间渲染区域</h3>
+    <div class="editor-pages-viewport" id="editor-pages-viewport">
+      <div class="book-slide-container" id="book-slide-container">
+        <div class="editor-page active" id="editor-page-cover">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;">
+            <div style="font-size:1.5rem;font-weight:bold;">测试书名</div>
+            <div style="margin-top:8px;color:#999;">测试作者</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-box">
+    <h3>🔍 测试结果</h3>
+    <div id="results" style="font-family:monospace;white-space:pre-wrap;"></div>
+  </div>
+</div>
+
+<script>
+// 模拟 Book 数据（与 API 返回一致）
+const mockBook = {
+  id: 'book_test_001',
+  title: '时间折叠者',
+  chapters: [
+    {
+      id: 'ch_001', order: 0, title: '第一章 · 迷雾中的线索',
+      content: '夜色如墨，细雨斜织在这座古老的小镇上。青石板路面上泛着幽幽的水光，仿佛一面被打碎的镜子，映照出天空中最后一丝残云。\n\n林远站在巷口，手里攥着一张皱巴巴的纸条。纸条上的字迹已经模糊不清，但他知道那上面写的是什么——一个地址，一个名字，一个他已经追寻了三年的答案。\n\n"你确定要进去？"身后传来苏晚的声音，带着一丝犹豫。',
+      wordCount: 120
+    },
+    {
+      id: 'ch_002', order: 1, title: '第二章 · 追踪父亲的足迹',
+      content: '林远从那间老屋出来时，雨已经停了。空气中弥漫着泥土和草木的气息，远处的山峦在月光下勾勒出朦胧的轮廓。\n\n老人的话在他脑海中反复回响——"你父亲选择了消失。"这究竟是什么意思？一个事业有成、家庭美满的人，为什么会选择消失？',
+      wordCount: 90
+    },
+    {
+      id: 'ch_003', order: 2, title: '第三章 · 真相揭露',
+      content: '那个身影缓缓转过身来。\n\n不是他的父亲。\n\n那是一个看起来不到三十岁的年轻人，穿着一件白色实验服，眼神冷淡而锐利。他看着林远，嘴角微微上扬，似乎并不意外。',
+      wordCount: 65
+    }
+  ]
+};
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function runTest() {
+  const results = [];
+  const log = (msg) => { results.push(msg); console.log(msg); };
+
+  log('═══════════════════════════════════════');
+  log('  浏览器渲染测试开始');
+  log('═══════════════════════════════════════');
+
+  // 模拟 renderChapterPages
+  const container = document.getElementById('book-slide-container');
+  const coverPage = document.getElementById('editor-page-cover');
+  const coverHTML = coverPage ? coverPage.outerHTML : '';
+
+  log('\n1. 初始状态:');
+  log('   container children: ' + container.children.length);
+  log('   coverPage has active: ' + coverPage?.classList.contains('active'));
+
+  // 清空容器
+  container.innerHTML = '';
+  log('   After clear: container children: ' + container.children.length);
+
+  // 创建章节页
+  log('\n2. 创建章节页:');
+  mockBook.chapters.forEach((ch, idx) => {
+    const rawContent = ch.content || '';
+    const paragraphs = rawContent.split(/\n+/).map(p => p.trim()).filter(p => p);
+
+    const page = document.createElement('div');
+    page.id = 'chapter-page-' + (idx + 1);
+    page.className = 'editor-chapter-page' + (idx === 0 ? ' active' : '');
+    page.dataset.chapterId = ch.id;
+    page.dataset.chapterIdx = idx;
+
+    const header = document.createElement('div');
+    header.className = 'chapter-header';
+    const titleInput = document.createElement('input');
+    titleInput.className = 'chapter-title-input';
+    titleInput.value = ch.title;
+    header.appendChild(titleInput);
+
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'chapter-content';
+    contentDiv.setAttribute('contenteditable', 'true');
+    contentDiv.setAttribute('data-chapter-idx', idx);
+
+    if (paragraphs.length > 0) {
+      contentDiv.innerHTML = paragraphs.map(p => '<p>' + escapeHtml(p) + '</p>').join('');
+    } else {
+      contentDiv.innerHTML = '<p>' + escapeHtml(rawContent) + '</p>';
+    }
+
+    const wc = document.createElement('div');
+    wc.className = 'chapter-word-count';
+    wc.textContent = '字数：' + ch.wordCount + ' 字';
+
+    page.appendChild(header);
+    page.appendChild(contentDiv);
+    page.appendChild(wc);
+    container.appendChild(page);
+
+    const textLen = contentDiv.textContent.trim().length;
+    const htmlLen = contentDiv.innerHTML.length;
+    log('   ch' + idx + ': id=' + page.id + ', active=' + page.classList.contains('active') + ', textContent=' + textLen + ', innerHTML=' + htmlLen);
+  });
+
+  // 恢复封面页
+  log('\n3. 恢复封面页:');
+  if (coverHTML) {
+    container.insertAdjacentHTML('afterbegin', coverHTML);
+    const restored = document.getElementById('editor-page-cover');
+    if (restored) restored.classList.remove('active');
+    log('   封面页已恢复, active=' + restored?.classList.contains('active'));
+  }
+
+  // 关键检查
+  log('\n4. 关键状态检查:');
+  const allPages = container.querySelectorAll('.editor-page, .editor-chapter-page');
+  log('   容器内所有页面数: ' + allPages.length);
+
+  const activePages = [];
+  allPages.forEach(p => {
+    if (p.classList.contains('active')) {
+      activePages.push(p.id + '(' + p.className + ')');
+    }
+  });
+  log('   有 active 类的页面: ' + (activePages.length > 0 ? activePages.join(', ') : '❌ 无！'));
+
+  // 逐章检查显示状态
+  log('\n5. 逐章显示状态:');
+  let visibleCount = 0;
+  let contentOk = 0;
+  mockBook.chapters.forEach((ch, idx) => {
+    const pageEl = document.getElementById('chapter-page-' + (idx + 1));
+    const contentEl = pageEl?.querySelector('.chapter-content');
+    const isActive = pageEl?.classList.contains('active');
+    const display = pageEl ? getComputedStyle(pageEl).display : 'N/A';
+    const textContent = contentEl?.textContent?.trim().length || 0;
+
+    if (isActive && display !== 'none') visibleCount++;
+    if (textContent > 0) contentOk++;
+
+    log('   ch' + idx + ': active=' + isActive + ', display=' + display + ', textContent=' + textContent);
+  });
+
+  log('\n═══════════════════════════════════════');
+  log('  最终结果');
+  log('═══════════════════════════════════════');
+  log('  可见章节数: ' + visibleCount + '/' + mockBook.chapters.length);
+  log('  有内容章节数: ' + contentOk + '/' + mockBook.chapters.length);
+
+  const success = visibleCount > 0 && contentOk === mockBook.chapters.length;
+  log('\n  ' + (success ? '✅ 测试通过！内容正常显示' : '❌ 测试失败！内容未显示'));
+
+  document.getElementById('status').textContent = success ? '✅ 测试通过' : '❌ 测试失败';
+  document.getElementById('status').style.color = success ? 'green' : 'red';
+  document.getElementById('results').textContent = results.join('\n');
+}
+
+// 页面加载后运行
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(runTest, 500);
+});
+</script>
+</body>
+</html>
