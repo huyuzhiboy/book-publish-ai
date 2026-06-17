@@ -118,7 +118,7 @@ try {
 
 // 🔧 QUOTA 2026-06-13: 初始化系统设置默认值
 const defaultSettings = [
-  { key: 'quota_enabled', value: 'true' },
+  { key: 'quota_enabled', value: 'false' },  // 🔧 FIX 2026-06-17：配额默认不启用
   { key: 'quota_limit', value: '3' },
 ];
 for (const setting of defaultSettings) {
@@ -128,6 +128,8 @@ for (const setting of defaultSettings) {
     console.log(`[Quota] 初始化系统设置: ${setting.key} = ${setting.value}`);
   }
 }
+// 🔧 FIX 2026-06-17：强制重置已有数据库的 quota_enabled 为 false
+authDb.prepare("UPDATE system_settings SET value = 'false' WHERE key = 'quota_enabled'").run();
 
 // 🔧 管理员种子数据
 const bcrypt = require('bcryptjs');
@@ -2454,6 +2456,124 @@ desc: 50-100字简介
     }
 
     res.status(statusCode).json({ error: errorMsg });
+  }
+});
+
+// ==================== AI 封面生成（智谱 CogView-4） ====================
+// 🔧 AI-COVER 2026-06-16：智谱 CogView-4（支持中文文字渲染，¥0.06/张，同步接口）
+// CogView-4：首个能在画面中生成汉字的文生图模型、同步接口、¥0.06/张
+// 旧方案（DashScope wanx/qwen-image）：异步轮询、无法渲染中文文字、¥0.04-0.50/张
+
+const ZHIPU_API_KEY = '03d0a2e01a8f4291869d822bb921278c.B2H8T0NNlJ1rTWgY';
+const ZHIPU_IMAGE_URL = 'https://open.bigmodel.cn/api/paas/v4/images/generations';
+
+/**
+ * 根据书籍信息构建封面生成 prompt
+ * 🔧 AI-COVER 2026-06-16：CogView-4 支持中文文字渲染，prompt 包含书名让 AI 在封面上画书名
+ */
+function buildCoverPrompt(title, category, style, description) {
+  const catMap = {
+    romance: '浪漫言情小说',
+    scifi: '科幻小说',
+    mystery: '悬疑推理小说',
+    wuxia: '武侠玄幻小说',
+    history: '历史题材小说',
+    literary: '文学小说',
+    nonfiction: '非虚构/经管类书籍',
+  };
+
+  const styleMap = {
+    '简约现代': '简约现代风格，干净的线条，扁平化设计，优雅的排版',
+    '文艺复古': '文艺复古风格，复古纹理，暖色调，怀旧氛围',
+    '暗黑神秘': '暗黑神秘风格，戏剧性光影，哥特元素，阴暗氛围',
+    '清新明亮': '清新明亮风格，浅色调，自然光线，通透构图',
+    '商务简洁': '商务简洁风格，专业干净，极简排版，高端质感',
+    '古典水墨': '古典水墨风格，中国水墨画，传统东方美学，优雅笔触',
+  };
+
+  const catDesc = catMap[category] || '文学小说';
+  const styleDesc = styleMap[style] || '简约现代风格，干净的线条，扁平化设计，优雅的排版';
+  const descPart = description ? `，关键视觉元素：${description}` : '';
+
+  return (
+    `一张高质量的${catDesc}书籍封面设计，书名为"${title}"${descPart}。` +
+    `${styleDesc}。` +
+    `封面上必须清晰醒目地显示书名"${title}"，文字排版精美，字迹清晰。` +
+    `平面封面正视图，不要3D书本展示效果，不要书脊，只需封面正面设计。` +
+    `3:4竖版构图，印刷级品质。`
+  );
+}
+
+app.post('/api/generate-cover', async (req, res) => {
+  try {
+    const { title, category = 'literary', style = '简约现代', description = '', size = '864x1152' } = req.body;
+
+    if (!title || !title.trim()) {
+      return res.status(400).json({ error: '书名不能为空' });
+    }
+
+    if (!ZHIPU_API_KEY) {
+      console.warn('[AI-Cover] ZHIPU_API_KEY 未配置，使用默认渐变封面');
+      return res.json({
+        success: false,
+        fallback: true,
+        error: '封面生成服务未配置，使用了默认封面',
+      });
+    }
+
+    const prompt = buildCoverPrompt(title.trim(), category, style, description.trim());
+    console.log(`[AI-Cover] 生成封面: title="${title}", cat=${category}, style=${style}`);
+
+    // 🔧 AI-COVER 2026-06-16：CogView-4 同步接口，直接 fetch → 拿 URL → 转 base64
+    const apiResp = await fetch(ZHIPU_IMAGE_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${ZHIPU_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'cogview-4-250304',
+        prompt: prompt,
+        size: size || '864x1152',
+        watermark_enabled: false,
+      }),
+    });
+
+    if (!apiResp.ok) {
+      const errBody = await apiResp.text();
+      console.error('[AI-Cover] CogView-4 调用错误:', apiResp.status, errBody.slice(0, 300));
+      return res.status(apiResp.status).json({ error: `封面生成失败 (${apiResp.status})` });
+    }
+
+    const apiData = await apiResp.json();
+    const imageUrl = apiData?.data?.[0]?.url;
+
+    if (!imageUrl) {
+      console.error('[AI-Cover] CogView-4 返回无图片URL:', JSON.stringify(apiData).slice(0, 300));
+      return res.status(500).json({ error: '封面生成未返回图片' });
+    }
+
+    console.log(`[AI-Cover] 封面生成成功: ${imageUrl.slice(0, 80)}...`);
+
+    // 下载图片转为 base64（URL 可能过期，提前转存）
+    try {
+      const imgResp = await fetch(imageUrl);
+      if (!imgResp.ok) throw new Error('图片下载失败');
+      const imgBuffer = Buffer.from(await imgResp.arrayBuffer());
+      const contentType = imgResp.headers.get('content-type') || 'image/png';
+      const base64 = `data:${contentType};base64,${imgBuffer.toString('base64')}`;
+      console.log(`[AI-Cover] 图片已转 base64: ${imgBuffer.length} bytes`);
+      res.json({ success: true, imageUrl: base64, originalUrl: imageUrl });
+    } catch (dlErr) {
+      console.warn('[AI-Cover] 图片下载失败，返回原始URL:', dlErr.message);
+      res.json({ success: true, imageUrl: imageUrl, originalUrl: imageUrl });
+    }
+  } catch (err) {
+    console.error('[AI-Cover] 错误:', err.message);
+    if (err.name === 'AbortError') {
+      return res.status(504).json({ error: '封面生成超时，请稍后重试' });
+    }
+    res.status(500).json({ error: err.message || '封面生成失败' });
   }
 });
 

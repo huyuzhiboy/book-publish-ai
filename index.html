@@ -1588,14 +1588,32 @@ body {
   background: linear-gradient(160deg, var(--reader-bg) 0%, var(--reader-accent-bg) 100%);
 }
 .editor-cover-image {
-  width: 180px; height: 252px;
+  /* 🔧 FIX 2026-06-17：确保封面图片区域有明确高度，避免白板 */
+  min-height: 340px;
+  height: 340px;
   border-radius: 6px;
-  background: var(--bg-card);
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 28px; overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  background: #e8e8e8;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
 }
 .editor-cover-image img { width: 100%; height: 100%; object-fit: cover; }
+/* 🔧 AI-COVER 2026-06-16：编辑器封面重新生成按钮 */
+.cover-regen-btn {
+  /* 🔧 FIX 2026-06-17：确保按钮显示在图片上方 */
+  position: absolute; bottom: 12px; right: 12px; z-index: 2;
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(0,0,0,0.6); color: #fff;
+  border: none; cursor: pointer; font-size: 0.75rem;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background 0.2s, opacity 0.2s; opacity: 0;
+}
+.editor-cover-page:hover .cover-regen-btn { opacity: 1; }
+.cover-regen-btn:hover { background: rgba(245,197,24,0.9); color: #1a1a1a; }
+.cover-regen-btn.loading { pointer-events: none; opacity: 0.7; }
+.cover-regen-btn .spin-icon { animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .editor-cover-image .cover-placeholder {
   text-align: center; color: var(--reader-text-secondary); font-size: 0.78rem; padding: 16px;
 }
@@ -1683,11 +1701,11 @@ body {
   .chapter-word-count { padding: 8px 28px; }
 }
 
-/* 🔧 EDITOR-REDESIGN 2026-06-15：悬浮工具面板移动端适配 */
+/* 🔧 EDITOR-REDESIGN 2026-06-16：悬浮工具面板移动端适配 */
 @media (max-width: 768px) {
   .editor-toolbar-trigger {
-    right: 12px;
-    bottom: 80px;
+    right: 16px;
+    bottom: 24px;
     top: auto;
     transform: none;
   }
@@ -1701,13 +1719,17 @@ body {
     transform: none;
     width: 100%;
     border-radius: 12px 12px 0 0;
-    max-height: 60vh;
+    max-height: 50vh;
     overflow-y: auto;
     transition: right 0.3s ease, bottom 0.3s ease;
   }
   .editor-toolbar.open {
     right: 0;
   }
+  /* 🔧 UI优化 2026-06-16：移动端工具栏按钮间距紧凑化 */
+  .editor-toolbar .toolbar-btn { padding: 10px 12px; }
+  .editor-toolbar .toolbar-separator { margin: 2px 0; }
+  .editor-toolbar .toolbar-stats { padding: 4px 8px; }
 }
 
 /* ——— 底部页码指示器 ——— 🔧 UI优化 2026-06-15：隐藏独立行，合并到工具栏 */
@@ -1848,12 +1870,13 @@ body {
 .editor-toolbar.open {
   right: 12px;
 }
-/* 🔧 EDITOR-REDESIGN 2026-06-15：悬浮触发按钮 */
+/* 🔧 EDITOR-REDESIGN 2026-06-16：悬浮触发按钮（移到右下角 + 笔图标） */
 .editor-toolbar-trigger {
   position: fixed;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 20px;
+  bottom: 80px;
+  top: auto;
+  transform: none;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1869,7 +1892,7 @@ body {
   border: none;
 }
 .editor-toolbar-trigger:hover {
-  transform: translateY(-50%) scale(1.1);
+  transform: scale(1.1);
   box-shadow: 0 4px 16px rgba(0,0,0,0.2);
 }
 .toolbar-btn {
@@ -1913,11 +1936,12 @@ body.reading-fullscreen .editor-topbar.show {
   position: fixed; top: 16px; left: 16px; z-index: 201;
   width: 36px; height: 36px; border-radius: 50%;
   background: rgba(0,0,0,0.5); color: #fff;
-  display: flex; align-items: center; justify-content: center;
+  display: none; align-items: center; justify-content: center;
   cursor: pointer; opacity: 0.6; transition: opacity 0.2s;
   border: none;
 }
 .reading-exit-btn:hover { opacity: 1; }
+body.reading-fullscreen .reading-exit-btn { display: flex; opacity: 0.6; }
 /* 阅读模式下悬浮工具栏触发按钮也隐藏 */
 body.reading-fullscreen .editor-toolbar-trigger { display: none !important; }
 body.reading-fullscreen .editor-toolbar { display: none !important; }
@@ -1935,14 +1959,18 @@ body.reading-fullscreen .reading-bottom-bar { opacity: 1; pointer-events: auto; 
 /* ——— 暗色主题 ——— */
 .editor-content-area.theme-dark {
   --reader-bg: #1a1814;
-  --reader-text: #d4c8b0;
-  --reader-text-secondary: #8a7e6b;
+  --reader-text: #e8dcc8;
+  --reader-text-secondary: #b0a388;
   --reader-border: #3a3428;
   --reader-accent-bg: #242018;
 }
 .editor-content-area.theme-dark .editor-cover-page {
   background: linear-gradient(160deg, var(--reader-bg) 0%, var(--reader-accent-bg) 100%);
 }
+/* 🔧 UI优化 2026-06-16：夜间模式文字清晰度增强 */
+.editor-content-area.theme-dark .chapter-content { color: var(--reader-text); }
+.editor-content-area.theme-dark .chapter-title-input { color: var(--reader-text); }
+.editor-content-area.theme-dark .chapter-title { color: var(--reader-text); }
 
 /* ——— 白色主题 ——— */
 .editor-content-area.theme-white {
@@ -2021,6 +2049,9 @@ body.reading-fullscreen .reading-bottom-bar { opacity: 1; pointer-events: auto; 
   box-shadow: 0 4px 24px rgba(0,0,0,0.5);
   min-height: 90vh;
 }
+/* 🔧 UI优化 2026-06-16：预览封面页样式 */
+.preview-cover-page { margin-bottom: 48px; }
+.preview-cover-inner { min-height: 480px; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
 .preview-chapter {
   margin-bottom: 40px;
 }
@@ -2451,10 +2482,15 @@ body.reading-fullscreen .reading-bottom-bar { opacity: 1; pointer-events: auto; 
           <div class="editor-pages-viewport" id="editor-pages-viewport">
             <div class="book-slide-container" id="book-slide-container">
               <!-- 封面页 -->
-              <div class="editor-page active" id="editor-page-cover">
+              <div class="editor-page" id="editor-page-cover">
                 <div class="editor-cover-page">
-                  <div class="editor-cover-image" id="editor-cover-image">
+                  <div class="editor-cover-image" id="editor-cover-image" style="position:relative;">
                     <!-- 封面图片或占位符 -->
+                    <!-- 🔧 AI-COVER 2026-06-16：编辑器内 AI 重新生成按钮 -->
+                    <button class="cover-regen-btn" id="cover-regen-btn" onclick="regenerateEditorCover()" title="AI 重新生成封面">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09L12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09Z"/></svg>
+                      <span>AI 生成</span>
+                    </button>
                   </div>
                   <div class="editor-cover-info">
                     <div class="editor-cover-title" id="editor-cover-title" contenteditable="true" onblur="updateBookMeta('title', this.innerText)"></div>
@@ -2482,9 +2518,9 @@ body.reading-fullscreen .reading-bottom-bar { opacity: 1; pointer-events: auto; 
           </button>
         </div>
 
-        <!-- 底部工具栏 → 右侧悬浮工具面板 🔧 EDITOR-REDESIGN 2026-06-15 -->
-        <button class="editor-toolbar-trigger" id="editor-toolbar-trigger" onclick="toggleToolbarPanel()" title="工具面板">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        <!-- 底部工具栏 → 右侧悬浮工具面板 🔧 EDITOR-REDESIGN 2026-06-16 -->
+        <button class="editor-toolbar-trigger" id="editor-toolbar-trigger" onclick="toggleToolbarPanel()" title="编辑工具">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
         </button>
         <div class="editor-toolbar" id="editor-toolbar-panel">
           <button class="toolbar-btn" onclick="toggleEditorMode()" title="切换阅读/编辑模式" id="editor-mode-btn">
@@ -2525,6 +2561,10 @@ body.reading-fullscreen .reading-bottom-bar { opacity: 1; pointer-events: auto; 
         <div class="reading-bottom-bar" id="reading-bottom-bar">
           <span id="reading-bottom-info"></span>
         </div>
+        <!-- 🔧 EDITOR-FIX 2026-06-15：阅读模式退出按钮 -->
+        <button class="reading-exit-btn" id="reading-exit-btn" onclick="exitReadingMode()" title="退出阅读模式">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
     </div>
 
@@ -2985,7 +3025,7 @@ const state = {
   books: {},                   // { [bookId]: Book }
   currentCover: null,          // 当前封面设计结果（供编辑空间引用）
   editorViewMode: 'page',      // 'page'(翻页) | 'scroll'(瀑布流)
-  editorCurrentChapterIndex: 0, // 编辑空间当前显示的章节索引
+  editorCurrentChapterIndex: -1, // 🔧 UI优化 2026-06-16：编辑空间默认显示封面页
   editorIsReading: false,    // 是否处于阅读模式
   editorTheme: 'sepia',         // 'sepia'(护眼) | 'dark'(暗色) | 'white'(纯白)
   editorMode: 'edit',           // 'edit' | 'read'
@@ -4875,7 +4915,15 @@ function generateSharePoster() {
     if (!ctx) throw new Error('无法获取 Canvas 上下文');
 
     // 背景
-    const bg = book.coverImage || 'linear-gradient(160deg, #1a1a1a, #0a0a0a, #f5c518)';
+    // 🔧 FIX 2026-06-17：coverImage 可能是字符串或对象，统一归一化为字符串
+    const rawBg = book.coverImage;
+    let bg = null;
+    if (typeof rawBg === 'string' && rawBg) {
+      bg = rawBg;
+    } else if (rawBg && typeof rawBg === 'object') {
+      bg = rawBg.bg || rawBg.imageUrl || null;
+    }
+    bg = bg || 'linear-gradient(160deg, #1a1a1a, #0a0a0a, #f5c518)';
     if (bg.startsWith('linear-gradient') || bg.startsWith('radial-gradient')) {
       // 简化渐变背景：使用纯色
       const gradient = ctx.createLinearGradient(0, 0, width, height);
@@ -5249,61 +5297,164 @@ async function updateKBCounts() {
 }
 
 // =============================================
-// 封面设计
+// 封面设计（AI 封面生成 - 通义万相 wanx）
 // =============================================
-function genCover() {
-  const title = document.getElementById('cover-title').value || '未命名';
-  const catId = document.getElementById('cover-cat').value;
-  const style = document.getElementById('cover-style').value;
-  const desc = document.getElementById('cover-desc').value;
 
-  const results = document.getElementById('cover-results');
-  const grid = document.getElementById('cover-grid');
-  if (!results || !grid) return;
+/** 🔧 AI-COVER 2026-06-16：调用后端 API 生成 AI 封面 */
+async function genCover() {
+  const titleEl = document.getElementById('cover-title');
+  const catEl = document.getElementById('cover-cat');
+  const styleEl = document.getElementById('cover-style');
+  const descEl = document.getElementById('cover-desc');
+  if (!titleEl) return;
 
-  results.style.display = 'block';
+  const title = titleEl.value.trim() || '未命名';
+  const cat = catEl ? catEl.value : 'literary';
+  const style = styleEl ? styleEl.value : '简约现代';
+  const desc = descEl ? descEl.value.trim() : '';
 
-  const designs = [
-    { name: '方案一：主视觉版', sub: '大字标题 + 人物剪影' },
-    { name: '方案二：意境版', sub: '抽象背景 + 留白设计' },
-    { name: '方案三：简约版', sub: '纯色底 + 精致排版' },
-  ];
+  // UI：按钮加载状态
+  const btn = document.querySelector('#page-cover .btn-primary');
+  const btnOrigText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon"><circle cx="12" cy="12" r="10" stroke-dasharray="60" stroke-dashoffset="20"/></svg> 正在生成封面...';
+  }
 
-  const meta = genCoverDesign(title, catId, style, desc);
+  try {
+    const resp = await fetch('/api/generate-cover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, category: cat, style, description: desc }),
+    });
+    const data = await resp.json();
 
-  // 黄黑色调封面背景
-  const coverBgs = [
-    `linear-gradient(160deg, #1a1a1a 0%, #0a0a0a 40%, #f5c518 100%)`,
-    `linear-gradient(160deg, #f5c518 0%, #1a1a1a 60%, #0a0a0a 100%)`,
-    `linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #e0b015 100%)`,
-  ];
+    if (!data.success && data.fallback) {
+      toast(data.error || 'AI 封面服务暂不可用');
+      return;
+    }
+    if (!data.success) {
+      throw new Error(data.error || '生成失败');
+    }
 
-  // ★ 存储封面方案供选择
-  const coverDesigns = coverBgs.map((bg, i) => ({ ...meta, bg, title, style, desc, index: i }));
+    // 显示结果
+    const results = document.getElementById('cover-results');
+    const grid = document.getElementById('cover-grid');
+    if (!results || !grid) return;
 
-  grid.innerHTML = designs.map((d, i) => {
-    const cat = CATS.find(c => c.id === catId);
-    return `
-      <div class="cover-card" onclick="selectCoverDesign(${i})">
-        <div class="cover-generated" style="background: ${coverBgs[i]};">
-          <div style="position:absolute;top:10px;right:10px;"><img src="logo.jpg" style="width:24px;height:24px;border-radius:50%;border:1px solid rgba(245,197,24,0.5);" /></div>
-          <div style="font-size:0.7rem;color:rgba(255,255,255,0.5);margin-bottom:8px;letter-spacing:0.1em;">${cat ? cat.name.toUpperCase() : ''}</div>
-          <div style="font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:6px;text-shadow:0 2px 8px rgba(0,0,0,0.5);">${title}</div>
-          <div style="width:40px;height:2px;background:var(--accent);margin:8px auto;"></div>
-          <div style="font-size:0.7rem;color:rgba(255,255,255,0.6);">${style} · ${meta.mood}</div>
-          <div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:0.65rem;color:rgba(255,255,255,0.4);">${d.sub}</div>
+    results.style.display = 'block';
+
+    // 存储封面方案
+    window._coverDesigns = [{
+      bg: data.imageUrl, // base64 或 URL
+      isAiGenerated: true,
+      title, style,
+      index: 0,
+    }];
+
+    grid.innerHTML = `
+      <div class="cover-card" onclick="selectCoverDesign(0)" style="border-color:var(--accent);">
+        <div class="cover-generated" style="background:#1a1a2e;overflow:hidden;">
+          <img src="${data.imageUrl}" alt="${escapeHtml(title)} 封面" style="width:100%;height:100%;object-fit:cover;" />
+          <div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;padding:3px 8px;border-radius:10px;">AI 生成</div>
         </div>
-      </div>
-    `;
-  }).join('');
+      </div>`;
 
-  // ★ 保存到全局供 selectCoverDesign 引用
-  window._coverDesigns = coverDesigns;
+    state.currentCover = { bg: data.imageUrl, isAiGenerated: true };
+    saveState();
+    toast('AI 封面已生成！点击选中使用');
 
-  toast('已生成 3 套封面方案，点击选择');
+  } catch (err) {
+    console.error('[genCover] 错误:', err);
+    toast('封面生成失败: ' + (err.message || '未知错误'));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = btnOrigText;
+    }
+  }
 }
 
-/** T11 - 选择封面设计方案 */
+/**
+ * 🔧 AI-COVER 2026-06-16：为指定书籍生成 AI 封面（仅用户点击「AI生成」按钮时调用，不自动触发）
+ * @param {string} bookTitle 书名
+ * @param {string} category 分类ID
+ * @param {string} description 内容摘要（可选）
+ * @returns {Promise<string|null>} 封面图片URL/base64，失败返回null
+ */
+async function autoGenerateBookCover(bookTitle, category, description) {
+  if (!bookTitle || bookTitle === '未命名书籍') return null;
+
+  console.log(`[AutoCover] 自动生成封面: "${bookTitle}"`);
+  toast('正在 AI 生成封面...');
+
+  try {
+    const resp = await fetch('/api/generate-cover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: bookTitle,
+        category: category || 'literary',
+        style: '简约现代',
+        description: (description || '').slice(0, 200),
+      }),
+    });
+    const data = await resp.json();
+
+    if (data.success && data.imageUrl) {
+      console.log(`[AutoCover] 封面生成成功`);
+      return data.imageUrl;
+    }
+    console.warn(`[AutoCover] 封面生成返回失败:`, data.error);
+    return null;
+  } catch (err) {
+    console.warn(`[AutoCover] 封面生成异常:`, err.message);
+    return null;
+  }
+}
+
+/** 🔧 AI-COVER 2026-06-16：编辑器内一键重新生成封面 */
+async function regenerateEditorCover() {
+  const bookId = state.activeBookId;
+  if (!bookId || !state.books[bookId]) {
+    toast('请先导入一本书籍');
+    return;
+  }
+
+  const book = state.books[bookId];
+  const btn = document.getElementById('cover-regen-btn');
+  if (btn) { btn.classList.add('loading'); btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon"><circle cx="12" cy="12" r="10" stroke-dasharray="60" stroke-dashoffset="20"/></svg> 生成中...'; }
+
+  try {
+    toast('正在 AI 重新生成封面...');
+    const coverUrl = await autoGenerateBookCover(
+      book.title,
+      book.sourceCategory || 'literary',
+      book.description
+    );
+
+    if (coverUrl) {
+      book.coverImage = coverUrl;
+      book.updateTime = Date.now();
+      state.currentCover = { bg: coverUrl, isAiGenerated: true };
+      saveState();
+      renderCoverPage(book);
+      toast('AI 封面已更新！');
+    } else {
+      toast('封面生成失败，请稍后重试');
+    }
+  } catch (err) {
+    console.error('[regenCover] 错误:', err);
+    toast('封面生成失败: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.classList.remove('loading');
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09L12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09Z"/></svg><span>AI 生成</span>';
+    }
+  }
+}
+
+/** T11 - 选择封面设计方案（保留原有逻辑） */
 function selectCoverDesign(index) {
   const designs = window._coverDesigns;
   if (!designs || !designs[index]) return;
@@ -5312,7 +5463,6 @@ function selectCoverDesign(index) {
   state.currentCover = selected;
   saveState();
 
-  // 如果当前有活跃的书籍，也更新其封面
   if (state.activeBookId && state.books[state.activeBookId]) {
     state.books[state.activeBookId].coverImage = selected.bg;
     state.books[state.activeBookId].updateTime = Date.now();
@@ -5334,6 +5484,33 @@ function exportFmt(fmt) {
 // =============================================
 // 编辑空间核心功能
 // =============================================
+
+/** 🔧 EDITOR-FIX 2026-06-15：清理章节内容中的非叙事文本 */
+function cleanChapterContent(content, isFirstChapter) {
+  if (!content) return content;
+  let text = content;
+  // 1. 去除常见系统指令模式（以特定关键词开头的段落）
+  text = text.replace(/^(?:请你|请|帮我|帮|我想|我要|请以|请用|请根据)[^\n]{0,100}\n?/gm, '');
+  // 2. 去除方括号包裹的指令
+  text = text.replace(/^\[.{1,100}\]\s*\n?/gm, '');
+  // 3. 仅对第一章：如果开头有明显非叙事内容，尝试截掉前导垃圾
+  if (isFirstChapter) {
+    const lines = text.split('\n');
+    let startIdx = 0;
+    for (let i = 0; i < Math.min(lines.length, 8); i++) {
+      const line = lines[i].trim();
+      if (line.length < 15 && !line.match(/[。！？…]/)) {
+        startIdx = i + 1;
+        continue;
+      }
+      if (line.match(/[。！？…]/)) { startIdx = i; break; }
+    }
+    if (startIdx > 0) text = lines.slice(startIdx).join('\n');
+  }
+  // 4. 清理多余空行
+  text = text.replace(/\n{3,}/g, '\n\n').trim();
+  return text;
+}
 
 /**
  * T06 - 导入对话内容到编辑空间
@@ -5452,17 +5629,17 @@ async function importToEditor(projectId) {
     const bookId = 'book_' + Date.now();
     const book = {
       id: bookId,
-      title: project.catName || result.bookMeta?.suggestedTitle || '未命名书籍',
+      title: result.bookMeta?.suggestedTitle || project.title || '未命名书籍', // 🔧 EDITOR-FIX 2026-06-15：suggestedTitle 优先于 catName
       author: getAuthUser()?.nickname || getAuthUser()?.phone || '佚名',
       description: result.bookMeta?.suggestedDescription || '',
-      coverImage: state.currentCover || null,
+      coverImage: (typeof state.currentCover === 'string' ? state.currentCover : state.currentCover?.bg) || null, // 🔧 FIX 2026-06-17：currentCover 可能是对象或字符串，统一提取字符串
       createTime: Date.now(),
       updateTime: Date.now(),
       chapters: (result.chapters || []).map((ch, idx) => ({
         id: ch.id || ('ch_' + Date.now() + '_' + idx),
         order: idx,
         title: ch.title || `第${idx + 1}章`,
-        content: ch.content || '',
+        content: cleanChapterContent(ch.content || '', idx === 0), // 🔧 EDITOR-FIX 2026-06-15：清理非叙事内容
         wordCount: ch.wordCount || (ch.content || '').replace(/\s/g, '').length,
         type: 'novel',
         isFree: true,
@@ -5497,9 +5674,12 @@ async function importToEditor(projectId) {
     });
 
     // 进入编辑空间（先初始化章节索引，否则 showChapterPage 会匹配不到元素）
-    state.editorCurrentChapterIndex = 0;
+    // 🔧 UI优化 2026-06-16：默认显示封面页（idx = -1），不自动调用封面API
+    state.editorCurrentChapterIndex = -1;
     console.log('[importToEditor] Calling nav("editor"), editorCurrentChapterIndex:', state.editorCurrentChapterIndex);
     nav('editor');
+
+    // 🔧 UI优化 2026-06-16：不再自动生成封面，用户需在编辑空间点击「AI生成」按钮才调用（节约成本）
 
     // 🔧 BUGFIX 2026-06-13: Bug 2 — 导入完成，关闭进度浮层
     if (progressBar) progressBar.style.width = '100%';
@@ -5598,12 +5778,14 @@ function toggleEditorMode() {
   saveState();
   if (state.editorMode === 'read') {
     container.classList.add('reading-mode');
+    document.body.classList.add('reading-fullscreen'); // 🔧 EDITOR-FIX 2026-06-15：阅读全屏
     // 禁用所有 contenteditable
     document.querySelectorAll('#page-editor [contenteditable="true"]').forEach(el => {
       el.setAttribute('contenteditable', 'false');
     });
   } else {
     container.classList.remove('reading-mode');
+    document.body.classList.remove('reading-fullscreen'); // 🔧 EDITOR-FIX 2026-06-15：退出阅读全屏
     // 恢复 contenteditable
     document.querySelectorAll('#page-editor [contenteditable="false"]').forEach(el => {
       if (el.closest('#editor-cover-title, #editor-cover-author, #editor-cover-desc') || el.closest('.chapter-content') || el.closest('.chapter-title-input')) {
@@ -5617,6 +5799,27 @@ function toggleEditorMode() {
     btn.innerHTML = state.editorMode === 'read'
       ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> 编辑'
       : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> 阅读';
+  }
+}
+
+/** 🔧 EDITOR-FIX 2026-06-15：退出阅读模式 */
+function exitReadingMode() {
+  state.editorMode = 'edit';
+  state.editorIsReading = false;
+  saveState();
+  document.body.classList.remove('reading-fullscreen');
+  const container = document.getElementById('editor-container');
+  if (container) container.classList.remove('reading-mode');
+  // 恢复 contenteditable
+  document.querySelectorAll('#page-editor [contenteditable="false"]').forEach(el => {
+    if (el.closest('#editor-cover-title, #editor-cover-author, #editor-cover-desc') || el.closest('.chapter-content') || el.closest('.chapter-title-input')) {
+      el.setAttribute('contenteditable', 'true');
+    }
+  });
+  // 更新按钮文字
+  const btn = document.getElementById('editor-mode-btn');
+  if (btn) {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> 阅读';
   }
 }
 
@@ -5675,9 +5878,16 @@ function renderEditorPage() {
   // 更新字数统计
   updateEditorStats(book);
 
-  // ★ 初始化：首个章节已在 renderChapterPages 中设为 active
-  // 不调用 showChapterPage（避免触发动画路径干扰初始渲染）
-  state.editorCurrentChapterIndex = 0;
+  // ★ 初始化：默认显示封面页（idx = -1），除非之前保存了特定章节位置
+  // 🔧 UI优化 2026-06-16：编辑器默认首页=封面页
+  if (state.editorCurrentChapterIndex >= 0) {
+    // 已有保存位置，跳转过去
+    showChapterPage(state.editorCurrentChapterIndex);
+  } else {
+    // 默认显示封面页
+    state.editorCurrentChapterIndex = -1;
+    showChapterPage(-1);
+  }
   updatePageNav();
 
   // ★ 诊断面板 + 兜底修复（增强版：检查所有页+活跃页详细诊断）
@@ -5795,35 +6005,74 @@ function updateEditorStats(book) {
   }
 }
 
+/** 🔧 EDITOR-FIX 2026-06-15：简易哈希（用于根据书名选渐变色） */
+function hashCode(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return hash;
+}
+
 /** 渲染封面页 */
 function renderCoverPage(book) {
   const coverImageEl = document.getElementById('editor-cover-image');
   if (!coverImageEl) return;
 
-  if (book.coverImage) {
+  // 🔧 FIX 2026-06-17：渲染后需重新追加 AI 生成按钮（innerHTML 会覆盖原按钮）
+  const regenBtnHtml = `<button class="cover-regen-btn" id="cover-regen-btn" onclick="regenerateEditorCover()" title="AI 重新生成封面">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904 9 18.75l.813-1.846a4.5 4.5 0 0 0 3.09-3.09L15 12l-2.096-.813a4.5 4.5 0 0 0-3.09-3.09L12 3 9.813 6.904a4.5 4.5 0 0 1-3.09 3.09L3 12l3.723 1.006a4.5 4.5 0 0 1 3.09 3.09L12 21l2.187-4.904a4.5 4.5 0 0 1 3.09-3.09L21 12l-3.723-1.006a4.5 4.5 0 0 1-3.09-3.09Z"/></svg>
+      <span>AI 生成</span>
+    </button>`;
+
+  // 🔧 FIX 2026-06-17：coverImage 可能是字符串或对象，统一归一化为字符串或 null
+  const rawCover = book.coverImage;
+  let coverStr = null;
+  if (typeof rawCover === 'string' && rawCover) {
+    coverStr = rawCover;
+  } else if (rawCover && typeof rawCover === 'object') {
+    coverStr = rawCover.bg || rawCover.imageUrl || null;
+  }
+
+  if (coverStr) {
     // 判断是 CSS 渐变还是图片 URL
-    if (book.coverImage.startsWith('linear-gradient') || book.coverImage.startsWith('radial-gradient')) {
+    if (coverStr.startsWith('linear-gradient') || coverStr.startsWith('radial-gradient')) {
       // CSS 渐变背景
       const cover = state.currentCover || {};
       const cat = cover.style || '';
       coverImageEl.innerHTML = `
-        <div style="width:100%;height:100%;background:${book.coverImage};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;">
+        <div style="width:100%;height:100%;background:${coverStr};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;">
           <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:6px;letter-spacing:0.1em;">${cat.toUpperCase()}</div>
           <div style="font-size:1.2rem;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.5);text-align:center;line-height:1.4;">${book.title || '未命名书籍'}</div>
           <div style="width:40px;height:2px;background:var(--accent);margin:10px auto;"></div>
           <div style="font-size:0.75rem;color:rgba(255,255,255,0.6);">${book.author || '佚名'}</div>
-        </div>`;
+        </div>${regenBtnHtml}`;
     } else {
       // 图片 URL
-      coverImageEl.innerHTML = `<img src="${book.coverImage}" alt="封面">`;
+      coverImageEl.innerHTML = `<img src="${coverStr}" alt="封面">${regenBtnHtml}`;
     }
   } else {
+    // 🔧 EDITOR-FIX 2026-06-15：封面默认装饰（渐变背景+书名）
+    const gradients = [
+      'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+      'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+      'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+      'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
+      'linear-gradient(135deg, #fccb90 0%, #d57eeb 100%)',
+      'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)',
+    ];
+    const gradient = gradients[Math.abs(hashCode(book.title || '')) % gradients.length];
     coverImageEl.innerHTML = `
-      <div class="cover-placeholder">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-        <div style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);">暂无封面</div>
-        <button class="btn btn-ghost btn-sm" style="margin-top:12px;" onclick="nav('cover')">去设计封面</button>
-      </div>`;
+      <div style="width:100%;height:100%;background:${gradient};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;">
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:6px;letter-spacing:0.1em;">文学</div>
+        <div style="font-size:1.2rem;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.5);text-align:center;line-height:1.4;">${book.title || '未命名书籍'}</div>
+        <div style="width:40px;height:2px;background:rgba(255,255,255,0.6);margin:10px auto;"></div>
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.6);">${book.author || '佚名'}</div>
+      </div>${regenBtnHtml}`;
   }
 
   // 填充元信息
@@ -5865,7 +6114,7 @@ function renderChapterPages(book) {
     // 创建页面容器
     const page = document.createElement('div');
     page.id = 'chapter-page-' + (idx + 1);
-    page.className = 'editor-chapter-page' + (idx === 0 ? ' active' : ''); // 首个章节默认 active
+    page.className = 'editor-chapter-page'; // 🔧 UI优化 2026-06-16：默认不设active，由renderEditorPage决定显示哪页
     page.dataset.chapterId = ch.id;
     page.dataset.chapterIdx = idx;
 
@@ -5901,11 +6150,16 @@ function renderChapterPages(book) {
     container.appendChild(page);
   });
 
-  // ★ 恢复封面页（不添加 active，避免遮盖章节内容）
+  // ★ 恢复封面页
   if (coverHTML) {
     container.insertAdjacentHTML('afterbegin', coverHTML);
     const restored = document.getElementById('editor-page-cover');
-    if (restored) restored.classList.remove('active');
+    // 🔧 UI优化 2026-06-16：如果当前索引是封面页(-1)，则封面页需为active
+    if (restored && state.editorCurrentChapterIndex === -1) {
+      restored.classList.add('active');
+    } else if (restored) {
+      restored.classList.remove('active');
+    }
   }
 
   // ★ 验证
@@ -6366,10 +6620,8 @@ function openPreviewMode() {
   }
 
   const book = state.books[bookId];
-  if (!book.chapters || book.chapters.length === 0) {
-    toast('当前书籍没有章节内容');
-    return;
-  }
+  // 🔧 FIX 2026-06-17：允许无章节时也预览（只显示封面），不再阻断
+  // 原代码：if (!book.chapters || book.chapters.length === 0) { toast(...); return; }
 
   previewOpen = true;
 
@@ -6377,6 +6629,37 @@ function openPreviewMode() {
   const overlay = document.createElement('div');
   overlay.className = 'preview-overlay';
   overlay.id = 'preview-overlay';
+
+  // 🔧 FIX 2026-06-17：coverImage 可能是字符串或对象，统一归一化为字符串或 null
+  const rawCover = book.coverImage;
+  let previewCoverStr = null;
+  if (typeof rawCover === 'string' && rawCover) {
+    previewCoverStr = rawCover;
+  } else if (rawCover && typeof rawCover === 'object') {
+    previewCoverStr = rawCover.bg || rawCover.imageUrl || null;
+  }
+
+  // 🔧 UI优化 2026-06-16：预览模式增加封面页
+  const coverHtml = `
+    <div class="preview-cover-page">
+      <div class="preview-cover-inner">
+        ${previewCoverStr
+          ? (previewCoverStr.startsWith('data:') || previewCoverStr.startsWith('http'))
+            ? `<img src="${previewCoverStr}" alt="封面" style="width:100%;height:100%;object-fit:cover;border-radius:4px;">`
+            : `<div style="width:100%;height:100%;background:${previewCoverStr};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;border-radius:4px;color:#fff;">
+                <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:6px;letter-spacing:0.1em;">文学</div>
+                <div style="font-size:1.4rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,0.3);text-align:center;line-height:1.4;">${escapeHtml(book.title || '')}</div>
+                <div style="width:40px;height:2px;background:rgba(255,255,255,0.6);margin:10px auto;"></div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.6);">${escapeHtml(book.author || '佚名')}</div>
+              </div>`
+          : `<div style="width:100%;min-height:400px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;color:#fff;">
+              <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:6px;">文学</div>
+              <div style="font-size:1.4rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,0.3);">${escapeHtml(book.title || '')}</div>
+              <div style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin-top:8px;">${escapeHtml(book.author || '佚名')}</div>
+            </div>`
+        }
+      </div>
+    </div>`;
 
   let chaptersHtml = '';
   (book.chapters || []).forEach((ch, idx) => {
@@ -6400,7 +6683,7 @@ function openPreviewMode() {
     </div>
     <div class="preview-content">
       <div class="preview-book">
-        ${chaptersHtml}
+        ${coverHtml}${chaptersHtml}
       </div>
     </div>
   `;
@@ -6631,6 +6914,9 @@ async function loadQuotaInfo() {
 
 // 🔧 QUOTA 2026-06-13: 更新配额标签
 function updateQuotaBadge(used, limit) {
+  // 🔧 FIX 2026-06-17：前端不展示配额徽章，对用户隐藏剩余次数
+  hideQuotaBadge();
+  return;
   let badgel = document.getElementById('quota-badge');
   if (!badgel) {
     badgel = document.createElement('div');
@@ -6857,6 +7143,12 @@ document.addEventListener('DOMContentLoaded', init);
 
 // ★ 编辑器键盘导航（← → 翻页，Ctrl+E 切换模式）
 document.addEventListener('keydown', function(e) {
+  // 🔧 EDITOR-FIX 2026-06-15：ESC 退出阅读模式（优先级最高）
+  if (e.key === 'Escape' && document.body.classList.contains('reading-fullscreen')) {
+    e.preventDefault();
+    exitReadingMode();
+    return;
+  }
   // 只在编辑空间激活且不是在输入框内时响应
   if (state.currentPage !== 'editor') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
